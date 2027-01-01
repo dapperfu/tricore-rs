@@ -2,7 +2,7 @@ use crate::cache::{DecodeCache, physical};
 use crate::csfr;
 use crate::system::{System, asynchronous, dstr};
 use tricore_base::{Env, Regs, Trap, TrapClass};
-use tricore_memory::{Access, Attrs, Bus, BusError, BusErrorKind, Width};
+use tricore_memory::{Access, Attrs, Bus, BusError, BusErrorKind, BusResponse, Width};
 
 /// Invalid memory address.
 const MEM: Trap = Trap::new(TrapClass::Instruction, 5);
@@ -134,8 +134,61 @@ impl<B: Bus + ?Sized> CoreEnv<'_, B> {
         }
     }
 
+    /// Offset in the register block of this CPU. The bus cannot serve it during an instruction of
+    /// the same CPU.
+    #[inline]
+    fn own_register(&self, target: u32) -> Option<u32> {
+        let own = self.sys.config.sfr();
+        (peripheral(target) && own.contains(target)).then(|| target - own.base)
+    }
+    fn read_own(&self, offset: u32, addr: u32, width: Width) -> Result<BusResponse, BusError> {
+        let word = |offset| self.sys.module.read(offset).map(u64::from);
+        let data = match width {
+            Width::Word => word(offset),
+            Width::Double => word(offset).and_then(|low| Ok(low | word(offset + 4)? << 32)),
+            _ => Err(BusErrorKind::Denied),
+        };
+        let response = |data| BusResponse {
+            data,
+            wait_states: 0,
+        };
+        data.map(response).map_err(|kind| BusError {
+            addr,
+            access: Access::Read,
+            width,
+            kind,
+        })
+    }
+    fn write_own(
+        &mut self,
+        offset: u32,
+        addr: u32,
+        width: Width,
+        data: u64,
+    ) -> Result<BusResponse, BusError> {
+        let module = &mut self.sys.module;
+        let done = match width {
+            Width::Word => module.write(offset, data as u32),
+            Width::Double => module
+                .write(offset, data as u32)
+                .and_then(|()| module.write(offset + 4, (data >> 32) as u32)),
+            _ => Err(BusErrorKind::Denied),
+        };
+        let fail = |kind| BusError {
+            addr,
+            access: Access::Write,
+            width,
+            kind,
+        };
+        done.map(|()| BusResponse::default()).map_err(fail)
+    }
+
     fn load(&mut self, addr: u32, target: u32, width: Width, attrs: Attrs) -> Result<u64, Trap> {
-        let error = match self.bus.read(target, width, Access::Read, attrs) {
+        let result = match self.own_register(target) {
+            Some(offset) => self.read_own(offset, target, width),
+            None => self.bus.read(target, width, Access::Read, attrs),
+        };
+        let error = match result {
             Ok(response) => return Ok(response.data),
             Err(error) => error,
         };
@@ -161,7 +214,11 @@ impl<B: Bus + ?Sized> CoreEnv<'_, B> {
         data: u64,
         attrs: Attrs,
     ) -> Result<(), Trap> {
-        match self.bus.write(target, width, data & width.mask(), attrs) {
+        let result = match self.own_register(target) {
+            Some(offset) => self.write_own(offset, target, width, data),
+            None => self.bus.write(target, width, data & width.mask(), attrs),
+        };
+        match result {
             Ok(_) => self.code.written(physical(target), width.bytes()),
             Err(error) if matches!(error.kind, BusErrorKind::Unsupported { .. }) => {
                 return Err(Trap::Bus(error));

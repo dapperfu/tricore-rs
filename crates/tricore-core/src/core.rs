@@ -173,12 +173,28 @@ impl Core {
     /// Tells the core that another master, a loader or a flash operation changed memory. The
     /// address is the one on the bus. The core sees its own writes.
     pub fn code_written(&mut self, addr: u32, len: u32) {
-        self.code.forget(physical(addr), len);
+        match len {
+            0 => {}
+            1..=8 => self.code.written(physical(addr), len),
+            _ => self.code.forget(physical(addr), len),
+        }
     }
 
     /// Lets time pass for the counters and timers while the CPU waits.
     pub fn idle(&mut self, cycles: u32) {
         self.sys.tick(&self.regs, cycles & 0x7FFF_FFFF, 0);
+    }
+
+    /// Counts `times` more runs of an instruction that left every register as it was and that
+    /// used no memory, such as a jump to itself. The caller makes sure that nothing else happens
+    /// in that time. Returns false, without effect, while the temporal protection timers run.
+    pub fn repeat(&mut self, times: u32) -> bool {
+        if self.sys.timers_run(&self.regs) {
+            return false;
+        }
+        let times = times & 0x7FFF_FFFF;
+        self.sys.tick(&self.regs, times, times);
+        true
     }
 
     /// Whether the next step takes an interrupt or an asynchronous trap.

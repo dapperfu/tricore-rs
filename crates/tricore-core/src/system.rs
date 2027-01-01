@@ -128,7 +128,7 @@ impl System {
     pub fn protected(&self, regs: &Regs) -> bool {
         regs.syscon & SYSCON_PROTEN != 0
     }
-    fn timers_run(&self, regs: &Regs) -> bool {
+    pub fn timers_run(&self, regs: &Regs) -> bool {
         regs.syscon & SYSCON_TPROTEN != 0 && self.temporal.on()
     }
     /// The supervisor signal of a data access. SYSCON.U1_IOS lends it to user 1.

@@ -210,3 +210,24 @@ fn module_registers_accept_only_inactive_functions() {
     }
     assert_eq!(core.read_sfr(0x2000), Err(BusErrorKind::Denied));
 }
+
+#[test]
+fn a_program_reaches_the_registers_of_its_own_cpu() {
+    // st.w [%a2],%d1 ; ld.w %d2,[%a2]
+    let mut rig = Rig::new(&[0x2174, 0x2254])
+        .set("A2", 0xF880_1100)
+        .set("D1", 0x2221_2120);
+    rig.quiet(2);
+    assert_eq!(rig.get("d2"), 0x2221_2120);
+    assert_eq!(rig.core.read_sfr(0x1100), Ok(0x2221_2120));
+}
+
+#[test]
+fn a_repeated_instruction_counts() {
+    let mut rig = Rig::new(&[0x003C]).set("CCTRL", 2); // j . ; CE
+    rig.quiet(1);
+    let (cycles, instructions) = (rig.get("CCNT"), rig.get("ICNT"));
+    assert!(rig.core.repeat(1000));
+    assert_eq!(rig.get("CCNT"), cycles + 1000);
+    assert_eq!(rig.get("ICNT"), instructions + 1000);
+}

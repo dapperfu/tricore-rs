@@ -79,7 +79,11 @@ impl CoreConfig {
     }
     /// The memory-mapped view of this CPU's own core registers.
     pub(crate) fn csfr(&self) -> Window {
+        Window::new(self.sfr().base + 0x1_0000, 0x1_0000)
+    }
+    /// The other registers of this CPU's own register block.
+    pub(crate) fn sfr(&self) -> Window {
         let block = u32::from(self.core_id) * 0x2_0000;
-        Window::new(0xF881_0000u32.wrapping_add(block), 0x1_0000)
+        Window::new(0xF880_0000 + block, 0x1_0000)
     }
 }
