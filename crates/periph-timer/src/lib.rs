@@ -6,9 +6,11 @@
 
 pub mod ccu6;
 mod clock;
+pub mod gpt12;
 pub mod gtm;
 mod kernel;
 mod regs;
 
 pub use ccu6::{Ccu6, Ccu6Unit};
+pub use gpt12::Gpt12;
 pub use gtm::{Gtm, GtmDevice};
