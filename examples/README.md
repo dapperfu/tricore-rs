@@ -3,9 +3,8 @@
 Firmware for tricore-sim and for SIL tests. Everything is built from source. The examples of this project are built in their own folders, and the programs and libraries of iLLD in `target/examples`.
 
 - `illd_release_tc3x` is the iLLD 1.23.0 release of Infineon as a submodule. It is never changed.
-- `KIT_A2G_TC375_LITE` has fifteen examples for the AURIX TC375 Lite Kit. [`Full_Board_Demo`](KIT_A2G_TC375_LITE/applications/Full_Board_Demo) shows the whole board, and [the README](KIT_A2G_TC375_LITE/README.md) lists the others.
-- `can` has two more for the same board, with interrupts: a heartbeat on classic CAN and one on CAN FD, both with XCP.
-- `KIT_A2G_TC334_LITE` has what differs on the AURIX TC334 Lite Kit. All seventeen are built for it from the same sources.
+- `shared` has sixteen examples for both the AURIX TC375 and the TC334 Lite Kit. [`Full_Board_Demo`](shared/applications/Full_Board_Demo) shows the whole board, and [the README](shared/README.md) lists the others. Two in `shared/can` use interrupts: a heartbeat on classic CAN and one on CAN FD.
+- `KIT_A2G_TC334_LITE` has [three examples](KIT_A2G_TC334_LITE/README.md) for the TC334 Lite Kit alone, and `KIT_A2G_TC375_LITE` has [one](KIT_A2G_TC375_LITE/README.md) for the TC375 Lite Kit.
 - `mk` has the build: the toolchain, the devices of iLLD, the list of examples and the rules. `cmake` has what the `CMakeLists.txt` of each example shares.
 
 ## Build
@@ -22,7 +21,7 @@ make -C examples -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
 | none, `all` | the next two, and `check` |
 | `illd` | `target/examples/gcc/lib/DEVICE/libilld.a` with every iLLD module, for each of the eight devices |
 | `examples` | all ELF files, with the A2L and DBC files of those that have a bus |
-| `tc334`, `tc375` | the seventeen examples for this board, each in its own folder |
+| `tc334`, `tc375` | the shared examples for this board and its own, each in its own folder |
 | `cmake-tc334`, `cmake-tc375` | the same with CMake |
 | `NAME`, `NAME_TC334` | one example for the TC375 or the TC334, for example `make -C examples heartbeat_TC334` |
 | `check` | the check for description and build files, and its tests. It needs no compiler for TriCore |
@@ -32,15 +31,15 @@ make -C examples -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
 
 ### One example
 
-Each example in `can` and `KIT_A2G_TC375_LITE` also has a Makefile in its own folder:
+Each example in `shared` and in the folder of a kit also has a Makefile in its own folder:
 
 ```sh
-make -C examples/can/heartbeat -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
+make -C examples/shared/can/heartbeat -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
 ```
 
 | Target | Result |
 |---|---|
-| none, `all` | `NAME_TC334.elf` and `NAME_TC375.elf` next to the Makefile, with a DBC file of the same name if the example uses CAN, and an A2L file if it uses XCP |
+| none, `all` | `NAME_TC334.elf` and `NAME_TC375.elf` next to the Makefile, or one of them in the folder of a kit, with a DBC file of the same name if the example uses CAN, and an A2L file if it uses XCP |
 | `tc334`, `tc375` | the files for this board |
 | `cmake-tc334`, `cmake-tc375` | the same with CMake |
 | `a2l`, `dbc` | only these files. `dbc` needs no compiler for TriCore |
@@ -56,7 +55,7 @@ These Makefiles call `examples/Makefile`, so the rules are in one place. Paths i
 The `CMakeLists.txt` of an example builds it for one board. The name of the build folder selects the board. Another folder needs `-DBOARD=TC334` or `-DBOARD=TC375`.
 
 ```sh
-cd examples/can/heartbeat
+cd examples/shared/can/heartbeat
 cmake -B build_tc334 -DTRICORE_GCC=/path/to/bin/tricore-elf-
 cmake --build build_tc334
 ```
@@ -78,11 +77,11 @@ Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHA
 | `BaseFramework_TC38A` | TC38x | `--device TC38x`, no board | none needed |
 | `BaseFramework_TC39B` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
 | `BlinkyLed_TC39x` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
-| `heartbeat`, `heartbeat_fd` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `can/NAME` |
-| `Full_Board_Demo`, `Buttons_Pot_CAN`, `LED_Blink_XCP` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `KIT_A2G_TC375_LITE/applications/NAME` |
-| the other twelve of `KIT_A2G_TC375_LITE` | TC37x, TC33x | both Lite Kits | none needed |
-
-The TC334 has one CPU, so `Multicore_Blink` blinks only LED1 there.
+| `heartbeat`, `heartbeat_fd` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `shared/can/NAME` |
+| `Full_Board_Demo`, `Buttons_Pot_CAN`, `LED_Blink_XCP` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `shared/applications/NAME` |
+| the other eleven in `shared` | TC37x, TC33x | both Lite Kits | none needed |
+| `Multicore_Blink` | TC37x | `KIT_A2G_TC375_LITE` | none needed |
+| `Task_Scheduler`, `Stack_Monitor`, `Flash_Settings` | TC33x | `KIT_A2G_TC334_LITE` | none needed |
 
 tricore-sim has no model of TC33x ED, TC35x and TC37x ED. Firmware for these three devices builds, but does not run. TC36x and TC38x have a model but no board definition, so `--device` selects them.
 
@@ -121,8 +120,8 @@ On the TC334 Lite Kit, take `NAME_TC334.elf` and add `--board KIT_A2G_TC334_LITE
 Without an interface, `--can-rate` joins the bus as a node that acknowledges the frames:
 
 ```sh
-tricore-sim run examples/can/heartbeat/heartbeat_TC375.elf --can-rate 500k --can-send 200#01@250ms --press BUTTON1@400ms --time 1s
-tricore-sim run examples/can/heartbeat_fd/heartbeat_fd_TC375.elf --can-rate 500k/2M --can-send 200##1020000000DF0FECA40302010@250ms --time 1s
+tricore-sim run examples/shared/can/heartbeat/heartbeat_TC375.elf --can-rate 500k --can-send 200#01@250ms --press BUTTON1@400ms --time 1s
+tricore-sim run examples/shared/can/heartbeat_fd/heartbeat_fd_TC375.elf --can-rate 500k/2M --can-send 200##1020000000DF0FECA40302010@250ms --time 1s
 ```
 
 With a SocketCAN interface, other programs take part. `CAN` is the name of the CAN network of the board.
@@ -130,10 +129,10 @@ With a SocketCAN interface, other programs take part. `CAN` is the name of the C
 ```sh
 sudo ip link add dev vcan0 type vcan
 sudo ip link set vcan0 mtu 72 up
-tricore-sim run examples/can/heartbeat/heartbeat_TC375.elf --can CAN=vcan0 --time 60s
+tricore-sim run examples/shared/can/heartbeat/heartbeat_TC375.elf --can CAN=vcan0 --time 60s
 
 # in other terminals, with can-utils and cantools
-candump vcan0 | cantools decode examples/can/heartbeat/heartbeat.dbc
+candump vcan0 | cantools decode examples/shared/can/heartbeat/heartbeat.dbc
 cansend vcan0 200#01
 ```
 
@@ -150,6 +149,6 @@ The A2L file has the names, types and limits of the values, but no addresses. Th
 ## Add an example
 
 1. Create a folder with the sources. A file named as in the base framework of the device, such as `Cpu0_Main.c`, replaces that file. The rest comes from the base framework.
-2. Add the example to `mk/examples.mk`. It is then built for both boards. `make check` reports an example that is not in this list. It skips `AURIX_code_examples`, which has programs of Infineon.
+2. Add a line to `examples.mk` in `shared` or in the folder of the kit, with the boards and the parts of `shared/common` that it needs. `make check` reports an example that is not in this list. It skips `AURIX_code_examples`, which has programs of Infineon.
 3. Add the description files of its buses.
-4. Add a `Makefile` to the folder, which includes `mk/example.mk` by its relative path, as in `can/heartbeat/Makefile`. The folder must have the name of the example. Copy `can/heartbeat/CMakeLists.txt` too, and change the name and the path in it. `make check` reports an example without one of them.
+4. Add a `Makefile` to the folder, which includes `mk/example.mk` by its relative path, as in `shared/can/heartbeat/Makefile`. The folder must have the name of the example. Copy `shared/can/heartbeat/CMakeLists.txt` too, and change the name and the path in it. `make check` reports an example without one of them.
