@@ -94,7 +94,7 @@ const COMMON: &[Reg] = &[
     rw("EICON1", EICON0 + 4, 0, 0x2C, Endinit, App),
     Reg::ro("EISR", EICON0 + 8, 0, App),
     rw("WDTSCON0", WDTS, 0, 0, Any, App).word(),
-    rw("WDTSCON1", WDTS + 4, 0, 0xFE2C, Safety, App).traps(WDT_UNMODELED),
+    rw("WDTSCON1", WDTS + 4, 0, 0xFE2D, Safety, App).traps(WDT_UNMODELED),
     Reg::ro("WDTSSR", WDTS + 8, 0, App),
     rw("SEICON0", SEICON0, 0, 0, Any, App).word(),
     rw("SEICON1", SEICON0 + 4, 0, 0x2C, Safety, App),

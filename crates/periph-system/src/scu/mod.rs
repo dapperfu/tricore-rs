@@ -32,6 +32,10 @@ const DOG_TOKEN: u32 = 0x20;
 /// RSTSTAT bits of a cause. Those above bit 15 stay until RSTCON2.CLRC.
 const WARM_CAUSES: u32 = 0xFFFF;
 const SMU_TRAP: u32 = 1 << 3;
+/// RSTSTAT.SMU
+const SMU_RESET: u32 = 1 << 3;
+/// WDTSCON1.CLRIRF
+const CLEAR_RESET_RECORD: u32 = 1;
 /// Alarm of each entry of `locks` that follows those of the CPU watchdogs.
 const GLOBAL_ALARMS: [u16; 3] = [
     scu_source::ALARM_WATCHDOG_SAFETY,
@@ -51,6 +55,8 @@ struct State {
     /// Levels of EMGSTOPA, EMGSTOPB, ESR0 and ESR1. `None` when undriven.
     pins: [Option<bool>; 4],
     emergency: bool,
+    /// The last application reset came from the SMU, and CLRIRF has not cleared the record.
+    smu_reset: bool,
 }
 
 /// Purpose: Model the SCU so that the iLLD start-up sequences end with the documented clocks.
@@ -83,6 +89,7 @@ impl Scu {
             cause: 0,
             pins: [None; 4],
             emergency: false,
+            smu_reset: false,
         };
         Scu { device, file, st }
     }
@@ -138,6 +145,9 @@ impl Scu {
             Some(i) => GLOBAL_ALARMS.get(i).copied().unwrap_or_default(),
         };
         signal::pulse(source, ctx);
+        if lock <= self.cpus() {
+            signal::pulse(scu_source::ALARM_ANY_WATCHDOG, ctx);
+        }
     }
 
     fn update_watchdog_clock(&mut self, before: Option<sim_kernel::Rate>, ctx: &mut Ctx) {
@@ -169,9 +179,15 @@ impl Scu {
             _ => return,
         };
         self.st.cause = 1 << bit;
+        let last = self.st.smu_reset && 1 << bit == SMU_RESET && kind == ResetKind::Application;
+        let note = if last {
+            ", the second in a row. The device stays in reset"
+        } else {
+            ""
+        };
         ctx.push(Effect::RequestReset {
             kind,
-            reason: format!("SCU: {name}"),
+            reason: format!("SCU: {name}{note}"),
         });
     }
 
@@ -279,6 +295,7 @@ impl Scu {
         let Some(lock) = self.st.locks.get_mut(i) else {
             return;
         };
+        let was_open = lock.open();
         let outcome = match which {
             0 => lock.write_con0(w.data, ctx),
             _ => {
@@ -286,6 +303,10 @@ impl Scu {
                 Outcome::Done
             }
         };
+        // Like the other requests of CON1, CLRIRF acts when ENDINIT is set again.
+        if was_open && !lock.open() && lock.take_request(CLEAR_RESET_RECORD) {
+            self.st.smu_reset = false;
+        }
         if outcome == Outcome::Error {
             self.alarm(i, ctx);
         }
@@ -406,6 +427,11 @@ impl Peripheral for Scu {
         for (off, v) in (STMEM3..).step_by(4).zip(table::START_RECORDS[record]) {
             self.file.put(off, v);
         }
+        // The levels at the pins last through a reset.
+        for (n, pin) in (0..).zip(&self.st.pins[2..]) {
+            self.file
+                .set_bits(IN, 1 << n, u32::from(*pin == Some(true)) << n);
+        }
         let cause = std::mem::take(&mut self.st.cause);
         if kind != ResetKind::PowerOn {
             self.file.set_bits(RSTSTAT, WARM_CAUSES, cause);
@@ -415,10 +441,22 @@ impl Peripheral for Scu {
             self.st.clocks.reset(tree, &mut self.file, ctx);
             self.update_watchdog_clock(None, ctx);
         }
+        let again = self.st.smu_reset;
+        self.st.smu_reset = kind == ResetKind::Application && (again || cause == SMU_RESET);
+        // After two application resets by the SMU the device stays in reset until a system or
+        // power-on reset. Reference: Watchdog_1_KIT_TC375_LK, README, AURIX_code_examples
+        let stuck = again && self.st.smu_reset && cause == SMU_RESET;
         let n = self.cpus();
         for (i, l) in self.st.locks.iter_mut().enumerate() {
             // CPU0 and the safety watchdog start in time-out mode, the other CPUs are halted.
-            l.reset(i == 0 || i == n, ctx);
+            l.reset(!stuck && (i == 0 || i == n), ctx);
+        }
+        if stuck {
+            ctx.push(Effect::CpuControl {
+                cpu: 0,
+                halted: true,
+                start: None,
+            });
         }
         self.emit_protection(None, ctx);
         self.st.emergency = false;
@@ -427,6 +465,7 @@ impl Peripheral for Scu {
             signal::level(scu_source::NMI + cpu, false, ctx);
             signal::level(scu_source::IDLE + cpu, false, ctx);
         }
+        self.update_emergency(ctx);
         self.emit_kept_timers(ctx);
         self.drive_pins(ctx);
     }
@@ -547,7 +586,7 @@ impl Peripheral for Scu {
         [
             ("SCU PLLs and oscillator", Partial, "TC37x data sheet tables 3-24 and 3-36. Delays and some reset values have no local source. Modulation does not change the mean rate. SYSCLK input unsupported."),
             ("SCU clock control", Modeled, "Formulas of iLLD IfxScuCcu. fMCANH, fEBU and fADAS are registers only. EXTCLK0 and EXTCLK1 exist as clocks, not as pad edges."),
-            ("SCU resets", Partial, "RSTCON, RSTSTAT, SWRSTCON, ESR pins, SMU and STM requests. Warm power-on equals cold power-on."),
+            ("SCU resets", Partial, "RSTCON, RSTSTAT, SWRSTCON, ESR pins, SMU and STM requests. After a second application reset in a row by the SMU, CPU0 stays halted until a system or power-on reset. Warm power-on equals cold power-on."),
             ("SCU watchdogs and ENDINIT", Partial, "Protocol of iLLD IfxScuWdt. Automatic password, time check and unlock restriction unsupported. Reset state not verified. An overflow raises an SMU alarm only."),
             ("SCU external requests", Partial, "EICR, EIFR, FMR, PDRR, IGCR. The glitch filter (EIFILT) is unsupported."),
             ("SCU emergency stop", Partial, "Polarity, mode and EMSSW codes are not verified: family manual not available locally."),

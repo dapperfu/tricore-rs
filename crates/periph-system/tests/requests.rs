@@ -182,6 +182,22 @@ fn esr_pins_can_be_outputs() {
     assert_eq!(drives, expected);
 }
 
+/// SCU_IN, and the emergency stop in its direct mode.
+#[test]
+fn pin_levels_last_through_a_reset() {
+    let mut b = open();
+    pin(&mut b, "ESR0", true);
+    pin(&mut b, "ESR1", true);
+    for kind in [
+        ResetKind::Application,
+        ResetKind::System,
+        ResetKind::PowerOn,
+    ] {
+        b.reset(kind);
+        assert_eq!(b.rd(Scu, 0xAC), 0b11, "{kind:?}");
+    }
+}
+
 /// `IfxCpu_setCoreMode` for the own CPU, and the wake-up by an interrupt
 #[test]
 fn idle_request_and_wake_up() {

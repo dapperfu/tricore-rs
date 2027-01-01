@@ -104,6 +104,14 @@ impl Lock {
         self.requested = value;
     }
 
+    /// Takes back a request of CON1 that clears itself.
+    pub fn take_request(&mut self, bit: u32) -> bool {
+        let set = self.active & bit != 0;
+        self.active &= !bit;
+        self.requested &= !bit;
+        set
+    }
+
     pub fn status(&self, ctx: &Ctx) -> u32 {
         let time_out = self.running && !self.endinit;
         let disabled = self.active & DR != 0;

@@ -2,13 +2,16 @@
 mod common;
 use common::*;
 use periph_system::Device;
-use periph_system::signal::scu_source;
-use sim_periph::Clock;
+use periph_system::signal::{scu_sink, scu_source};
+use sim_periph::{Clock, Effect, ResetKind};
 use tricore_memory::BusErrorKind;
 
-const ALARM0: [(u16, bool); 2] = [
+/// ALM8[10], and ALM8[17] for any watchdog (TC37x manual, table of the alarms of group 8).
+const ALARM0: [(u16, bool); 4] = [
     (scu_source::ALARM_WATCHDOG, true),
     (scu_source::ALARM_WATCHDOG, false),
+    (scu_source::ALARM_ANY_WATCHDOG, true),
+    (scu_source::ALARM_ANY_WATCHDOG, false),
 ];
 const SR: u32 = 8;
 
@@ -135,4 +138,41 @@ fn global_endinit_opens_for_all_cpus_and_times_out() {
     let alarm = scu_source::ALARM_GLOBAL_ENDINIT;
     assert!(b.triggers(Scu).contains(&(alarm, true)));
     assert_eq!(b.rd(Scu, EICON0 + 8) & 2, 2);
+}
+
+/// README of Watchdog_1_KIT_TC375_LK: after two application resets by the SMU the device stays in
+/// reset until a system or power-on reset. WDTSCON1.CLRIRF clears the record of the first.
+#[test]
+fn a_second_reset_by_the_smu_holds_the_device() {
+    let smu = |b: &mut Board| {
+        b.log.clear();
+        b.call(Scu, |p, ctx| p.trigger(scu_sink::SMU_RESET, true, ctx));
+        b.reset(ResetKind::Application);
+        b.log.iter().any(|(_, e)| {
+            matches!(
+                e,
+                Effect::CpuControl {
+                    cpu: 0,
+                    halted: true,
+                    ..
+                }
+            )
+        })
+    };
+    let mut b = Board::new(Device::tc37x());
+    assert!(!smu(&mut b));
+    assert!(smu(&mut b));
+    // Nothing runs on that could reset the device again.
+    b.log.clear();
+    b.advance(us(10_000));
+    assert!(b.triggers(Scu).is_empty());
+
+    b.reset(ResetKind::System);
+    assert!(!smu(&mut b));
+    b.clear_endinit(WDTS, 0x3C);
+    b.field(Scu, WDTS + 4, 0, 1, 1);
+    b.set_endinit(WDTS, 0x3C);
+    assert_eq!(b.rd(Scu, WDTS + 4) & 1, 0);
+    assert!(!smu(&mut b));
+    assert!(smu(&mut b));
 }

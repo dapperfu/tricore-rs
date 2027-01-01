@@ -25,6 +25,8 @@ pub mod scu_source {
     /// The same for the time-out of EICON0 and of SEICON0.
     pub const ALARM_GLOBAL_ENDINIT: u16 = 0x49;
     pub const ALARM_GLOBAL_SAFETY_ENDINIT: u16 = 0x4A;
+    /// With each alarm of a watchdog, pulse: ALM8[17].
+    pub const ALARM_ANY_WATCHDOG: u16 = 0x4B;
 }
 
 /// Sinks of `trigger` of the SCU. Sinks 0 to 63 are the inputs of the external request unit:
