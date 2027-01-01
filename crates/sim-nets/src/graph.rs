@@ -350,14 +350,14 @@ impl NetGraph {
         (!self.faults.values().any(broken)).then_some(net)
     }
     /// The endpoints that observe `node`.
-    pub fn observers(&self, node: Node) -> Vec<EndpointId> {
-        match node {
-            Node::Endpoint(id) => vec![id],
-            Node::Net(id) => self.nets.get(id.index()).map_or_else(Vec::new, |n| {
-                let on = |e: &EndpointId| self.connected_net(*e).is_some();
-                n.endpoints.iter().copied().filter(on).collect()
-            }),
-        }
+    pub fn observers(&self, node: Node) -> impl Iterator<Item = EndpointId> + '_ {
+        let (own, net) = match node {
+            Node::Endpoint(id) => (Some(id), None),
+            Node::Net(id) => (None, self.nets.get(id.index())),
+        };
+        let on_net = net.into_iter().flat_map(|n| n.endpoints.iter().copied());
+        let on_net = on_net.filter(|e| self.connected_net(*e).is_some());
+        own.into_iter().chain(on_net)
     }
     /// Nets joined to `id` through closed links and shorts, itself included.
     pub fn joined_nets(&self, id: NetId) -> &[NetId] {
@@ -387,12 +387,64 @@ impl NetGraph {
         for (e, _) in drives {
             self.endpoint(*e)?;
         }
+        if now >= self.last
+            && let Some(update) = self.drive_connected(now, drives)
+        {
+            return Ok(update);
+        }
         let ends: Vec<_> = drives.iter().map(|(e, _)| *e).collect();
         self.mutate(now, &ends, &[], |g| {
             for (e, d) in drives {
                 g.endpoints[e.index()].drive = *d;
             }
         })
+    }
+
+    /// Purpose: Change drivers without the maps and sets that a change of connections needs.
+    /// Rationale: Only the groups of changed drivers can get another state. All nets of a group
+    /// have one state, and only the first one has a condition.
+    /// Constraints: Changes nothing and returns `None` if a changed endpoint reaches no net.
+    /// Requirements: None
+    /// Plans: 33@plans/20270101_161436_faster-pins-and-wires.md
+    fn drive_connected(&mut self, now: SimTime, drives: &[(EndpointId, Drive)]) -> Option<Update> {
+        let mut groups: Vec<NetId> = Vec::new();
+        for (e, d) in drives {
+            if self.endpoints[e.index()].drive != *d {
+                let net = self.connected_net(*e)?;
+                groups.push(self.nets[net.index()].group);
+            }
+        }
+        groups.sort_unstable();
+        groups.dedup();
+        self.last = now;
+        for (e, d) in drives {
+            self.endpoints[e.index()].drive = *d;
+        }
+        let mut update = Update {
+            time: now,
+            changes: Vec::new(),
+            reports: Vec::new(),
+        };
+        for first in &groups {
+            let (after, condition) = self.resolve_group(*first);
+            self.report(&mut update, *first, condition);
+            let before = self.nets[first.index()].state;
+            if before == after {
+                continue;
+            }
+            for id in self.groups.get(first).into_iter().flatten() {
+                self.nets[id.index()].state = after;
+                update.changes.push(Change {
+                    node: Node::Net(*id),
+                    before,
+                    after,
+                });
+            }
+        }
+        if groups.len() > 1 {
+            update.changes.sort_unstable_by_key(|c| c.node);
+        }
+        Some(update)
     }
 
     /// Moves an endpoint to another net, or leaves it unconnected.
@@ -636,26 +688,28 @@ impl NetGraph {
         }
     }
 
+    /// Every contribution to a joined group.
+    fn contributions<'a>(
+        &'a self,
+        members: &'a [NetId],
+    ) -> impl Iterator<Item = (Driver, Drive)> + 'a {
+        let ends = members
+            .iter()
+            .flat_map(|n| &self.nets[n.index()].endpoints)
+            .filter(|e| self.connected_net(**e).is_some())
+            .filter_map(|e| Some((Driver::Endpoint(*e), self.effective_drive(*e)?)));
+        let faults = self.faults.iter().filter_map(|(id, f)| match f {
+            Fault::StuckNet { net, high } if members.binary_search(net).is_ok() => {
+                Some((Driver::Fault(*id), Drive::strong(*high)))
+            }
+            _ => None,
+        });
+        ends.chain(faults)
+    }
+
     fn resolve_group(&self, first: NetId) -> (NetState, Option<(Condition, Vec<Driver>)>) {
         let members = self.joined_nets(first);
-        let mut drives: Vec<(Driver, Drive)> = Vec::new();
-        for n in members {
-            for e in &self.nets[n.index()].endpoints {
-                if self.connected_net(*e).is_some()
-                    && let Some(d) = self.effective_drive(*e)
-                {
-                    drives.push((Driver::Endpoint(*e), d));
-                }
-            }
-        }
-        for (id, f) in &self.faults {
-            if let Fault::StuckNet { net, high } = f
-                && members.binary_search(net).is_ok()
-            {
-                drives.push((Driver::Fault(*id), Drive::strong(*high)));
-            }
-        }
-        let state = resolve(drives.iter().map(|d| d.1));
+        let state = resolve(self.contributions(members).map(|d| d.1));
         let kind = if state.contention {
             Condition::Contention
         } else if state.digital() == Some(crate::Logic::Unknown) {
@@ -663,8 +717,8 @@ impl NetGraph {
         } else {
             return (state, None);
         };
-        let mut winners: Vec<Driver> = drives
-            .iter()
+        let mut winners: Vec<Driver> = self
+            .contributions(members)
             .filter(|(_, d)| matches!(d, Drive::Active { strength, .. } if Some(*strength) == state.strength))
             .map(|d| d.0)
             .collect();

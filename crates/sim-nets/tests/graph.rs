@@ -130,7 +130,7 @@ fn a_disconnected_endpoint_sees_only_itself() {
     assert_eq!(u.changes.len(), 1);
     assert_eq!(u.changes[0].node, Node::Endpoint(pad));
     assert_eq!(g.endpoint_state(pad).unwrap().digital(), Some(Logic::High));
-    assert_eq!(g.observers(Node::Net(n)), [ext]);
+    assert!(g.observers(Node::Net(n)).eq([ext]));
     // Drives keep being recorded behind the broken wire.
     let u = g.set_drive(t(2), pad, Drive::weak(false)).unwrap();
     assert_eq!(u.changes[0].node, Node::Endpoint(pad));
@@ -224,6 +224,8 @@ fn names_are_unique_and_aliases_resolve() {
 #[derive(Clone, Debug)]
 enum Op {
     Drive(usize, Drive),
+    /// Several drivers at one instant. The last one of an endpoint counts.
+    Drives(Vec<(usize, Drive)>),
     Link(usize, bool),
     Attach(usize, Option<usize>),
     Fault(u8, usize, usize, bool),
@@ -249,6 +251,7 @@ fn any_drive() -> impl Strategy<Value = Drive> {
 fn any_op() -> impl Strategy<Value = Op> {
     prop_oneof![
         4 => (0..ENDS, any_drive()).prop_map(|(e, d)| Op::Drive(e, d)),
+        3 => proptest::collection::vec((0..ENDS, any_drive()), 0..5).prop_map(Op::Drives),
         2 => (0..LINKS, any::<bool>()).prop_map(|(l, c)| Op::Link(l, c)),
         1 => (0..ENDS, proptest::option::of(0..NETS)).prop_map(|(e, n)| Op::Attach(e, n)),
         2 => (0..6u8, 0..ENDS, 0..NETS, any::<bool>())
@@ -359,6 +362,11 @@ proptest! {
             let old = m.clone();
             let update = match op {
                 Op::Drive(e, d) => { m.drives[e] = d; g.set_drive(now, ends[e], d).unwrap() }
+                Op::Drives(all) => {
+                    for (e, d) in &all { m.drives[*e] = *d; }
+                    let all: Vec<_> = all.iter().map(|(e, d)| (ends[*e], *d)).collect();
+                    g.set_drives(now, &all).unwrap()
+                }
                 Op::Link(l, c) => { m.links[l].2 = c; g.set_link(now, links[l], c).unwrap() }
                 Op::Attach(e, n) => {
                     m.homes[e] = n;
