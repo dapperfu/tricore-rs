@@ -3,4 +3,6 @@
 mod asc;
 mod bench;
 mod lin;
+mod qspi;
+mod robust;
 mod spi;
