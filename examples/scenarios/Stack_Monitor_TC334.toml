@@ -1,0 +1,71 @@
+# Each press of BUTTON1 uses 512 bytes more of the stack. Above 75 % LED2 warns, and 256 bytes always stay free.
+firmware = "../KIT_A2G_TC334_LITE/system/Stack_Monitor/Stack_Monitor_TC334.elf"
+board = "KIT_A2G_TC334_LITE"
+time = "350ms"
+
+[[step]]
+at = "50ms"
+press = "BUTTON1"
+
+[[step]]
+at = "70ms"
+release = "BUTTON1"
+
+[[step]]
+at = "100ms"
+press = "BUTTON1"
+
+[[step]]
+at = "120ms"
+release = "BUTTON1"
+
+[[step]]
+at = "150ms"
+press = "BUTTON1"
+
+[[step]]
+at = "170ms"
+release = "BUTTON1"
+
+[[step]]
+at = "200ms"
+press = "BUTTON1"
+
+[[step]]
+at = "220ms"
+release = "BUTTON1"
+
+[[step]]
+at = "250ms"
+press = "BUTTON1"
+
+[[expect]]
+at = "80ms"
+symbol = "stackUsed"
+value = 512
+
+[[expect]]
+at = "180ms"
+symbol = "stackUsed"
+value = 1536
+
+[[expect]]
+at = "180ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "230ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+symbol = "stackUsed"
+value = 1792
+
+[[expect]]
+pad = "P00.5"
+edges = 3
+
+[[expect]]
+traps = 0
