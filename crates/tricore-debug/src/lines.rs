@@ -34,7 +34,7 @@ struct Row {
 /// Purpose: Map addresses to source lines and back.
 /// Rationale: A sorted table is built once, because a debugger asks often.
 /// Requirements: None
-/// Plans: 55@plans/20270101_013114_tricore-emulator-parallel-build.md
+/// Plans: 82@plans/20270101_013114_tricore-emulator-parallel-build.md
 #[derive(Clone, Debug, Default)]
 pub struct Lines {
     files: Vec<String>,
