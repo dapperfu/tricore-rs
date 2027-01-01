@@ -3,12 +3,29 @@ mod rig;
 use rig::{MS, Rig, US, link, near};
 use sim_mcu::McuOptions;
 use sim_nets::{Drive, Level, Strength};
-use tricore_firmware as fw;
+use tricore_firmware::{self as fw, Layout, Region};
 
-/// The TC39x has the memories, modules and pins that the programs for the TC37x use, at the same
-/// addresses (IfxCpu_reg.h, IfxPort_PinMap of both devices), so it must do the same.
+/// Every program does the same on `name` as on a TC37x, down to the time of each edge.
+fn same_as_tc37x(name: &str, programs: &[(&str, &[u8])]) {
+    for (program, elf) in programs {
+        let run = |device| {
+            let mut rig = Rig::on(device, elf, McuOptions::default());
+            rig.run_to(15 * MS);
+            let cpus = sim_definition::device(name).unwrap().silicon.cpu.len();
+            let counts: Vec<_> = (0..cpus.min(3)).map(|n| rig.mcu.instructions(n)).collect();
+            (rig.trace, counts)
+        };
+        let (reference, other) = (run("TC37x"), run(name));
+        assert!(reference.1[0] > 1_000, "{program}");
+        assert_eq!(reference, other, "{program} on {name}");
+    }
+}
+
+/// The TC38x and the TC39x have the memories, modules and pins that the programs for the TC37x
+/// use, at the same addresses (IfxCpu_reg.h, IfxPort_PinMap of the devices), so they must do the
+/// same.
 #[test]
-fn a_tc39x_runs_the_programs_of_a_tc37x() {
+fn larger_devices_run_the_programs_of_a_tc37x() {
     let timers = link(include_bytes!("programs/timers.o"));
     let programs: [(&str, &[u8]); 9] = [
         ("blinky_irq", fw::BLINKY_IRQ),
@@ -21,16 +38,56 @@ fn a_tc39x_runs_the_programs_of_a_tc37x() {
         ("traps", fw::TRAPS),
         ("timers", &timers),
     ];
-    for (name, elf) in programs {
-        let run = |device| {
-            let mut rig = Rig::on(device, elf, McuOptions::default());
-            rig.run_to(15 * MS);
-            let counts: Vec<_> = (0..3).map(|n| rig.mcu.instructions(n)).collect();
-            (rig.trace, counts)
+    same_as_tc37x("TC38x", &programs);
+    same_as_tc37x("TC39x", &programs);
+}
+
+/// The layout of the test firmware within a TC36x: 2 MB for each flash bank, and 192 KB instead of
+/// 240 KB of data memory. All of it also exists in a TC37x.
+fn small_layout() -> Layout {
+    let regions = fw::TC37X.regions.iter().map(|region| {
+        let (base, size) = match region.name {
+            "flash0" | "flash1" => (region.base, region.size - 0x10_0000),
+            "vectors_cpu0" | "vectors_cpu1" | "vectors_cpu2" => {
+                (region.base - 0x10_0000, region.size)
+            }
+            "dspr0" | "dspr1" => (region.base, region.size - 0x1_0000),
+            _ => (region.base, region.size),
         };
-        let (small, large) = (run("TC37x"), run("TC39x"));
-        assert!(small.1[0] > 1_000, "{name}");
-        assert_eq!(small, large, "{name}");
+        Region {
+            base,
+            size,
+            ..*region
+        }
+    });
+    let stacks = fw::TC37X.symbols.iter().map(|&(name, address)| {
+        let smaller = address >= 0x6000_0000;
+        (name, if smaller { address - 0x1_0000 } else { address })
+    });
+    Layout {
+        regions: Vec::leak(regions.collect()),
+        symbols: Vec::leak(stacks.collect()),
+        ..fw::TC37X
+    }
+}
+
+/// Both devices run the same file, which `programs/make.sh` assembles for the TC36x. Two programs
+/// stay out: `multicore` needs CPU2, and `timers` needs TOM2.
+#[test]
+fn a_tc36x_runs_the_programs_of_a_tc37x() {
+    let objects: [(&str, &[u8]); 7] = [
+        ("blinky_irq", include_bytes!("programs/tc36x/blinky_irq.o")),
+        ("uart_hello", include_bytes!("programs/tc36x/uart_hello.o")),
+        ("pwm", include_bytes!("programs/tc36x/pwm.o")),
+        ("adc_led", include_bytes!("programs/tc36x/adc_led.o")),
+        ("can_loop", include_bytes!("programs/tc36x/can_loop.o")),
+        ("selftest", include_bytes!("programs/tc36x/selftest.o")),
+        ("traps", include_bytes!("programs/tc36x/traps.o")),
+    ];
+    let layout = small_layout();
+    for (name, object) in objects {
+        let elf = fw::link(object, &layout).expect("a program that fits");
+        same_as_tc37x("TC36x", &[(name, &elf)]);
     }
 }
 
