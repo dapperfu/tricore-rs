@@ -27,6 +27,8 @@ pub mod scu_source {
     pub const ALARM_GLOBAL_SAFETY_ENDINIT: u16 = 0x4A;
     /// With each alarm of a watchdog, pulse: ALM8[17].
     pub const ALARM_ANY_WATCHDOG: u16 = 0x4B;
+    /// Pulse when the selected pin begins to ask for the emergency stop: ALM8[19].
+    pub const ALARM_EMERGENCY_STOP: u16 = 0x4D;
     /// Level of SYSCON.CCTRIG0: starts T12 and T13 of both CCU6 together.
     pub const CAPTURE_COMPARE: u16 = 0x4C;
 }

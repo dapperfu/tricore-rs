@@ -55,6 +55,8 @@ struct State {
     /// Levels of EMGSTOPA, EMGSTOPB, ESR0 and ESR1. `None` when undriven.
     pins: [Option<bool>; 4],
     emergency: bool,
+    /// The emergency stop pin is enabled and active.
+    stop_pin: bool,
     /// The last application reset came from the SMU, and CLRIRF has not cleared the record.
     smu_reset: bool,
 }
@@ -89,6 +91,7 @@ impl Scu {
             cause: 0,
             pins: [None; 4],
             emergency: false,
+            stop_pin: false,
             smu_reset: false,
         };
         Scu { device, file, st }
@@ -231,6 +234,10 @@ impl Scu {
         let c = self.file.get(EMSR);
         let pin = self.st.pins[usize::from(c & 8 != 0)];
         let active = c & 4 != 0 && pin.is_some_and(|high| high == (c & 1 == 0));
+        if active && !self.st.stop_pin {
+            signal::pulse(scu_source::ALARM_EMERGENCY_STOP, ctx);
+        }
+        self.st.stop_pin = active;
         let direct = c & 2 != 0;
         if active && !direct {
             self.file.set_bits(EMSR, EMSF, EMSF);

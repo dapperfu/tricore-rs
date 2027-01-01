@@ -129,7 +129,11 @@ fn emergency_stop_latches_in_synchronous_mode() {
     pin(&mut b, "EMGSTOPA", false);
     assert!(b.triggers(Scu).is_empty());
     pin(&mut b, "EMGSTOPB", false);
-    assert_eq!(b.triggers(Scu), [(scu_source::EMERGENCY_STOP, true)]);
+    let [on, off] = pulse(scu_source::ALARM_EMERGENCY_STOP);
+    assert_eq!(
+        b.triggers(Scu),
+        [on, off, (scu_source::EMERGENCY_STOP, true)]
+    );
     pin(&mut b, "EMGSTOPB", true);
     assert!(b.triggers(Scu).is_empty());
     b.wr(Scu, 0x100, 2 << 24);
