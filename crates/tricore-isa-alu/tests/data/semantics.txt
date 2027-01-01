@@ -1,0 +1,208 @@
+# word, assembler text | registers and set flags before | changed registers and all set flags after
+# The words come from GNU as 2.40 (-mtc162), the values are worked out by hand from the instruction definitions.
+# Word addition and subtraction: V from the exact result, AV from bits 31 and 30
+3000210b add %d3,%d1,%d2 | d1=7fffffff d2=1 | d3=80000000 v sv av sav
+3000210b add %d3,%d1,%d2 | d1=80000000 d2=80000000 | d3=0 v sv
+3000210b add %d3,%d1,%d2 | d1=40000000 d2=0 | d3=40000000 av sav
+3000210b add %d3,%d1,%d2 | d1=1 d2=ffffffff c v sv av sav | d3=0 c sv sav
+3010018b add %d3,%d1,-256 | d1=80000000 | d3=7fffff00 v sv av sav
+3020210b adds %d3,%d1,%d2 | d1=7fffffff d2=1 | d3=7fffffff v sv av sav
+3020210b adds %d3,%d1,%d2 | d1=80000000 d2=80000000 | d3=80000000 v sv
+305ff18b adds %d3,%d1,-1 | d1=80000000 | d3=80000000 v sv av sav
+3030210b adds.u %d3,%d1,%d2 | d1=ffffffff d2=1 | d3=ffffffff v sv
+3030210b adds.u %d3,%d1,%d2 | d1=80000000 d2=0 | d3=80000000 av sav
+307ff18b adds.u %d3,%d1,-1 | d1=1 | d3=ffffffff v sv
+3800011b addi %d3,%d1,-32768 | d1=80000000 | d3=7fff8000 v sv av sav
+3800019b addih %d3,%d1,32768 | d1=1 | d3=80000001 av sav
+3800019b addih %d3,%d1,32768 | d1=80000000 | d3=0 v sv
+3080210b sub %d3,%d1,%d2 | d1=80000000 d2=1 | d3=7fffffff v sv av sav
+3080210b sub %d3,%d1,%d2 | d1=3 d2=5 c | d3=fffffffe c
+30a0210b subs %d3,%d1,%d2 | d1=80000000 d2=1 | d3=80000000 v sv av sav
+30a0210b subs %d3,%d1,%d2 | d1=7fffffff d2=80000000 | d3=7fffffff v sv
+30b0210b subs.u %d3,%d1,%d2 | d1=1 d2=2 | d3=0 v sv
+30b0210b subs.u %d3,%d1,%d2 | d1=ffffffff d2=1 | d3=fffffffe
+3100518b rsub %d3,%d1,5 | d1=7 | d3=fffffffe
+311ff18b rsub %d3,%d1,-1 | d1=80000000 | d3=7fffffff av sav
+3140018b rsubs %d3,%d1,0 | d1=80000000 | d3=7fffffff v sv av sav
+317ff18b rsubs.u %d3,%d1,-1 | d1=1 | d3=fffffffe
+3160318b rsubs.u %d3,%d1,3 | d1=4 | d3=0 v sv
+# Carry: an input C only counts for ADDC and SUBC, and C is the complement of the borrow
+3040210b addx %d3,%d1,%d2 | d1=ffffffff d2=1 c | d3=0 c
+3040210b addx %d3,%d1,%d2 | d1=7fffffff d2=1 c | d3=80000000 v sv av sav
+309ff18b addx %d3,%d1,-1 | d1=2 | d3=1 c
+3050210b addc %d3,%d1,%d2 | d1=ffffffff d2=0 c | d3=0 c
+3050210b addc %d3,%d1,%d2 | d1=7fffffff d2=ffffffff c | d3=7fffffff c av sav
+3050210b addc %d3,%d1,%d2 | d1=7fffffff d2=0 c | d3=80000000 v sv av sav
+30bff18b addc %d3,%d1,-1 | d1=0 | d3=ffffffff
+30c0210b subx %d3,%d1,%d2 | d1=5 d2=3 | d3=2 c
+30c0210b subx %d3,%d1,%d2 | d1=3 d2=5 c | d3=fffffffe
+30c0210b subx %d3,%d1,%d2 | | d3=0 c
+30d0210b subc %d3,%d1,%d2 | d1=5 d2=3 c | d3=2 c
+30d0210b subc %d3,%d1,%d2 | d1=5 d2=3 | d3=1 c
+30d0210b subc %d3,%d1,%d2 | | d3=ffffffff
+30d0210b subc %d3,%d1,%d2 | d1=80000000 | d3=7fffffff c v sv av sav
+# Absolute values
+31c0200b abs %d3,%d2 | d2=80000000 | d3=80000000 v sv av sav
+31c0200b abs %d3,%d2 | d2=ffffffff | d3=1
+31d0200b abss %d3,%d2 | d2=80000000 | d3=7fffffff v sv av sav
+30e0210b absdif %d3,%d1,%d2 | d1=80000000 d2=7fffffff | d3=ffffffff v sv
+30e0210b absdif %d3,%d1,%d2 | d1=3 d2=5 | d3=2
+31dfd18b absdif %d3,%d1,-3 | d1=2 | d3=5
+30f0210b absdifs %d3,%d1,%d2 | d1=80000000 d2=7fffffff | d3=7fffffff v sv
+31e0118b absdifs %d3,%d1,1 | d1=80000000 | d3=7fffffff v sv av sav
+35c0200b abs.b %d3,%d2 | d2=80ff017f | d3=8001017f v sv av sav
+37c0200b abs.h %d3,%d2 | d2=8000ffff | d3=80000001 v sv av sav
+37d0200b abss.h %d3,%d2 | d2=8000ffff | d3=7fff0001 v sv av sav
+34e0210b absdif.b %d3,%d1,%d2 | d1=7f000580 d2=80000380 | d3=ff000200 v sv
+36e0210b absdif.h %d3,%d1,%d2 | d1=00058000 d2=00077fff | d3=0002ffff v sv
+36f0210b absdifs.h %d3,%d1,%d2 | d1=00058000 d2=00077fff | d3=00027fff v sv
+# Lanes: no carry between them, V and AV are the OR
+3400210b add.b %d3,%d1,%d2 | d1=7f01ff40 d2=0101ff00 | d3=8002fe40 v sv av sav
+3400210b add.b %d3,%d1,%d2 | d1=00ff0000 d2=00010000 v av | d3=0
+3600210b add.h %d3,%d1,%d2 | d1=7fffffff d2=00010001 | d3=80000000 v sv av sav
+3620210b adds.h %d3,%d1,%d2 | d1=7fffffff d2=00010001 | d3=7fff0000 v sv av sav
+3620210b adds.h %d3,%d1,%d2 | d1=80000001 d2=80000001 | d3=80000002 v sv
+3630210b adds.hu %d3,%d1,%d2 | d1=ffff0001 d2=00010001 | d3=ffff0002 v sv
+3480210b sub.b %d3,%d1,%d2 | d1=80000005 d2=01000006 | d3=7f0000ff v sv av sav
+3680210b sub.h %d3,%d1,%d2 | d1=80000000 d2=00010001 | d3=7fffffff v sv av sav
+36a0210b subs.h %d3,%d1,%d2 | d1=80000000 d2=00010001 | d3=8000ffff v sv av sav
+36b0210b subs.hu %d3,%d1,%d2 | d1=00018001 d2=00020001 | d3=00008000 v sv av sav
+# Bitwise, flags unchanged
+3080210f and %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 c v sv av sav | d3=f000f000 c v sv av sav
+3090210f nand %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 | d3=0fff0fff
+30a0210f or %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 | d3=fff0fff0
+30b0210f nor %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 | d3=000f000f
+30c0210f xor %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 | d3=0ff00ff0
+30d0210f xnor %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 | d3=f00ff00f
+30e0210f andn %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 | d3=00f000f0
+30f0210f orn %d3,%d1,%d2 | d1=f0f0f0f0 d2=ff00ff00 | d3=f0fff0ff
+311ff18f and %d3,%d1,511 | d1=ffffffff | d3=1ff
+317ff18f nor %d3,%d1,511 | | d3=fffffe00
+3190018f xor %d3,%d1,256 | d1=ffffffff | d3=fffffeff
+31dff18f andn %d3,%d1,511 | d1=ffffffff | d3=fffffe00
+31fff18f orn %d3,%d1,511 | | d3=fffffe00
+0346 not %d3 | d3=12345678 | d3=edcba987
+# Comparisons
+3100210b eq %d3,%d1,%d2 | d1=5 d2=5 | d3=1
+321ff18b eq %d3,%d1,-1 | d1=ffffffff | d3=1
+3110210b ne %d3,%d1,%d2 | d1=5 d2=5 d3=7 | d3=0
+3120210b lt %d3,%d1,%d2 | d1=80000000 d2=1 | d3=1
+3130210b lt.u %d3,%d1,%d2 | d1=80000000 d2=1 | d3=0
+3140210b ge %d3,%d1,%d2 | d1=80000000 d2=1 | d3=0
+3150210b ge.u %d3,%d1,%d2 | d1=80000000 d2=1 | d3=1
+325ff18b lt %d3,%d1,-1 | d1=fffffffe | d3=1
+327ff18b lt.u %d3,%d1,511 | d1=1fe | d3=1
+32bff18b ge.u %d3,%d1,511 | d1=1fe | d3=0
+3200210b and.eq %d3,%d1,%d2 | d1=5 d2=5 d3=ffffffff | d3=ffffffff
+3200210b and.eq %d3,%d1,%d2 | d1=5 d2=6 d3=ffffffff | d3=fffffffe
+347ff18b and.lt.u %d3,%d1,511 | d1=0 d3=2 | d3=2
+3290210b or.lt %d3,%d1,%d2 | d1=80000000 d2=0 d3=80000000 | d3=80000001
+32c0210b or.ge.u %d3,%d1,%d2 | d1=0 d2=1 d3=5 | d3=5
+3300210b xor.ne %d3,%d1,%d2 | d1=1 d2=2 d3=3 | d3=2
+3660018b xor.ge %d3,%d1,0 | d1=ffffffff d3=3 | d3=3
+3370210b sh.eq %d3,%d1,%d2 | d1=5 d2=5 d3=80000001 | d3=3
+33c0210b sh.ge.u %d3,%d1,%d2 | d1=0 d2=1 d3=c0000001 | d3=80000002
+3500210b eq.b %d3,%d1,%d2 | d1=11223344 d2=11003300 | d3=ff00ff00
+3700210b eq.h %d3,%d1,%d2 | d1=11223344 d2=11223345 | d3=ffff0000
+3900210b eq.w %d3,%d1,%d2 | d1=7 d2=7 | d3=ffffffff
+3520210b lt.b %d3,%d1,%d2 | d1=80017f00 d2=007f8001 | d3=ffff00ff
+3530210b lt.bu %d3,%d1,%d2 | d1=80017f00 d2=007f8001 | d3=00ffffff
+3720210b lt.h %d3,%d1,%d2 | d1=80000001 d2=00010001 | d3=ffff0000
+3730210b lt.hu %d3,%d1,%d2 | d1=80000001 d2=00010001 d3=1 | d3=0
+3920210b lt.w %d3,%d1,%d2 | d1=80000000 | d3=ffffffff
+3930210b lt.wu %d3,%d1,%d2 | d1=80000000 | d3=0
+3560210b eqany.b %d3,%d1,%d2 | d1=11223344 d2=00220000 | d3=1
+3560210b eqany.b %d3,%d1,%d2 | d1=11223344 d2=44332211 d3=1 | d3=0
+3ac0518b eqany.b %d3,%d1,5 | d1=01010105 | d3=1
+3ac0518b eqany.b %d3,%d1,5 | d1=00010101 | d3=1
+3ac0518b eqany.b %d3,%d1,5 | d1=05050504 | d3=0
+3ed0018b eqany.h %d3,%d1,-256 | d1=0001ff00 | d3=1
+3ed0018b eqany.h %d3,%d1,-256 | d1=ffff0000 | d3=1
+3ed0018b eqany.h %d3,%d1,-256 | d1=ff000000 | d3=0
+# Minimum and maximum
+3180210b min %d3,%d1,%d2 | d1=80000000 d2=1 | d3=80000000
+3190210b min.u %d3,%d1,%d2 | d1=80000000 d2=1 | d3=1
+31a0210b max %d3,%d1,%d2 | d1=80000000 d2=1 | d3=1
+31b0210b max.u %d3,%d1,%d2 | d1=80000000 d2=1 | d3=80000000
+331ff18b min %d3,%d1,-1 | | d3=ffffffff
+333ff18b min.u %d3,%d1,511 | d1=ffffffff | d3=1ff
+3580210b min.b %d3,%d1,%d2 | d1=80017fff d2=0100807f | d3=800080ff
+3590210b min.bu %d3,%d1,%d2 | d1=80017fff d2=0100807f | d3=01007f7f
+35a0210b max.b %d3,%d1,%d2 | d1=80017fff d2=0100807f | d3=01017f7f
+35b0210b max.bu %d3,%d1,%d2 | d1=80017fff d2=0100807f | d3=800180ff
+3780210b min.h %d3,%d1,%d2 | d1=80000001 d2=0001ffff | d3=8000ffff
+3790210b min.hu %d3,%d1,%d2 | d1=80000001 d2=0001ffff | d3=00010001
+37a0210b max.h %d3,%d1,%d2 | d1=80000001 d2=0001ffff | d3=00010001
+37b0210b max.hu %d3,%d1,%d2 | d1=80000001 d2=0001ffff | d3=8000ffff
+# Indexed search: D6 is {best index, next index}, D7 the best value
+46a0206b ixmax %e4,%e6,%d2 | d6=00030004 d7=5 d2=00070006 | d4=00050006 d5=7
+46a0206b ixmax %e4,%e6,%d2 | d6=00030004 d7=5 d2=00070007 | d4=00040006 d5=7
+46a0206b ixmax %e4,%e6,%d2 | d6=00030004 d7=7 d2=00070007 | d4=00030006 d5=7
+46a0206b ixmax %e4,%e6,%d2 | d6=00030004 d7=8000 d2=80008001 | d4=00040006 d5=8001
+46a0206b ixmax %e4,%e6,%d2 | d6=0003fffe d7=0 d2=00010000 | d4=ffff0000 d5=1
+46b0206b ixmax.u %e4,%e6,%d2 | d6=00030004 d7=7fff d2=80000001 | d4=00050006 d5=8000
+4680206b ixmin %e4,%e6,%d2 | d6=00030004 d7=0 d2=ffff0001 | d4=00050006 d5=ffff
+4690206b ixmin.u %e4,%e6,%d2 | d6=00030004 d7=2 d2=ffff0001 | d4=00040006 d5=1
+# Conditional operations: without the condition the flags stay
+3400212b cadd %d3,%d4,%d1,%d2 | d4=1 d1=7fffffff d2=1 | d3=80000000 v sv av sav
+3400212b cadd %d3,%d4,%d1,%d2 | d1=5 d2=1 c v av | d3=5 c v av
+341ff1ab cadd %d3,%d4,%d1,-1 | d4=80000000 d1=5 v av | d3=4
+3410212b caddn %d3,%d4,%d1,%d2 | d1=5 d2=1 v av | d3=6
+343ff1ab caddn %d3,%d4,%d1,-1 | d4=1 d1=5 v | d3=5 v
+3420212b csub %d3,%d4,%d1,%d2 | d4=2 d1=80000000 d2=1 | d3=7fffffff v sv av sav
+3420212b csub %d3,%d4,%d1,%d2 | d1=5 d2=1 v | d3=5 v
+3430212b csubn %d3,%d4,%d1,%d2 | d1=5 d2=1 v | d3=4
+3440212b sel %d3,%d4,%d1,%d2 | d4=1 d1=a d2=b | d3=a
+3440212b sel %d3,%d4,%d1,%d2 | d1=a d2=b | d3=b
+3450212b seln %d3,%d4,%d1,%d2 | d4=1 d1=a d2=b | d3=b
+349fe1ab sel %d3,%d4,%d1,-2 | d1=a | d3=fffffffe
+34bfe1ab seln %d3,%d4,%d1,-2 | d1=a | d3=a
+# Saturation and moves, flags unchanged
+35e0010b sat.b %d3,%d1 | d1=80 | d3=7f
+35e0010b sat.b %d3,%d1 | d1=ffffff7f | d3=ffffff80
+35f0010b sat.bu %d3,%d1 | d1=ffffffff | d3=ff
+37e0010b sat.h %d3,%d1 | d1=8000 v | d3=7fff v
+37e0010b sat.h %d3,%d1 | d1=ffff7fff | d3=ffff8000
+37f0010b sat.hu %d3,%d1 | d1=12345 | d3=ffff
+2302 mov %d3,%d2 | d2=80000000 c v av | d3=80000000 c v av
+3800003b mov %d3,-32768 | | d3=ffff8000
+3ffff0bb mov.u %d3,65535 | | d3=ffff
+3800007b movh %d3,32768 | | d3=80000000
+4800200b mov %e4,%d2 | d2=80000000 | d4=80000000 d5=ffffffff
+4810120b mov %e4,%d2,%d1 | d2=a d1=b | d4=b d5=a
+4ff9c0fb mov %e4,-100 | | d4=ffffff9c d5=ffffffff
+# 16-bit formats with the implicit D15
+8382 mov %d3,-8 | | d3=fffffff8
+f4d2 mov %e4,-1 | | d4=ffffffff d5=ffffffff
+ffda mov %d15,255 | | d15=ff
+2342 add %d3,%d2 | d3=7fffffff d2=1 | d3=80000000 v sv av sav
+2312 add %d3,%d15,%d2 | d15=5 d2=1 | d3=6
+231a add %d15,%d3,%d2 | d3=5 d2=1 | d15=6
+f3c2 add %d3,-1 | d3=5 | d3=4
+f392 add %d3,%d15,-1 | d15=5 | d3=4
+f39a add %d15,%d3,-1 | d3=5 | d15=4
+2322 adds %d3,%d2 | d3=7fffffff d2=1 | d3=7fffffff v sv av sav
+23a2 sub %d3,%d2 | d3=5 d2=1 | d3=4
+2352 sub %d3,%d15,%d2 | d15=5 d2=1 | d3=4
+235a sub %d15,%d3,%d2 | d3=5 d2=1 | d15=4
+2362 subs %d3,%d2 | d3=80000000 d2=1 | d3=80000000 v sv av sav
+5332 rsub %d3 | d3=80000000 | d3=80000000 v sv av sav
+0332 sat.b %d3 | d3=ffffff00 | d3=ffffff80
+3332 sat.hu %d3 | d3=10000 | d3=ffff
+aa16 and %d15,170 | d15=ffffffff | d15=aa
+aa96 or %d15,170 | d15=100 | d15=1aa
+2326 and %d3,%d2 | d3=c d2=a | d3=8
+23a6 or %d3,%d2 | d3=c d2=a | d3=e
+23c6 xor %d3,%d2 | d3=c d2=a | d3=6
+233a eq %d15,%d3,%d2 | d3=5 d2=5 | d15=1
+f3ba eq %d15,%d3,-1 | d3=ffffffff | d15=1
+237a lt %d15,%d3,%d2 | d3=ffffffff d2=0 | d15=1
+f3fa lt %d15,%d3,-1 | d3=ffffffff d15=1 | d15=0
+232a cmov %d3,%d15,%d2 | d15=1 d3=a d2=b | d3=b
+232a cmov %d3,%d15,%d2 | d3=a d2=b | d3=a
+236a cmovn %d3,%d15,%d2 | d3=a d2=b | d3=b
+f3aa cmov %d3,%d15,-1 | d15=1 d3=a | d3=ffffffff
+f3ea cmovn %d3,%d15,-1 | d15=1 d3=a | d3=a
+f38a cadd %d3,%d15,-1 | d15=1 d3=5 v | d3=4
+f38a cadd %d3,%d15,-1 | d3=5 v | d3=5 v
+f3ca caddn %d3,%d15,-1 | d3=80000000 | d3=7fffffff v sv av sav
