@@ -9,15 +9,18 @@
 #   make test     run it on tricore-sim, see scenarios/, and test it over XCP
 #   make clean    remove the files of this example
 #
+# BOARD=TC334 builds an example of a Lite Kit for that of the TC334, as NAME_TC334.
+#
 # Files are written to target/examples/TOOLCHAIN as NAME.elf, NAME.a2l and
 # NAME.dbc. examples/Makefile has the rules and explains the variables. Paths in
 # variables must be absolute.
 #
 # Requirements: None
 # Plans: 33@plans/20270101_145100_makefile-per-example.md
+# Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
 
 EXAMPLE_MK := $(lastword $(MAKEFILE_LIST))
-NAME := $(notdir $(CURDIR))
+NAME := $(notdir $(CURDIR))$(addprefix _,$(filter-out TC375,$(BOARD)))
 IN_EXAMPLES := --no-print-directory -C $(EXAMPLE_MK:%/mk/example.mk=%)
 
 .DEFAULT_GOAL := all
