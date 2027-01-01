@@ -1,4 +1,4 @@
-//! A TC375 with a program, and everything an observer saw.
+//! A device with a program, and everything an observer saw.
 #![allow(dead_code)]
 use sim_kernel::SimTime;
 use sim_mcu::{Boot, Mcu, McuOptions, Observer, Stop};
@@ -70,10 +70,13 @@ impl Rig {
     }
     /// With these options, except that CPU0 starts at the entry of the program.
     pub fn with(elf: &[u8], options: McuOptions) -> Self {
+        Self::on("TC37x", elf, options)
+    }
+    pub fn on(name: &str, elf: &[u8], options: McuOptions) -> Self {
         let fw = Firmware::parse(elf).expect("a test program");
         let boot = Boot::Entry(fw.image.entry.expect("an entry"));
         let options = McuOptions { boot, ..options };
-        let mut mcu = Mcu::new(device("TC37x"), options).expect("a device");
+        let mut mcu = Mcu::new(device(name), options).expect("a device");
         load(&mut mcu, &fw);
         mcu.reset(ResetKind::PowerOn).expect("a start address");
         let trace = Trace::default();
