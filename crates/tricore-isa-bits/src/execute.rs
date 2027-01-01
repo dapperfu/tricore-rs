@@ -46,7 +46,8 @@ pub fn execute<E: Env + ?Sized>(
         Op::ExtractDouble(field) => {
             let pos = match field {
                 Field::Const => o.pos.into(),
-                // The low 5 bits count: iLLD rotates right by a negated count in D[d].
+                // A position above 31 is undefined (page 3-85), but iLLD rotates right by a
+                // negated count in D[d] and relies on the low 5 bits.
                 Field::RegPos | Field::Pair => data(regs, o.d),
             };
             set(regs, o.c, field::extract_double(a, b, pos));
