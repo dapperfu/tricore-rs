@@ -20,7 +20,7 @@ fn frame(id: u32, extended: bool, format: CanFormat, data: &[u8]) -> CanFrame {
 fn hex(bits: &[bool]) -> String {
     let mut digits: Vec<bool> = vec![true];
     digits.extend(bits);
-    while digits.len() % 4 != 0 {
+    while !digits.len().is_multiple_of(4) {
         digits.insert(0, false);
     }
     digits
