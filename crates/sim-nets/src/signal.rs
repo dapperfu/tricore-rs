@@ -29,13 +29,14 @@ impl Logic {
 /// Drive strength. A stronger driver overrides a weaker one.
 ///
 /// Purpose: Order an output, a resistor outside the chip and the pull inside a pad.
-/// Rationale: Table 15 (3.3 V, page 24) and Table 17 (5 V, page 26) of the MPC5748G Data Sheet
-/// Rev. 6 give the pull inside a pad as a current of 15 to 50 uA and 30 to 80 uA, and up to
-/// 85 and 130 uA for an input-only pad. Across 10 kOhm that is less than the input thresholds
-/// allow, so the resistor sets the level.
-/// Assumptions: The MPC5744P has pads like that. Its data sheet is not in the references.
+/// Rationale: The TC37x pads pull with at most 130 uA at 5 V, and with at most 80 uA up and 115 uA
+/// down at 3.3 V. Across 10 kOhm that leaves the input at a valid level, so the resistor decides.
+/// Outputs have 320 Ohm or less.
 /// Constraints: A much larger resistor would lose on a board. Nothing here can tell.
+/// Requirements: None
+/// Plans: 73@plans/20270101_013114_tricore-emulator-parallel-build.md
 /// Reference: e200-rs requirements PAD-011, PAD-012, PAD-013
+/// Reference: infineon-sak-tc37x-datasheet-en.pdf, tables 3-7 to 3-12
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Strength {
     /// The pull-up or pull-down inside a pad.
@@ -48,10 +49,11 @@ pub enum Strength {
 
 /// Resistances in Ohm that [`Strength::Resistor`] stands for.
 ///
-/// At 10 kOhm the largest pull current of a pad still leaves the input at a valid level: 85 uA
-/// from 3.15 V leave 0.73 of the supply, and an input-only pad needs 0.72. An output is specified
-/// at 2 mA for 0.2 of the supply (Voh, Vol). From 5.5 V that takes at least 2.2 kOhm.
-/// Source: MPC5748G Data Sheet Rev. 6, Tables 15 and 17, pages 23 to 26.
+/// Upper end: 130 uA through 10 kOhm take 1.3 V from a 5 V supply and leave 0.74 of it, and a high
+/// level needs 0.7. At 3.3 V the worst pull-down, 105 uA, takes 1.05 V and leaves 0.68. That corner
+/// is accepted, because typical pulls are far from it. Lower end: 2.2 kOhm at 5.5 V load a medium
+/// driver of at most 320 Ohm with 2.2 mA, close to the 2 mA at which that value is specified.
+/// Source: TC37x Data Sheet V1.1, tables 3-7 to 3-10.
 pub const PULL_OHMS: std::ops::RangeInclusive<u32> = 2_200..=10_000;
 
 /// The value one driver puts on a net.
@@ -95,6 +97,16 @@ impl Drive {
         Drive::Active {
             level: if high { Level::High } else { Level::Low },
             strength: Strength::Resistor,
+        }
+    }
+    /// The same level with at most the strength `limit`.
+    pub fn limited(self, limit: Strength) -> Self {
+        match self {
+            Drive::Active { level, strength } => Drive::Active {
+                level,
+                strength: strength.min(limit),
+            },
+            Drive::Released => self,
         }
     }
     pub const fn analog(microvolts: i64) -> Self {
