@@ -1,0 +1,11 @@
+# Every CPU starts, and all of them pass the synchronization: each sets its bit in cpuSyncEvent.
+firmware = "../../target/examples/gcc/BaseFramework_TC38A.elf"
+device = "TC38x"
+time = "20ms"
+
+[[expect]]
+symbol = "cpuSyncEvent"
+value = 15
+
+[[expect]]
+traps = 0
