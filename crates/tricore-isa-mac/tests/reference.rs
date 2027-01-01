@@ -105,20 +105,18 @@ fn model(text: &str, accumulator: u64, a: u32, b: u32) -> Expected {
             let n: u32 = operands.last().unwrap().parse().unwrap();
             let factors = &operands[operands.len() - 3..];
             let part = |name: &str| name.chars().last().filter(|c| "ul".contains(*c));
-            let product = match (part(factors[0]), part(factors[1])) {
-                (None, None) => {
-                    let product = signed(a) * signed(b) * TWO.pow(n);
-                    product.div_euclid(if wide { 1 } else { TWO.pow(32) })
+            // The product, and how many of its units make one unit of the accumulator.
+            let (product, unit) = match (part(factors[0]), part(factors[1])) {
+                (None, None) => (signed(a) * signed(b) * TWO.pow(n), TWO.pow(32)),
+                (None, Some(y)) => (signed(a) * half(b, y) * TWO.pow(n), TWO.pow(16)),
+                (Some(x), Some(y)) => {
+                    let product = q31(half(a, x), half(b, y), n);
+                    (product * if wide { 65536 } else { 1 }, 1)
                 }
-                (None, Some(y)) => {
-                    let product = signed(a) * half(b, y) * TWO.pow(n);
-                    product.div_euclid(if wide { 1 } else { TWO.pow(16) })
-                }
-                (Some(x), Some(y)) => q31(half(a, x), half(b, y), n) * if wide { 65536 } else { 1 },
                 _ => unreachable!(),
             };
-            let base = if wide { acc_wide } else { acc_low };
-            let exact = base + high_sign * product;
+            let (base, unit) = if wide { (acc_wide, 1) } else { (acc_low, unit) };
+            let exact = (base * unit + high_sign * product).div_euclid(unit);
             if round {
                 rounded(exact, load, saturate, 65536)
             } else {

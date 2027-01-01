@@ -95,8 +95,16 @@ const FRACTION: &[Case] = &[
     ("madd.q %d0,%d2,%d4,%d5,1", 0xFFFF_FFFF, MIN, MIN, 0x7FFF_FFFF, AV),
     ("madds.q %d0,%d2,%d4,%d5,1", 1, MIN, MIN, 0x7FFF_FFFF, V | AV),
     ("madd.q %e0,%e2,%d4u,%d5u,0", 1, 0x1_0000, 0x1_0000, 0x0001_0001, 0),
-    ("msub.q %d0,%d2,%d4,%d5,0", 0, 1, 1, 0, 0),
-    ("msub.q %d0,%d2,%d4,%d5,0", 0, 0xFFFF_FFFF, 1, 1, 0),
+    // Manual, page 3-246: the shift comes after the subtraction, so 0 - 2^-32 becomes -1 and
+    // 0 + 2^-32 becomes 0.
+    ("msub.q %d0,%d2,%d4,%d5,0", 0, 1, 1, 0xFFFF_FFFF, 0),
+    ("msub.q %d0,%d2,%d4,%d5,0", 0, 0xFFFF_FFFF, 1, 0, 0),
+    ("msub.q %d0,%d2,%d4,%d5,1", 5, 0x8000_0000, 1, 6, 0),
+    ("msub.q %d0,%d2,%d4,%d5u,0", 5, 1, 0x0001_0000, 4, 0),
+    ("msub.q %d0,%d2,%d4,%d5l,0", 5, 1, 0xFFFF, 5, 0),
+    ("msub.q %d0,%d2,%d4,%d5l,1", 5, 0x8000, 1, 4, 0),
+    ("msub.q %d0,%d2,%d4,%d5,0", 0x8000_0000, 1, 1, 0x7FFF_FFFF, V | AV),
+    ("msubs.q %d0,%d2,%d4,%d5,0", 0x8000_0000, 1, 1, 0x8000_0000, V | AV),
     ("msubs.q %e0,%e2,%d4,%d5,1", 0, MIN, MIN, 0x8000_0000_0000_0000, AV),
     ("maddr.q %d0,%d2,%d4u,%d5u,1", 0, MIN, MIN, 0x8000_0000, V | AV),
     ("maddrs.q %d0,%d2,%d4u,%d5u,1", 0, MIN, MIN, 0x7FFF_0000, V | AV),

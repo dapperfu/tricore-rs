@@ -46,13 +46,13 @@ impl Format {
 /// round, saturate.
 /// Rationale: The accumulator works on exact `i128` values, so each overflow rule is one
 /// comparison with the limits of the result.
-/// Assumptions: The architecture manual, volume 2, is not available locally. The semantics,
-/// including the order of truncation and subtraction in MSUB.Q and AV before saturation, come
-/// from knowledge of the architecture and are not checked against a device.
-/// Constraints: MULMS.H and a shift `n` of 2 or 3 are unsupported, because their behavior is not
-/// known here. The assembler accepts MULMS.H and rejects the shifts.
+/// Constraints: A shift `n` of 2 or 3 is unsupported, because its result is undefined. MULMS.H is
+/// unsupported, because the manual does not have it. Only the assembler knows it.
 /// Requirements: None
 /// Plans: 68@plans/20270101_013114_tricore-emulator-parallel-build.md
+/// Plans: 37@plans/20270101_023010_examples-gcc-socketcan-dbc.md
+/// Reference: TC1.6.2 architecture manual, volume 2 (2020-01-15), pages 3-187 to 3-290, MADD to
+/// MULR.Q. Section 1.5: V and AV come from the result before saturation.
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,
@@ -107,7 +107,8 @@ pub fn execute<E: Env + ?Sized>(
             round,
             saturate,
         } => {
-            let product = fraction_product(data(regs, o.a), data(regs, o.b), parts, wide, o.n);
+            let (product, dropped) =
+                fraction_product(data(regs, o.a), data(regs, o.b), parts, wide, o.n);
             let format = Format {
                 bits: if wide { 64 } else { 32 },
                 signed: true,
@@ -119,7 +120,7 @@ pub fn execute<E: Env + ?Sized>(
                 lane.value &= 0xFFFF_0000;
                 lane
             } else {
-                format.finish(accumulate(acc, base, product))
+                format.finish(accumulate(acc, base << dropped, product) >> dropped)
             };
             store(regs, o.c, wide, lane);
         }
@@ -200,9 +201,10 @@ fn half_product(a: i16, b: i16, n: u8) -> i64 {
     }
 }
 
-/// A word product keeps its lower part only for a wide result. A product of two halfwords
-/// starts at bit 16 of a wide result.
-fn fraction_product(a: u32, b: u32, parts: (Part, Part), wide: bool, n: u8) -> i128 {
+/// A product and the number of its low bits that lie below the accumulator. They drop out only
+/// after the accumulation, so a subtraction borrows from them (MSUB.Q, volume 2, page 3-246).
+/// A product of two halfwords starts at bit 16 of a wide result.
+fn fraction_product(a: u32, b: u32, parts: (Part, Part), wide: bool, n: u8) -> (i128, u32) {
     let (value, scale) = match parts {
         (Part::Word, Part::Word) => (
             i128::from(i64::from(a as i32) * i64::from(b as i32)) << n,
@@ -218,10 +220,10 @@ fn fraction_product(a: u32, b: u32, parts: (Part, Part), wide: bool, n: u8) -> i
                 half(b, second == Part::Upper),
                 n,
             );
-            return i128::from(product) << if wide { 16 } else { 0 };
+            return (i128::from(product) << if wide { 16 } else { 0 }, 0);
         }
     };
-    if wide { value } else { value >> scale }
+    (value, if wide { 0 } else { scale })
 }
 
 const fn half(value: u32, upper: bool) -> i16 {
