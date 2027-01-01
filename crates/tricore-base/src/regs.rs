@@ -17,7 +17,7 @@ macro_rules! bit {
 }
 
 impl Psw {
-    /// Value after reset: call depth counting off, interrupt stack, supervisor, GW clear.
+    /// Value after reset: call depth counting on, interrupt stack, supervisor, GW set.
     pub const RESET: Self = Psw(0x0000_0B80);
 
     bit!(c, set_c, 31);
