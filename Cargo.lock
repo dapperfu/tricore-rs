@@ -691,8 +691,12 @@ dependencies = [
  "serde",
  "tricore-base",
  "tricore-isa",
+ "tricore-isa-alu",
+ "tricore-isa-bits",
  "tricore-isa-flow",
  "tricore-isa-fpu",
+ "tricore-isa-mac",
+ "tricore-isa-mem",
  "tricore-memory",
 ]
 

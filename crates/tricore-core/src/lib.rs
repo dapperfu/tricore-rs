@@ -10,10 +10,11 @@ mod core;
 mod csfr;
 mod env;
 mod protection;
+mod quick;
 mod sfr;
 mod system;
 mod timing;
 
 pub use config::{CoreConfig, Window};
-pub use core::{Core, CoreStateError, Event, Step};
+pub use core::{Advance, Core, CoreStateError, Event, Paced, Step};
 pub use csfr::{offset_of, registers};

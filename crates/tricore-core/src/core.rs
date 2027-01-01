@@ -1,7 +1,8 @@
-use crate::cache::{DecodeCache, physical};
+use crate::cache::{Class, DecodeCache, physical};
 use crate::config::CoreConfig;
 use crate::csfr;
 use crate::env::CoreEnv;
+use crate::quick::Transfers;
 use crate::system::{System, asynchronous};
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -51,6 +52,25 @@ impl Step {
             event: Some(event),
         }
     }
+}
+
+/// A bus that lets a CPU run many instructions in one call.
+pub trait Paced: Bus {
+    /// The next access belongs to the instruction `n` after the start of the call.
+    fn at(&mut self, n: u64);
+    /// An access had an effect that the caller has to look at before the next instruction.
+    fn disturbed(&self) -> bool;
+}
+
+/// What `Core::advance` did.
+#[derive(Debug)]
+pub struct Advance {
+    /// Completed instructions, without the one of `end`.
+    pub count: u64,
+    /// Address of the last instruction.
+    pub pc: u32,
+    /// A last step that did something else than complete an instruction.
+    pub end: Option<Step>,
 }
 
 /// A saved state that does not fit.
@@ -172,12 +192,19 @@ impl Core {
 
     /// Tells the core that another master, a loader or a flash operation changed memory. The
     /// address is the one on the bus. The core sees its own writes.
+    #[inline]
     pub fn code_written(&mut self, addr: u32, len: u32) {
         match len {
             0 => {}
             1..=8 => self.code.written(physical(addr), len),
             _ => self.code.forget(physical(addr), len),
         }
+    }
+
+    /// Like `code_written`, for a context save area.
+    #[inline]
+    pub fn area_written(&mut self, addr: u32) {
+        self.code.area_written(physical(addr));
     }
 
     /// Lets time pass for the counters and timers while the CPU waits.
@@ -230,6 +257,135 @@ impl Core {
             self.sys.tick(&self.regs, step.cycles, instructions);
         }
         step
+    }
+
+    /// Purpose: Execute up to `limit` instructions that need no look at the rest of the device.
+    /// Rationale: Interrupts, halts, timers and protection can only change by an instruction of
+    /// class `Special` or by a bus access. So one look at the start replaces one for each
+    /// instruction.
+    /// Constraints: The result equals that of as many calls of `step`. It can stop anywhere,
+    /// also at once, and then `step` has to go on.
+    /// Requirements: None
+    /// Plans: 39@plans/20270101_152202_faster-cpu-execution.md
+    pub fn advance<B: Paced + ?Sized>(&mut self, bus: &mut B, limit: u64) -> Advance {
+        let mut done = Advance {
+            count: 0,
+            pc: self.regs.pc,
+            end: None,
+        };
+        let special = self.waiting
+            || self.attention()
+            || self.sys.stopped(&self.regs)
+            || self.sys.protected(&self.regs)
+            || self.sys.timers_run(&self.regs);
+        if special {
+            return done;
+        }
+        let limit = limit.min(0x7FFF_FFFF);
+        let float = self.sys.fpu_traps() == 0;
+        let mut count = 0;
+        while count < limit {
+            let pc = self.regs.pc;
+            let Some(target) = self.code_target(pc) else {
+                break;
+            };
+            let Some(line) = self.code.line(target) else {
+                break;
+            };
+            done.pc = pc;
+            let class = line.class;
+            if class == Class::Quick {
+                if let Some(next) = (line.quick)(&line.insn, &mut self.regs) {
+                    self.regs.pc = next;
+                    count += 1;
+                    if next == pc {
+                        break;
+                    }
+                    continue;
+                }
+            } else if class == Class::Transfer {
+                let (handler, insn) = (Transfers::<B>::get(line.transfer), line.insn);
+                bus.at(count);
+                let mut env = CoreEnv {
+                    sys: &mut self.sys,
+                    bus,
+                    code: &mut self.code,
+                };
+                if let Some(trap) = handler(&insn.operands, &mut self.regs, &mut env) {
+                    done.end =
+                        Some(self.finish(Err(*trap), (pc, insn.len.into(), self.regs.fcx), bus));
+                    break;
+                }
+                self.regs.pc = pc.wrapping_add(insn.len.into());
+                count += 1;
+                if self.sys.asynchronous != 0 || bus.disturbed() {
+                    break;
+                }
+                continue;
+            }
+            let memory = match class {
+                Class::Plain | Class::Branch | Class::Quick => false,
+                Class::Float if float => false,
+                Class::Memory | Class::Transfer => true,
+                Class::Float | Class::Special => break,
+            };
+            if memory {
+                bus.at(count);
+            }
+            let insn = line.insn;
+            let fcx = self.regs.fcx;
+            let mut env = CoreEnv {
+                sys: &mut self.sys,
+                bus,
+                code: &mut self.code,
+            };
+            match execute(&insn, &mut self.regs, &mut env) {
+                Ok(Flow::Next) => self.regs.pc = pc.wrapping_add(insn.len.into()),
+                Ok(Flow::Jump(target)) => {
+                    self.regs.pc = target;
+                    if class == Class::Memory
+                        && let Some(event) = self.depleted(target, fcx)
+                    {
+                        done.end = Some(Step::with(1, event));
+                        break;
+                    }
+                    if target == pc {
+                        count += 1;
+                        break;
+                    }
+                }
+                other => {
+                    done.end = Some(self.finish(other, (pc, insn.len.into(), fcx), bus));
+                    break;
+                }
+            }
+            count += 1;
+            if memory && (self.sys.asynchronous != 0 || bus.disturbed()) {
+                break;
+            }
+        }
+        done.count = count;
+        // The step of `end` counts like the others, if it took time.
+        let last = done.end.as_ref().map_or(0, |step| step.cycles);
+        let n = count as u32 + last;
+        self.sys.tick(&self.regs, n, n);
+        done
+    }
+
+    /// Physical address of an instruction while protection is off. `None` leaves a trap to `step`.
+    #[inline(always)]
+    fn code_target(&self, pc: u32) -> Option<u32> {
+        if pc >> 30 == 2 {
+            return Some(pc | 1 << 29);
+        }
+        let view = match pc >> 28 {
+            0xC => self.sys.config.pspr(),
+            0xD => self.sys.config.dspr(),
+            0xE | 0xF => return None,
+            _ => return Some(physical(pc)),
+        };
+        let offset = pc & 0x0FFF_FFFF;
+        view.holds(offset, 2).then(|| physical(view.base + offset))
     }
 
     #[cold]
@@ -322,7 +478,19 @@ impl Core {
         let pc = self.regs.pc;
         let mut len = 0;
         let fcx = self.regs.fcx;
-        match self.run(bus, &mut len) {
+        let result = self.run(bus, &mut len);
+        self.finish(result, (pc, len, fcx), bus)
+    }
+
+    /// Moves the PC after an instruction, or enters the handler of its trap.
+    #[inline]
+    fn finish<B: Bus + ?Sized>(
+        &mut self,
+        result: Result<Flow, Trap>,
+        (pc, len, fcx): (u32, u32, u32),
+        bus: &mut B,
+    ) -> Step {
+        match result {
             Ok(Flow::Next) => self.regs.pc = pc.wrapping_add(len),
             Ok(Flow::Jump(target)) => {
                 self.regs.pc = target;

@@ -16,8 +16,12 @@ serde.workspace = true
 tricore-base = { path = "../tricore-base" }
 tricore-memory = { path = "../tricore-memory" }
 tricore-isa = { path = "../tricore-isa" }
+tricore-isa-alu = { path = "../tricore-isa-alu" }
+tricore-isa-bits = { path = "../tricore-isa-bits" }
 tricore-isa-flow = { path = "../tricore-isa-flow" }
 tricore-isa-fpu = { path = "../tricore-isa-fpu" }
+tricore-isa-mac = { path = "../tricore-isa-mac" }
+tricore-isa-mem = { path = "../tricore-isa-mem" }
 
 [dev-dependencies]
 proptest.workspace = true
