@@ -133,3 +133,26 @@ fn the_mtu_clears_a_memory_and_program_flash_takes_a_page() {
         assert_eq!(rig.word_at(0, page + 4), 0x2222_0000 + n);
     }
 }
+
+/// Tables 249 and 250 of the TC37x manual: SCU:scu_cctrig0 is T12HRA and T13HRA of both units.
+#[test]
+fn the_scu_starts_both_ccu6_at_once() {
+    let mut rig = Rig::new(&link(include_bytes!("programs/together.o")));
+    rig.run_to(5 * MS);
+    rig.no_trap();
+    let edges = |pad| {
+        let edges = rig.edges(pad);
+        edges[edges.len().saturating_sub(20)..].to_vec()
+    };
+    let (first, second) = (edges("P02.0"), edges("P00.1"));
+    assert_eq!(first.len(), 20, "{first:?}");
+    assert_eq!(first, second);
+    for pair in first.windows(2) {
+        let low = !pair[0].1;
+        near(
+            pair[1].0 - pair[0].0,
+            if low { 75 } else { 25 } * US,
+            20_000,
+        );
+    }
+}

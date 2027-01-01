@@ -81,6 +81,10 @@ const OUTPUTS: &[(&str, &str, &str, &str)] = &[
 
 /// Trigger sources that reach an input with a name.
 const INPUTS: &[(&str, u16, &str, &str)] = &[
+    ("SCU", scu_source::CAPTURE_COMPARE, "CCU60", "T12HRA"),
+    ("SCU", scu_source::CAPTURE_COMPARE, "CCU60", "T13HRA"),
+    ("SCU", scu_source::CAPTURE_COMPARE, "CCU61", "T12HRA"),
+    ("SCU", scu_source::CAPTURE_COMPARE, "CCU61", "T13HRA"),
     ("SCU", scu_source::ERU_PDOUT, "CCU60", "CTRAPD"),
     ("SCU", scu_source::ERU_PDOUT, "CCU60", "T12HRH"),
     ("SCU", scu_source::ERU_PDOUT + 1, "CCU61", "CTRAPD"),
@@ -267,8 +271,8 @@ impl Builder<'_> {
 
 /// Purpose: List the internal connections that the models support.
 /// Constraints: GTM line ADC_TRIG4 also reaches the group inputs L, which ADC_TRIG3 has too. How
-/// the two combine is not documented, so only ADC_TRIG3 goes there. Without a route are: the
-/// SCU start signal of both CCU6, the GTM triggers of the CCU6 and of the SCU, and everything of modules without a model.
+/// the two combine is not documented, so only ADC_TRIG3 goes there. Without a route are:
+/// the GTM triggers of the CCU6 and of the SCU, and everything of modules without a model.
 /// Requirements: None
 /// Plans: 84@plans/20270101_013114_tricore-emulator-parallel-build.md
 /// Reference: AURIX TC37x User's Manual V2.0.0, tables 48, 241, 249 and 250
