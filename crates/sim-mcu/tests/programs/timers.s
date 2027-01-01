@@ -2,8 +2,8 @@
 #   CCU60 T12   every 100 us   CPU0              CCU6_Interrupt_1_KIT_TC375_LK
 #   GPT120 T3   every 200 us   CPU0, reload T2   GPT12_Timer_Interrupt_1_KIT_TC375_LK
 #   CCU60 T13   every 250 us   EVADC group 0     CCU6_ADC_1_KIT_TC375_LK
-#   TOM0 ch. 6  every 1 ms     CPU0, and EVADC group 1 through ADC_TRIG0[1] and group 2
-#                             through ADC_TRIG4[2]
+#   TOM0 ch. 6  every 1 ms     CPU0, and EVADC group 1 through ADC_TRIG0[1] (table 241)
+#   TOM2 ch. 3  every 1 ms     EVADC group 2 through ADC_TRIG4[2] (table 266)
 # Each handler toggles a pin and counts. CPU0 waits in between.
     .equ IRQ_PRIO, 40
     .include "start.inc"
@@ -18,6 +18,8 @@
     .equ GTM_CMU_CLK_EN,  0xF0100300
     .equ TGC,             0xF0108030    # TOM0, channels 0 to 7
     .equ CH6,             0xF0108180
+    .equ TGC2,            0xF0109030    # TOM2, channels 0 to 7
+    .equ CH3,             0xF01090C0
     .equ EVADC,           0xF0020000
     .equ SRC_CCU60SR0,    0xF00382C0
     .equ SRC_GPT120T3,    0xF00382E8
@@ -81,6 +83,8 @@ main:
     endinit_on SCU_WDTS
     group   EVADC+0x400, 0              # REQTRA is CCU60 SR3
     group   EVADC+0x800, 8              # REQTRI is ADC_TRIG0[1]
+# The output that is not enabled yet is high. Selected later, it would give an edge.
+    reg_write GTM_ADCTRIG4, (1<<8)      # SEL2 = 1: TOM2_3
     group   EVADC+0xC00, 6              # REQTRG is ADC_TRIG4[2]
 
 # TOM0 channel 6: FXCLK1 = 200 MHz / 16 or half of it, period 1 ms, high for 250 us.
@@ -100,12 +104,21 @@ main:
     reg_write CH6+0x28, 2               # pulse notify mode
     reg_write CH6+0x20, 1               # CCU0TC
     reg_write GTM_ADCTRIG0, (1<<4)      # SEL1 = 1: TOM0_6
-    reg_write GTM_ADCTRIG4, (1<<8)      # SEL2 = 1: TOM0_6
 # A forced update takes the clock, period and duty out of the shadow registers.
     reg_write TGC+0x08, ((2<<28)|(2<<12))   # FUPD_CTRL
     reg_write TGC, ((2<<28)|1)              # UPEN, HOST_TRIG
     reg_write TGC+0x44, (2<<12)         # ENDIS_STAT
     reg_write TGC+0x4C, (2<<12)         # OUTEN_STAT
+
+# TOM2 channel 3 in the same way.
+    reg_write CH3, ((1<<12)|(1<<11))
+    la      a15, CH3
+    st.w    [%a15]4, %d8
+    st.w    [%a15]8, %d9
+    reg_write TGC2+0x08, ((2<<22)|(2<<6))
+    reg_write TGC2, ((2<<22)|1)
+    reg_write TGC2+0x44, (2<<6)
+    reg_write TGC2+0x4C, (2<<6)
 
 # T12 and T13 at 100 MHz. INP: T12 to SR0, T13 to SR3.
     reg_write CCU60+0x24, 9999
