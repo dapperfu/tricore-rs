@@ -1,31 +1,31 @@
 //! Shifts, bit fields, bit logic, division and packing.
+//!
+//! Purpose: TC1.6.2 instruction group for everything that moves, tests or divides bits.
+//! Rationale: Decoding gives an operation with its operand sources, so one implementation
+//! serves all formats of an instruction.
+//! Constraints: The architecture manual, volume 2, is not available locally. Semantics, status
+//! flags and undefined cases are from knowledge of the architecture, not from a local source.
+//! Local sources confirm only the low 5 bits of the DEXTR position, the zero seed of CRC32B.W
+//! and the parameter word of CRCN.
+//! Requirements: None
+//! Plans: 67@plans/20270101_013114_tricore-emulator-parallel-build.md
+//! Reference: reference/llvm-tricore/lib/Target/TriCore/TriCoreInstrFormats.td, formats
+//! Reference: reference/llvm-tricore/lib/Target/TriCore/TriCoreInstrInfo.td, operation codes
+//! Reference: iLLD TC4xx 2.5.0, IfxCpu_IntrinsicsGnuc.h, Ifx__ror, Ifx__calculateCrcN
 #![forbid(unsafe_code)]
 
-use serde::{Deserialize, Serialize};
-use tricore_base::{Env, Flow, Operands, Regs, Trap};
+mod crc;
+mod decode;
+mod divide;
+mod execute;
+mod field;
+mod float;
+mod op;
+mod scan;
+mod shift;
+mod text;
 
-/// Operations of this group, independent of the instruction format.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Op {}
-
-/// Decodes an instruction of this group. A 16-bit instruction is in the low half of `word`.
-/// `None` means that the word belongs to another group or to none.
-pub fn decode(_word: u32) -> Option<(Op, Operands)> {
-    None
-}
-
-/// Executes one operation. `len` is the instruction length in bytes.
-pub fn execute<E: Env + ?Sized>(
-    op: Op,
-    _o: &Operands,
-    _len: u32,
-    _regs: &mut Regs,
-    _env: &mut E,
-) -> Result<Flow, Trap> {
-    match op {}
-}
-
-/// Assembler text, as `objdump` prints it, with absolute branch targets.
-pub fn disassemble(op: Op, _o: &Operands, _pc: u32) -> String {
-    match op {}
-}
+pub use decode::decode;
+pub use execute::execute;
+pub use op::{Combine, Count, Crc, DivInit, Field, Gate, Op, Shift, Unary, Value};
+pub use text::disassemble;
