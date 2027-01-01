@@ -4,13 +4,16 @@
 #
 #   make all           build everything below and run the checks
 #   make illd          build every iLLD module for each device as a library
-#   make examples      build all ELF files
-#   make NAME          build one ELF file, such as BaseFramework_TC37A
+#   make examples      build all ELF files, and their A2L and DBC files
+#   make NAME          build one example, such as BaseFramework_TC37A
 #   make check         check the description files. Needs no compiler for TriCore
 #   make test -j4      run the ELF files on tricore-sim, see scenarios/, and test
 #                      those with XCP over XCP
 #   make clean         remove target/examples
+#   make clean-NAME    remove the files of one example
 #   make list          show the names of the examples
+#
+# The folder of an example has a Makefile too, which calls this one.
 #
 # TRICORE_GCC is the prefix of the tools. Default: tricore-elf-, from the PATH.
 # TRICORE_SIM is the simulator of `make test`. Default: target/release/tricore-sim.
@@ -45,7 +48,7 @@ help:
 	@sed -n 's/^#   //p' Makefile
 
 # The goals that compile need the submodule, the others do not.
-ifneq ($(filter-out help check clean list,$(MAKECMDGOALS)),)
+ifneq ($(filter-out help check clean clean-% list,$(MAKECMDGOALS)),)
 ifeq ($(wildcard $(BASESW)),)
 $(error examples/$(ILLD) is empty. Run: git submodule update --init examples/$(ILLD))
 endif
@@ -56,7 +59,7 @@ all: illd examples check
 
 illd: $(DEVICES:%=$(OUT)/lib/%/libilld.a)
 
-examples: $(EXAMPLES:%=$(OUT)/%.elf) $(foreach e,$(EXAMPLES),$(if $($(e).a2l),$(OUT)/$(e).a2l))
+examples: $(EXAMPLES)
 
 # Folders joined with a colon, from a list with spaces.
 empty :=
@@ -82,3 +85,9 @@ list:
 
 clean:
 	rm -rf $(OUT_ROOT)
+
+CLEAN_ONE := $(EXAMPLES:%=clean-%)
+.PHONY: $(CLEAN_ONE)
+$(CLEAN_ONE): clean-%:
+	rm -rf $(OUT)/obj/$*
+	rm -f $(addprefix $(OUT)/$*.,elf map a2l dbc)
