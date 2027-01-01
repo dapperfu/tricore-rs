@@ -394,7 +394,6 @@ dependencies = [
 name = "sim-definition"
 version = "0.1.0"
 dependencies = [
- "postcard",
  "proptest",
  "serde",
  "toml",
