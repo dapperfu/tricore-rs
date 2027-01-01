@@ -1,8 +1,10 @@
 # Examples for the AURIX TC375 Lite Kit
 
-Fourteen programs for the board KIT_A2G_TC375_LITE, sorted by category as in [DEVKIT-MPC5744P-Examples](https://github.com/dapperfu/DEVKIT-MPC5744P-Examples). They use iLLD and no operating system. The CPUs sleep between the ticks of a 1 ms timer.
+Fifteen programs for the board KIT_A2G_TC375_LITE, sorted by category as in [DEVKIT-MPC5744P-Examples](https://github.com/dapperfu/DEVKIT-MPC5744P-Examples). They use iLLD and no operating system. The CPUs sleep between the ticks of a 1 ms timer.
 
 Each example has an automatic test on tricore-sim. None of them has run on a real board yet.
+
+**Start with [`applications/Full_Board_Demo`](applications/Full_Board_Demo)**, which shows the whole board. The others show one topic each.
 
 | Example | Shows | Wires |
 |---|---|---|
@@ -20,6 +22,7 @@ Each example has an automatic test on tricore-sim. None of them has run on a rea
 | [`safety/Watchdog_Reset`](safety/Watchdog_Reset) | BUTTON1 makes the program hang, the watchdog resets the chip, and the program names the cause | |
 | [`applications/Buttons_Pot_CAN`](applications/Buttons_Pot_CAN) | button, potentiometer and LEDs on CAN and XCP | |
 | [`applications/LED_Blink_XCP`](applications/LED_Blink_XCP) | blink rates and waves that an XCP master sets, also on CAN | |
+| [`applications/Full_Board_Demo`](applications/Full_Board_Demo) | both LEDs, button, potentiometer, serial port, temperature and all three CPUs, on CAN and XCP | |
 
 `SPI_Loopback` needs these wires between the Arduino header and the mikroBUS socket:
 
@@ -31,6 +34,26 @@ Each example has an automatic test on tricore-sim. None of them has run on a rea
 | select | D10 (P10.5) | RX (P15.1) |
 
 The serial port has 115200 bit/s.
+
+## The whole board
+
+`Full_Board_Demo` needs no wires except the CAN bus:
+
+| Part | What it does |
+|---|---|
+| LED1 | has the brightness of the potentiometer, or a fixed one from CAN or XCP |
+| LED2 | is switched by BUTTON1, by a CAN frame, over XCP, or by the key `t` on the serial port |
+| LED3 | is the reset lamp. The chip drives it, not the program |
+| Serial port | a line with all values every second |
+| CPU1, CPU2 | a sine wave, whose frequency is an XCP parameter, and a filter for the potentiometer |
+| CAN | `Inputs` (0x150) every 10 ms, `Health` (0x151) every 100 ms, `Command` (0x152) from outside |
+| XCP | eleven measurements and four parameters |
+
+```sh
+make -C examples/KIT_A2G_TC375_LITE/applications/Full_Board_Demo -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
+# LED2 off, and LED1 fixed at 25 %
+tricore-sim run target/examples/gcc/Full_Board_Demo.elf --can-rate 500k --set POT=1.65V --press BUTTON1@300ms --can-send 152#0101FA00@600ms --time 1100ms
+```
 
 ## Build and test
 
@@ -44,11 +67,11 @@ make -C examples test-Hello_World test-xcp-LED_Blink_XCP TRICORE_GCC=/path/to/bi
 
 `test-NAME` runs `scenarios/NAME.toml`, which also turns the potentiometer, presses the button and places the wires. `test-xcp-NAME` runs `sil_test.py` of an application: it connects, measures and calibrates over XCP with frames that are planned in advance. Neither needs a CAN interface.
 
-Each example also has its own Makefile. `make` in its folder builds the ELF file, and for the two applications the A2L and DBC files. `make test` runs all tests of the example, and `make help` shows the other goals.
+Each example also has its own Makefile. `make` in its folder builds the ELF file, and for the three applications the A2L and DBC files. `make test` runs all tests of the example, and `make help` shows the other goals.
 
 ## CAN and XCP
 
-Both applications use classic CAN with 500 kbit/s. XCP commands have the identifier 0x7E0, responses and measurements 0x7E1. The time of a measurement is the time at which its frame arrives, because the packets carry no time stamp.
+The three applications use classic CAN with 500 kbit/s. XCP commands have the identifier 0x7E0, responses and measurements 0x7E1. The time of a measurement is the time at which its frame arrives, because the packets carry no time stamp.
 
 The DBC file of an application describes its frames. The build copies it to `target/examples/gcc/NAME.dbc`. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `target/examples/gcc/NAME.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
 
