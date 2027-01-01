@@ -1,6 +1,6 @@
 # GCC for TriCore, as iLLD configures it in Config_Tricore_Gcc/Config_Gcc.mk.
 #
-# A toolchain file sets CC, AR, CFLAGS, LDFLAGS, LDLIBS and LINKER, the name of
+# A toolchain file sets CC, AR, NM, CFLAGS, LDFLAGS, LDLIBS and LINKER, the name of
 # the linker script in the base framework of a device. Another toolchain is
 # another file, selected with TOOLCHAIN=name.
 
@@ -9,6 +9,7 @@ TRICORE_GCC ?= tricore-elf-
 
 CC := $(TRICORE_GCC)gcc
 AR := $(TRICORE_GCC)ar
+NM := $(TRICORE_GCC)nm
 
 CFLAGS := -mtc162 -g -gdwarf-3 -O2 -std=c99 -Wall -fno-common \
           -fstrict-volatile-bitfields -ffunction-sections -fdata-sections
