@@ -4,7 +4,7 @@ use crate::modules;
 use std::collections::BTreeSet;
 
 /// Names without a counterpart in the model, as prefixes of `MODULE.NAME`, with the reason. `#`
-/// stands for a number.
+/// stands for any number.
 const EXCEPTIONS: &[(&str, &str)] = &[
     ("CAN#.ECTT", "external trigger of TTCAN, not modeled"),
     (
@@ -31,6 +31,13 @@ const EXCEPTIONS: &[(&str, &str)] = &[
     ("GTM.MCS", "MCS, not modeled"),
     ("GTM.PSM", "FIFO of the GTM, not modeled"),
     ("GTM.SPEIRQ", "SPE, not modeled"),
+    (
+        "GTM.TOUT122",
+        "TC36x: in the data sheet, but without a source in the appendix",
+    ),
+    ("GTM.TOUT125", "TC36x: like TOUT122"),
+    ("GTM.TOUT126", "TC36x: like TOUT122"),
+    ("GTM.TOUT127", "TC36x: like TOUT122"),
     ("INT.GPSR", "the router requests these itself"),
     ("IOM.PIN", "the IOM has registers but compares no pins"),
     (
@@ -85,10 +92,12 @@ fn unresolved(device: &str) -> BTreeSet<String> {
 #[test]
 fn all_names_of_modeled_modules_resolve() {
     let mut used = BTreeSet::new();
-    for device in ["TC33x", "TC37x", "TC39x"] {
+    for device in ["TC33x", "TC36x", "TC37x", "TC38x", "TC39x"] {
         for name in unresolved(device) {
             let general = general(&name);
-            let exception = EXCEPTIONS.iter().find(|e| general.starts_with(e.0));
+            let exception = EXCEPTIONS
+                .iter()
+                .find(|e| general.starts_with(e.0) || name.ends_with(e.0));
             let exception = exception.unwrap_or_else(|| panic!("{device}: {name}"));
             used.insert(exception.0);
         }
@@ -113,7 +122,9 @@ fn the_internal_connections_exist() {
     ];
     for (device, absent) in [
         ("TC33x", &small[..]),
+        ("TC36x", &overflow),
         ("TC37x", &overflow),
+        ("TC38x", &overflow),
         ("TC39x", &overflow),
     ] {
         let definition = sim_definition::device(device).unwrap();
