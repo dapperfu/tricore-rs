@@ -69,6 +69,23 @@ pub enum LedState {
     Unknown,
 }
 
+impl LedState {
+    /// Purpose: Tell whether an LED on a net lights.
+    /// Rationale: The pull inside a pad has the level but not the current for an LED.
+    pub fn of(net: NetState, active_high: bool) -> Self {
+        let dark = net.strength.is_none_or(|s| s == Strength::Weak);
+        match net.value {
+            _ if dark => LedState::Off,
+            NetValue::Digital(level) => match level.known() {
+                Some(level) if level == active_high => LedState::On,
+                Some(_) => LedState::Off,
+                None => LedState::Unknown,
+            },
+            NetValue::Analog(_) => LedState::Unknown,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LedStatus {
     pub name: String,
@@ -334,6 +351,10 @@ impl Board {
     /// The state of the net at a pad.
     pub fn net_state(&self, pad: &str) -> Option<NetState> {
         self.mcu.fabric().nets().net_state(self.net_id(pad)?)
+    }
+    /// The name of the net of a pad, as observers get it.
+    pub fn net_name(&self, pad: &str) -> Option<&str> {
+        self.mcu.fabric().nets().net_name(self.net_id(pad)?)
     }
     /// The pad of a net name that an observer gets.
     pub fn pad_of_net<'a>(&'a self, net: &'a str) -> &'a str {
@@ -608,9 +629,8 @@ impl Board {
         })
     }
 
-    /// Purpose: Tell which LEDs light.
-    /// Rationale: It looks at the net, so a pad that is not configured as an output, a short or a
-    /// broken pin shows. The pull inside a pad has the level but not the current for an LED.
+    /// The LEDs by what their nets show, so a pad that is no output, a short or a broken pin
+    /// counts.
     pub fn leds(&self) -> Vec<LedStatus> {
         let leds = self.definition.map_or(&[][..], |b| &b.led);
         let status = |led: &sim_definition::Led| {
@@ -618,7 +638,10 @@ impl Board {
             let active_high = led.active.map(|l| l == sim_definition::Level::High);
             LedStatus {
                 name: led.name.clone(),
-                state: led_state(self.net_state(&net), active_high),
+                state: match (self.net_state(&net), active_high) {
+                    (Some(net), Some(high)) => LedState::of(net, high),
+                    _ => LedState::Unknown,
+                },
                 active_high,
                 net,
             }
@@ -737,22 +760,6 @@ impl Board {
     }
 }
 
-fn led_state(net: Option<NetState>, active: Option<bool>) -> LedState {
-    let (Some(net), Some(active)) = (net, active) else {
-        return LedState::Unknown;
-    };
-    let dark = net.strength.is_none_or(|s| s == Strength::Weak);
-    match net.value {
-        _ if dark => LedState::Off,
-        NetValue::Digital(level) => match level.known() {
-            Some(level) if level == active => LedState::On,
-            Some(_) => LedState::Off,
-            None => LedState::Unknown,
-        },
-        NetValue::Analog(_) => LedState::Unknown,
-    }
-}
-
 /// An update that changes nothing, for additions to the graph.
 fn nothing(time: SimTime) -> FabricUpdate {
     FabricUpdate {
@@ -787,19 +794,17 @@ mod tests {
 
     #[test]
     fn an_led_needs_level_and_current() {
-        let net = |drive| Some(sim_nets::resolve([drive]));
+        let net = |drive| sim_nets::resolve([drive]);
         for (state, active, want) in [
-            (net(Drive::strong(false)), Some(false), LedState::On),
-            (net(Drive::strong(true)), Some(false), LedState::Off),
-            (net(Drive::weak(false)), Some(false), LedState::Off),
-            (net(Drive::resistor(true)), Some(true), LedState::On),
-            (net(Drive::Released), Some(false), LedState::Off),
-            (net(Drive::strong(false)), None, LedState::Unknown),
-            (None, Some(false), LedState::Unknown),
+            (net(Drive::strong(false)), false, LedState::On),
+            (net(Drive::strong(true)), false, LedState::Off),
+            (net(Drive::weak(false)), false, LedState::Off),
+            (net(Drive::resistor(true)), true, LedState::On),
+            (net(Drive::Released), false, LedState::Off),
         ] {
-            assert_eq!(led_state(state, active), want, "{state:?}");
+            assert_eq!(LedState::of(state, active), want, "{state:?}");
         }
         let fight = sim_nets::resolve([Drive::strong(false), Drive::strong(true)]);
-        assert_eq!(led_state(Some(fight), Some(false)), LedState::Unknown);
+        assert_eq!(LedState::of(fight, false), LedState::Unknown);
     }
 }

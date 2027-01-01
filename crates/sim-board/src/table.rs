@@ -95,7 +95,13 @@ impl Board {
         }
         let definition = self.device().pad(pad);
         let package = self.package().and_then(|p| self.device().package(p));
-        let (mode, config) = (mode(&status), status.config);
+        let analog = definition.is_some_and(|d| d.kind == sim_definition::PadKind::Analog);
+        let mode = if analog {
+            PadMode::Analog
+        } else {
+            mode(&status)
+        };
+        let config = status.config;
         let drivers = self.drivers(pad, status.net);
         let inputs = definition.into_iter().flat_map(|d| d.inputs.iter());
         let single = matches!(mode, PadMode::PushPull | PadMode::OpenDrain);
@@ -132,9 +138,10 @@ impl Board {
             return analog.map_or_else(String::new, ToString::to_string);
         }
         let signals: Vec<String> = match definition {
+            // ESR0 and ESR1 have no port.
+            None => return format!("SCU.{pad}"),
             _ if select == 0 => return "GPIO".to_owned(),
             Some(p) => p.alt(select).map(ToString::to_string).collect(),
-            None => Vec::new(),
         };
         match (signals.is_empty(), select) {
             (false, _) => format!("ALT{select} {}", signals.join("/")),
@@ -211,7 +218,6 @@ fn mode(status: &PadStatus) -> PadMode {
     let c = &status.config;
     let output = status.kind == PadKind::Drivable && c.output_enable;
     match (c.lvds, c.mode) {
-        _ if status.kind == PadKind::Analog => PadMode::Analog,
         (Lvds::Transmit { .. }, _) => PadMode::LvdsOutput,
         (Lvds::Receive { .. }, _) => PadMode::LvdsInput,
         (_, DriverMode::PushPull) if output => PadMode::PushPull,
