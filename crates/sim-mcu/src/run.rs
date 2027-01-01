@@ -6,7 +6,7 @@ use crate::{Mcu, Observer, Stop};
 use sim_kernel::SimTime;
 use sim_periph::ResetKind;
 use tricore_base::Regs;
-use tricore_core::Event;
+use tricore_core::{Event, Step};
 
 /// How far a CPU may run ahead of the others, in picoseconds. Within this time the order of the
 /// accesses of two CPUs is not exact.
@@ -196,7 +196,7 @@ impl Mcu {
         let mut still: Option<Regs> = None;
         let mut stop = None;
         while tick < end {
-            let pc = core.regs().pc;
+            let mut pc = core.regs().pc;
             last = tick;
             if inspect {
                 if self.breakpoints.hit(pc, view.global(pc)) && passed.take() != Some(pc) {
@@ -211,8 +211,37 @@ impl Mcu {
                 index: n,
                 clock,
                 tick,
+                start: tick,
             });
-            let step = core.step(&mut port);
+            /*
+             * Purpose: Run as many instructions as possible in one call.
+             * Constraints: A trace and breakpoints need a look at each instruction.
+             * Requirements: None
+             * Plans: 40@plans/20270101_152202_faster-cpu-execution.md
+             */
+            let step = if inspect || single {
+                core.step(&mut port)
+            } else {
+                let run = core.advance(&mut port, end - tick);
+                tick += run.count;
+                executed += run.count;
+                match run.end {
+                    Some(step) => {
+                        last = tick;
+                        pc = run.pc;
+                        step
+                    }
+                    None if run.count == 0 => core.step(&mut port),
+                    None => {
+                        last = tick - 1;
+                        pc = run.pc;
+                        Step {
+                            cycles: 0,
+                            event: None,
+                        }
+                    }
+                }
+            };
             passed = None;
             tick += u64::from(step.cycles);
             if let Some(priority) = core.take_acknowledged() {

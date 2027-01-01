@@ -7,7 +7,7 @@ use crate::wiring::ModuleId;
 use periph_flash::sbcu::BusFault;
 use sim_kernel::TickClock;
 use sim_periph::{Ctx, Requester};
-use tricore_core::Core;
+use tricore_core::{Core, Paced};
 use tricore_memory::{
     Access, Attrs, Bus, BusError, BusErrorKind, BusResponse, MasterId, MemoryKind, Width,
 };
@@ -20,8 +20,9 @@ pub(crate) const DMA_MASTER: u8 = 8;
 pub(crate) struct Cpu {
     pub index: usize,
     pub clock: TickClock,
-    /// The cycle of the running instruction.
+    /// The cycle of the running instruction, and of the first one of this call of the core.
     pub tick: u64,
+    pub start: u64,
 }
 
 /// One master on the bus. `before` and `after` are all CPUs except the one that is the master.
@@ -344,8 +345,68 @@ impl Bus for Port<'_> {
         }
     }
 
+    #[inline]
+    fn ram_read(&mut self, addr: u32, width: Width) -> Option<u64> {
+        if !self.watches.is_empty() || self.system.flash_busy {
+            return None;
+        }
+        let (memory, nominal) = self.system.map.near(addr)?;
+        memory.quick_read(nominal, width)
+    }
+    #[inline]
+    fn ram_write(&mut self, addr: u32, width: Width, data: u64) -> bool {
+        if !self.watches.is_empty() {
+            return false;
+        }
+        let Some((memory, nominal)) = self.system.map.near(addr) else {
+            return false;
+        };
+        if !memory.quick_write(nominal, width, data) {
+            return false;
+        }
+        for core in self.before.iter_mut().chain(self.after.iter_mut()) {
+            core.code_written(nominal, width.bytes());
+        }
+        true
+    }
+    fn ram_read_area(&mut self, addr: u32) -> Option<[u8; 64]> {
+        if !self.watches.is_empty() || self.system.flash_busy {
+            return None;
+        }
+        let (memory, nominal) = self.system.map.near(addr)?;
+        memory.read_area(nominal)
+    }
+    fn ram_write_area(&mut self, addr: u32, data: &[u8; 64]) -> bool {
+        if !self.watches.is_empty() {
+            return false;
+        }
+        let Some((memory, nominal)) = self.system.map.near(addr) else {
+            return false;
+        };
+        if !memory.write_area(nominal, data) {
+            return false;
+        }
+        for core in self.before.iter_mut().chain(self.after.iter_mut()) {
+            core.area_written(nominal);
+        }
+        true
+    }
+
     fn peek(&self, addr: u32, width: Width) -> Option<u64> {
         self.system.peek(addr, width)
+    }
+}
+
+impl Paced for Port<'_> {
+    #[inline(always)]
+    fn at(&mut self, n: u64) {
+        if let Some(cpu) = &mut self.cpu {
+            cpu.tick = cpu.start + n;
+        }
+    }
+    #[inline(always)]
+    fn disturbed(&self) -> bool {
+        !self.system.queue.is_empty() || self.system.cores_touched || self.watched.is_some()
     }
 }
 

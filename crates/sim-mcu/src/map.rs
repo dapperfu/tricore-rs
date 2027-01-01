@@ -51,8 +51,8 @@ pub(crate) struct Map {
     pub memories: Vec<Memory>,
     pub memory_names: Vec<String>,
     pub absent: Vec<String>,
-    /// The region of the last data access and of the last fetch.
-    last: [usize; 2],
+    /// The region of the last data access to each segment, and of the last fetch.
+    last: [usize; 17],
 }
 
 fn memory(kind: MemoryKind, base: u32, size: u32) -> Option<Memory> {
@@ -74,7 +74,7 @@ impl Map {
             memories: Vec::new(),
             memory_names: Vec::new(),
             absent: Vec::new(),
-            last: [0; 2],
+            last: [0; 17],
         };
         for m in &device.silicon.memory {
             let target = match memory(m.kind, m.base, m.size) {
@@ -135,7 +135,7 @@ impl Map {
     /// Like `find`. Most accesses go where the last one of the same kind went.
     #[inline]
     pub fn locate(&mut self, addr: u32, fetch: bool) -> Option<Region> {
-        let last = &mut self.last[usize::from(fetch)];
+        let last = &mut self.last[if fetch { 16 } else { (addr >> 28) as usize }];
         let region = self.regions[*last];
         if region.contains(addr) {
             return Some(region);
@@ -148,6 +148,21 @@ impl Map {
         }
         *last = found;
         Some(region)
+    }
+
+    /// Purpose: Find the memory of an address where the last access to this segment went, and the
+    /// address in its view.
+    /// Requirements: None
+    /// Plans: 40@plans/20270101_152202_faster-cpu-execution.md
+    #[inline]
+    pub fn near(&mut self, addr: u32) -> Option<(&mut Memory, u32)> {
+        let region = &self.regions[self.last[(addr >> 28) as usize]];
+        match region.target {
+            Target::Memory(n) if region.contains(addr) => {
+                Some((&mut self.memories[n], region.nominal(addr)))
+            }
+            _ => None,
+        }
     }
 
     pub fn memory_mut(&mut self, name: &str) -> Option<&mut Memory> {
