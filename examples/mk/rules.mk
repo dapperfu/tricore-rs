@@ -1,0 +1,75 @@
+# Rules for the libraries and the examples. Each rule carries its own paths and
+# flags, so targets can be built in parallel and in any order.
+
+# One place for the messages. V=1 shows the commands.
+Q := $(if $(filter 1,$(V)),,@)
+say = @printf '  %-4s %s\n' $(1) $(2:$(OUT)/%=%)
+
+# The tools and their flags. The file changes only when one of them does, and
+# then everything is built again.
+TOOLS := $(OUT)/tools.txt
+$(TOOLS): FORCE
+	@mkdir -p $(@D)
+	@command -v $(CC) >/dev/null || { echo "$(CC) is not found. Set TRICORE_GCC to the prefix of the compiler, for example TRICORE_GCC=/opt/gcc/bin/tricore-elf-" >&2; exit 1; }
+	@{ command -v $(CC); $(CC) --version | head -n 1; echo '$(CFLAGS) $(LDFLAGS) $(LDLIBS)'; } > $@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+FORCE:
+
+# $(call compile,OBJECT,SOURCE,FLAGS,ORDER-ONLY PREREQUISITES)
+define compile
+OBJECTS += $(1)
+$(1): $(2) $(TOOLS) | $(4)
+	$$(call say,CC,$$@)
+	@mkdir -p $$(@D)
+	$(Q)$(CC) $(CFLAGS) $(3) -MMD -MP -c $$< -o $$@
+endef
+
+# $(call flags,CONFIGURATION)
+flags = $($(1).defines) -I$($(1).config) \
+    -I$(call framework,$($(1).device))/0_Src/AppSw/Tricore/Cfg_Ssw \
+    $(call illd_includes,$($(1).device))
+
+# $(call library,CONFIGURATION)
+define library
+$(1).flags := $$(call flags,$(1))
+$(1).objects := $$(patsubst $(BASESW)/%.c,$(OUT)/lib/$(1)/%.o,$$(call illd_sources,$($(1).device)))
+$$(foreach o,$$($(1).objects),$$(eval $$(call \
+    compile,$$(o),$$(o:$(OUT)/lib/$(1)/%.o=$(BASESW)/%.c),$$($(1).flags))))
+$(OUT)/lib/$(1)/libilld.a: $$($(1).objects)
+	$$(call say,AR,$$@)
+	@rm -f $$@
+	$(Q)$(AR) rcs $$@ $$^
+endef
+
+# Files of the example, then those of the base framework that it does not replace.
+# $(call example_sources,OWN FILES,FRAMEWORK FILES)
+example_sources = $(1) $(foreach f,$(2),$(if $(filter $(notdir $(f)),$(notdir $(1))),,$(f)))
+c_files = $(sort $(shell find $(1) -name '*.c'))
+
+# $(call example,NAME)
+define example
+$(1).device := $($($(1).library).device)
+$(1).sources := $$(call example_sources,$$(call c_files,$($(1).folders)),$$(call \
+    c_files,$$(call framework,$$($(1).device))/0_Src/AppSw))
+$(1).objects := $$(patsubst %.c,$(OUT)/obj/$(1)/%.o,$$(notdir $$($(1).sources)))
+$(1).header := $(if $($(1).dbc),$(OUT)/obj/$(1)/$(basename $(notdir $($(1).dbc)))_dbc.h)
+$$(foreach s,$$($(1).sources),$$(eval $$(call \
+    compile,$(OUT)/obj/$(1)/$$(basename $$(notdir $$(s))).o,$$(s),$$(addprefix \
+    -I,$($(1).folders)) -I$(OUT)/obj/$(1) $$($($(1).library).flags),$$($(1).header))))
+$(if $($(1).dbc),$$($(1).header): $($(1).dbc) tools/dbc_header.py
+	$$(call say,DBC,$$@)
+	@mkdir -p $$(@D)
+	$(Q)$(PYTHON) tools/dbc_header.py $$< > $$@.new && mv $$@.new $$@)
+$(OUT)/$(1).elf: $$($(1).objects) $(OUT)/lib/$($(1).library)/libilld.a $$(call linker_script,$$($(1).device))
+	$$(call say,LD,$$@)
+	$(Q)$(CC) $(LDFLAGS) -T $$(call linker_script,$$($(1).device)) -Wl,-Map=$$(@:.elf=.map) \
+	    $$($(1).objects) -Wl,--whole-archive $(OUT)/lib/$($(1).library)/libilld.a \
+	    -Wl,--no-whole-archive $(LDLIBS) -o $$@
+.PHONY: $(1)
+$(1): $(OUT)/$(1).elf
+endef
+
+$(foreach c,$(CONFIGURATIONS),$(eval $(call library,$(c))))
+$(foreach e,$(EXAMPLES),$(eval $(call example,$(e))))
+
+-include $(wildcard $(OBJECTS:.o=.d))
