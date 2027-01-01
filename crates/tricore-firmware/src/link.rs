@@ -108,6 +108,15 @@ fn place<'a>(
         if let Some(prefix) = rule.symbols {
             let base = layout.regions[rule.run].base;
             let members = &placed[first..];
+            let offset = |p: &Placed<'_>| p.run.wrapping_sub(p.load);
+            let initialized = members.iter().filter(|p| !p.section.data.is_empty());
+            let mut offsets = initialized.map(offset);
+            let common = offsets.next();
+            if offsets.any(|o| Some(o) != common) {
+                return Err(LinkError::Malformed(
+                    "sections with initial values are not in one piece; join or align them",
+                ));
+            }
             let start = members.first().map_or(base, |p| p.run);
             let end = members.last().map_or(base, |p| p.run + p.section.size);
             let load = members.first().map_or(base, |p| p.load);
