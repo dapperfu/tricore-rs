@@ -30,7 +30,7 @@ Every example of this project gets a Makefile in its own folder. It builds the p
 
 - [x] Save and commit this plan
 - [x] `examples/Makefile` and `mk/rules.mk`: DBC file in the output, goals for one example
-- [ ] `mk/example.mk`, which the Makefile of an example includes
+- [x] `mk/example.mk`, which the Makefile of an example includes
 - [ ] A Makefile in each of the sixteen folders
 - [ ] `check` fails when an example has no Makefile, with tests
 - [ ] READMEs
