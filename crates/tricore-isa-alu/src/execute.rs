@@ -12,6 +12,7 @@ use tricore_base::{Env, Flow, Operands, Regs, Trap};
 /// Plans: 37@plans/20270101_023010_examples-gcc-socketcan-dbc.md
 /// Reference: TC1.6.2 architecture manual, volume 2 (2020-01-15), section 3.1, pages by name.
 /// Section 1.5: V and AV come from the result before saturation.
+#[inline(always)]
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,
