@@ -14,6 +14,7 @@ use sim_kernel::{EventKey, Phase, Rate, Scheduler, SimTime, TickClock};
 use sim_nets::{Logic, NetId, NetState, Node};
 use sim_pads::{Fabric, FabricUpdate, PadEvent, PadId};
 use sim_periph::{Clock, Ctx, Effect, IrqLine, Port, Requester, ResetKind, Token};
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, VecDeque};
 use tricore_core::Core;
 use tricore_memory::{Access, Bus, BusErrorKind, Width};
@@ -243,12 +244,27 @@ impl System {
     fn apply(&mut self, id: ModuleId, effect: Effect, cores: &mut [Core]) -> Result<(), String> {
         match effect {
             Effect::Schedule { at, token } => {
-                self.cancel(id, token);
+                let timer = self.tokens.entry((id, token));
+                if let Entry::Occupied(old) = &timer {
+                    self.scheduler.cancel(*old.get());
+                }
                 let at = at.max(self.now);
                 let event = Event::Module { id, token };
                 let key = self.scheduler.schedule(at, Phase::Device, event);
-                self.tokens
-                    .insert((id, token), key.map_err(|e| e.to_string())?);
+                match (key, timer) {
+                    (Ok(key), Entry::Occupied(mut old)) => {
+                        old.insert(key);
+                    }
+                    (Ok(key), Entry::Vacant(free)) => {
+                        free.insert(key);
+                    }
+                    (Err(e), timer) => {
+                        if let Entry::Occupied(old) = timer {
+                            old.remove();
+                        }
+                        return Err(e.to_string());
+                    }
+                }
             }
             Effect::Cancel { token } => self.cancel(id, token),
             Effect::Output { port, drive } => self.output(id, port, drive)?,
