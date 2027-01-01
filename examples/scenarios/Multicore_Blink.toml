@@ -1,0 +1,46 @@
+# Each CPU toggles its pin at its own rate, and no change is lost in the shared counter:
+# 4 of CPU0, 9 of CPU1 and 24 of CPU2.
+firmware = "../../target/examples/gcc/Multicore_Blink.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "500ms"
+
+[[expect]]
+symbol = "cpuSyncEvent"
+value = 7
+
+[[expect]]
+pad = "P00.5"
+from = "100ms"
+to = "401ms"
+frequency = "5Hz"
+
+[[expect]]
+pad = "P00.6"
+from = "50ms"
+to = "451ms"
+frequency = "10Hz"
+
+[[expect]]
+pad = "P00.8"
+from = "20ms"
+to = "481ms"
+frequency = "25Hz"
+
+[[expect]]
+pad = "P00.5"
+edges = 4
+
+[[expect]]
+pad = "P00.6"
+edges = 9
+
+[[expect]]
+pad = "P00.8"
+edges = 24
+
+[[expect]]
+symbol = "totalToggles"
+value = 37
+
+[[expect]]
+traps = 0
