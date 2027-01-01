@@ -365,6 +365,10 @@ impl Scu {
                 }
                 self.update_emergency(ctx);
             }
+            SYSCON => {
+                self.file.put(off, w.merged);
+                signal::level(scu_source::CAPTURE_COMPARE, w.merged & 1 != 0, ctx);
+            }
             IOCR | OUT => {
                 self.file.put(off, w.merged);
                 self.drive_pins(ctx);
@@ -466,6 +470,8 @@ impl Peripheral for Scu {
             signal::level(scu_source::IDLE + cpu, false, ctx);
         }
         self.update_emergency(ctx);
+        let start = self.file.get(SYSCON) & 1 != 0;
+        signal::level(scu_source::CAPTURE_COMPARE, start, ctx);
         self.emit_kept_timers(ctx);
         self.drive_pins(ctx);
     }

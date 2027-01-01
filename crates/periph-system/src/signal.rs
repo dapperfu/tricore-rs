@@ -27,6 +27,8 @@ pub mod scu_source {
     pub const ALARM_GLOBAL_SAFETY_ENDINIT: u16 = 0x4A;
     /// With each alarm of a watchdog, pulse: ALM8[17].
     pub const ALARM_ANY_WATCHDOG: u16 = 0x4B;
+    /// Level of SYSCON.CCTRIG0: starts T12 and T13 of both CCU6 together.
+    pub const CAPTURE_COMPARE: u16 = 0x4C;
 }
 
 /// Sinks of `trigger` of the SCU. Sinks 0 to 63 are the inputs of the external request unit:

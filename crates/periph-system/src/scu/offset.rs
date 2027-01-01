@@ -21,6 +21,7 @@ pub(crate) const ESRCFG0: u32 = 0x070;
 /// The divider of CPU0. Those of the other CPUs follow.
 pub(crate) const CCUCON6: u32 = 0x080;
 pub(crate) const IOCR: u32 = 0x0A0;
+pub(crate) const SYSCON: u32 = 0x07C;
 pub(crate) const OUT: u32 = 0x0A4;
 pub(crate) const OMR: u32 = 0x0A8;
 pub(crate) const IN: u32 = 0x0AC;
