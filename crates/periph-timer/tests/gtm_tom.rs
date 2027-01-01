@@ -72,12 +72,7 @@ fn code_example_tom_pwm_drives_the_led_pin() {
     let start = b.now;
     pwm_init(&mut b, 50_000, 10);
     b.run(MS);
-    let first = b
-        .edges("TOUT14", start)
-        .iter()
-        .filter(|e| e.0 == start)
-        .last()
-        .copied();
+    let first = b.edges("TOUT14", start).into_iter().rfind(|e| e.0 == start);
     assert_eq!(first, Some((start, true)));
     // 50000 clocks of 10 ns are 500 us. 10 clocks are 100 ns.
     assert_eq!(
