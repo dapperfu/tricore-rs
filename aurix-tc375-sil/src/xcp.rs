@@ -267,7 +267,8 @@ pub struct Snoop {
     big: bool,
     /// Target memory as far as it has been read or written.
     mem: HashMap<u32, u8>,
-    mta: u32,
+    /// Where the next UPLOAD or DOWNLOAD goes. `None` where only the server knows.
+    mta: Option<u32>,
     /// The last command, until its response arrives.
     last_cmd: u8,
     /// UPLOAD data still to arrive: (address, bytes left).
@@ -287,7 +288,7 @@ impl Snoop {
             res_id,
             big,
             mem: HashMap::new(),
-            mta: 0,
+            mta: None,
             last_cmd: 0,
             upload: None,
             staged: Vec::new(),
@@ -320,40 +321,53 @@ impl Snoop {
         }
     }
 
+    fn advance(&mut self, n: u32) {
+        self.mta = self.mta.map(|at| at.wrapping_add(n));
+    }
+
+    /// Keeps the data of a DOWNLOAD until the server confirms it.
+    fn stage(&mut self, data: &[u8]) {
+        if let Some(at) = self.mta {
+            self.staged.push((at, data.to_vec()));
+        }
+        self.advance(data.len() as u32);
+    }
+
     fn command(&mut self, d: &[u8]) {
         let pid = d[0];
         self.last_cmd = pid;
         match pid {
             // SET_MTA: res res ext addr
-            0xF6 if d.len() >= 8 => self.mta = self.addr(&d[4..8]),
+            0xF6 if d.len() >= 8 => self.mta = Some(self.addr(&d[4..8])),
+            // GET_ID and GET_DAQ_EVENT_INFO point to a text, BUILD_CHECKSUM moves on by itself.
+            0xFA | 0xD7 | 0xF3 => self.mta = None,
             // UPLOAD n
             0xF5 if d.len() >= 2 => {
-                self.upload = Some((self.mta, u32::from(d[1])));
-                self.mta += u32::from(d[1]);
+                let n = u32::from(d[1]);
+                self.upload = self.mta.map(|at| (at, n));
+                self.advance(n);
             }
             // SHORT_UPLOAD n res ext addr
             0xF4 if d.len() >= 8 => {
                 let a = self.addr(&d[4..8]);
                 self.upload = Some((a, u32::from(d[1])));
-                self.mta = a + u32::from(d[1]);
+                self.mta = Some(a.wrapping_add(u32::from(d[1])));
             }
             // DOWNLOAD n data.., DOWNLOAD_NEXT n data..
             0xF0 | 0xEF if d.len() >= 2 => {
                 let n = (usize::from(d[1])).min(d.len() - 2);
-                self.staged.push((self.mta, d[2..2 + n].to_vec()));
-                self.mta += n as u32;
+                self.stage(&d[2..2 + n]);
             }
             // DOWNLOAD_MAX data..
             0xF1 => {
-                self.staged.push((self.mta, d[1..].to_vec()));
-                self.mta += (d.len() - 1) as u32;
+                self.stage(&d[1..]);
             }
             // SHORT_DOWNLOAD n res ext addr data..
             0xED if d.len() >= 8 => {
                 let a = self.addr(&d[4..8]);
                 let n = usize::from(d[1]).min(d.len() - 8);
                 self.staged.push((a, d[8..8 + n].to_vec()));
-                self.mta = a + n as u32;
+                self.mta = Some(a.wrapping_add(n as u32));
             }
             _ => {}
         }
@@ -455,6 +469,21 @@ mod tests {
         assert_eq!(a.chars.len(), 2);
         assert_eq!(a.chars[1].factor, 0.5);
         assert_eq!(a.chars[1].unit, "rpm");
+    }
+
+    /// GET_ID leaves the address at a text, which is no calibration.
+    #[test]
+    fn a_name_is_no_calibration() {
+        let mut s = Snoop::new(A2l::parse(A2L), 0x7E0, 0x7E1);
+        s.feed(&frame(0x7E0, &[0xF6, 0, 0, 0, 0x40, 0, 0, 0x14]));
+        s.feed(&frame(0x7E1, &[0xFF]));
+        s.feed(&frame(0x7E0, &[0xFA, 1]));
+        s.feed(&frame(0x7E1, &[0xFF, 0, 0, 0, 0, 0, 0, 4]));
+        s.feed(&frame(0x7E0, &[0xF5, 4]));
+        assert!(
+            s.feed(&frame(0x7E1, &[0xFF, b'N', b'a', b'm', b'e']))
+                .is_empty()
+        );
     }
 
     #[test]
