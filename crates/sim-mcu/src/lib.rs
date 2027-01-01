@@ -7,6 +7,8 @@ mod cpu;
 mod debug;
 mod map;
 mod modules;
+#[cfg(test)]
+mod names;
 mod routes;
 mod run;
 mod state;

@@ -113,14 +113,24 @@ const REQUESTS: &[(&str, &str, &str, &str)] = &[
 struct Builder<'a> {
     modules: &'a [Module],
     routes: Routes,
+    /// Names that the model of an existing module does not know. The test `names` reads them.
+    missing: Vec<String>,
 }
 
 impl Builder<'_> {
     fn id(&self, name: &str) -> Option<ModuleId> {
         self.modules.iter().position(|m| m.name == name)
     }
-    fn port(&self, module: &str, name: &str) -> Option<Port> {
-        self.modules[self.id(module)?].model.get().port(name)
+    fn port(&mut self, module: &str, name: &str) -> Option<Port> {
+        let port = self.modules[self.id(module)?].model.get().port(name);
+        if port.is_none() {
+            self.missing.push(format!("{module}.{name}"));
+        }
+        port
+    }
+    fn exists(&self, name: &str) -> bool {
+        let id = self.id("EVADC");
+        id.is_some_and(|id| self.modules[id].model.get().port(name).is_some())
     }
     fn add(&mut self, from: &str, source: Source, to: &str, sink: Sink) {
         if let (Some(from), Some(to)) = (self.id(from), self.id(to)) {
@@ -179,7 +189,7 @@ impl Builder<'_> {
 
     fn converter_groups(&mut self) {
         for g in 0..12 {
-            if self.port("EVADC", &format!("G{g}CH0")).is_none() {
+            if !self.exists(&format!("G{g}CH0")) {
                 continue;
             }
             let bit = u16::from(g);
@@ -207,7 +217,7 @@ impl Builder<'_> {
 
     fn fast_channels(&mut self) {
         for n in 0..8 {
-            if self.port("EVADC", &format!("FC{n}CH0")).is_none() {
+            if !self.exists(&format!("FC{n}CH0")) {
                 continue;
             }
             let bit = u16::from(n);
@@ -242,12 +252,10 @@ impl Builder<'_> {
         for n in 0..8 {
             let source = scu_source::ERU_PDOUT + n;
             self.input("SCU", source, "GTM", &format!("PDOUT{n}"));
-            self.output(
-                "EVADC",
-                &format!("FC{n}BFLOUT"),
-                "GTM",
-                &format!("FC{n}BFL"),
-            );
+            let (flag, input) = (format!("FC{n}BFLOUT"), format!("FC{n}BFL"));
+            if self.exists(&flag) {
+                self.output("EVADC", &flag, "GTM", &input);
+            }
         }
         for n in 0..4 {
             self.input("EVADC", n, "GTM", &format!("CBFLOUT{n}"));
@@ -264,13 +272,23 @@ impl Builder<'_> {
 /// Reference: AURIX TC37x User's Manual V2.0.0, tables 48, 241, 249 and 250
 /// Reference: AURIX TC39x-B User's Manual V2.0.0, table 340
 pub(crate) fn build(modules: &[Module]) -> Routes {
+    builder(modules).routes
+}
+
+fn builder(modules: &[Module]) -> Builder<'_> {
     let mut builder = Builder {
         modules,
         routes: Routes::new(),
+        missing: Vec::new(),
     };
     builder.system();
     builder.converter_groups();
     builder.fast_channels();
     builder.timers();
-    builder.routes
+    builder
+}
+
+#[cfg(test)]
+pub(crate) fn missing(modules: &[Module]) -> Vec<String> {
+    builder(modules).missing
 }
