@@ -412,9 +412,24 @@ dependencies = [
 name = "sim-mcu"
 version = "0.1.0"
 dependencies = [
+ "periph-analog",
+ "periph-can",
+ "periph-flash",
+ "periph-irq",
+ "periph-port",
+ "periph-serial",
+ "periph-system",
+ "periph-timer",
  "postcard",
- "proptest",
  "serde",
+ "sim-definition",
+ "sim-kernel",
+ "sim-nets",
+ "sim-pads",
+ "sim-periph",
+ "tricore-core",
+ "tricore-debug",
+ "tricore-firmware",
  "tricore-memory",
 ]
 
