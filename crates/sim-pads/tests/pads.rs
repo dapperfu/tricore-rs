@@ -742,3 +742,13 @@ fn definitions_are_checked() {
     let i: InputId = bank.add_input(input(p)).unwrap();
     assert_eq!(bank.input_id("IN"), Some(i));
 }
+
+#[test]
+fn a_single_device_needs_no_name() {
+    let mut bank = PadBank::new(false);
+    let p = bank.add_pad(pad("PA0", PadKind::Drivable)).unwrap();
+    let mut f = Fabric::new();
+    let (b, _) = f.add_bank(T0, "", bank).unwrap();
+    assert_eq!(f.nets().net_id("PA0"), f.net(b, p));
+    assert_eq!(f.nets().endpoint_id("PA0:pad"), f.pin(b, p));
+}

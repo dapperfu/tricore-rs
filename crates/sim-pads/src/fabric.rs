@@ -55,7 +55,8 @@ impl Fabric {
         Self::default()
     }
 
-    /// Adds a device and applies the reset configuration of its pads.
+    /// Adds a device and applies the reset configuration of its pads. With an empty device name
+    /// the nets have the plain names of the pads.
     pub fn add_bank(
         &mut self,
         now: SimTime,
@@ -70,7 +71,10 @@ impl Fabric {
         };
         for pad in bank.pads.pads() {
             let def = bank.pads.def(pad).ok_or(PadError::UnknownPad(pad))?;
-            let name = format!("{device}.{}", def.name);
+            let name = match device {
+                "" => def.name.clone(),
+                _ => format!("{device}.{}", def.name),
+            };
             let net = match def.kind {
                 PadKind::Unbonded => None,
                 _ => Some(self.nets.add_net(&name)?),
