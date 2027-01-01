@@ -1,6 +1,6 @@
 # Examples for both AURIX Lite Kits
 
-Fourteen programs for the boards KIT_A2G_TC375_LITE and KIT_A2G_TC334_LITE, and two more in [`can`](can), sorted by category as in [DEVKIT-MPC5744P-Examples](https://github.com/dapperfu/DEVKIT-MPC5744P-Examples). They use iLLD and no operating system. The CPUs sleep between the ticks of a 1 ms timer.
+Fifteen programs for the boards KIT_A2G_TC375_LITE and KIT_A2G_TC334_LITE, and two more in [`can`](can), sorted by category as in [DEVKIT-MPC5744P-Examples](https://github.com/dapperfu/DEVKIT-MPC5744P-Examples). They use iLLD and no operating system. The CPUs sleep between the ticks of a 1 ms timer.
 
 Each example has an automatic test on tricore-sim. None of them has run on a real board yet.
 
@@ -11,6 +11,7 @@ The same source is built for both. What differs is in `KitBoard.h` of each kit. 
 | Example | Shows | Wires |
 |---|---|---|
 | [`basics/Hello_World`](basics/Hello_World) | LED1 blinks, LED2 is on while BUTTON1 is pressed | |
+| [`basics/Blink6`](basics/Blink6) | six LEDs at connector X2, with a frequency, a duty cycle and a switch each over XCP, and the raw value of the potentiometer on CAN | six LEDs, see below |
 | [`analog/ADC_Pot`](analog/ADC_Pot) | the LEDs show the position of the potentiometer, the UART its voltage | |
 | [`analog/Die_Temperature`](analog/Die_Temperature) | the temperature of the chip on the UART, LED2 warns above 100 °C | |
 | [`timers/GTM_PWM_Pot`](timers/GTM_PWM_Pot) | the potentiometer dims LED1 | |
@@ -33,6 +34,19 @@ The same source is built for both. What differs is in `KitBoard.h` of each kit. 
 | master to slave | D11 (P10.3) | MOSI (P15.6) |
 | slave to master | D12 (P10.1) | MISO (P15.7) |
 | select | D10 (P10.5) | RX (P15.1) |
+
+`Blink6` needs six LEDs, each with a resistor of 470 ohm, from these pins of X2 to the ground at X2.40. The pins are the same on both boards:
+
+| Pin | Pad | At the start | XCP parameters |
+|---|---|---|---|
+| X2.28 | P33.0 | 1 Hz | `X2_28_enabled`, `X2_28_freq_hz`, `X2_28_duty_pct` |
+| X2.30 | P33.2 | 1/2 Hz | `X2_30_...` |
+| X2.32 | P33.4 | 1/4 Hz | `X2_32_...` |
+| X2.34 | P33.6 | 1/8 Hz | `X2_34_...` |
+| X2.36 | P33.8 | 1/16 Hz | `X2_36_...` |
+| X2.38 | P33.10 | 1/32 Hz | `X2_38_...` |
+
+The even pins are the inner row of X2. **X2.39, beside the ground, is 3.3 V.** P33.8 is also RX of Shield2Go 1, which must stay empty. CAN frame 0x4F0 has the result of the converter, 0 to 4095, in two bytes every 10 ms, the lowest byte first.
 
 The serial port has 115200 bit/s.
 
@@ -77,13 +91,13 @@ make -C examples test-Hello_World test-xcp-LED_Blink_XCP TRICORE_GCC=/path/to/bi
 
 `test-NAME` runs `scenarios/NAME.toml`, which also turns the potentiometer, presses the button and places the wires. `test-xcp-NAME` runs `sil_test.py` of an application: it connects, measures and calibrates over XCP with frames that are planned in advance. Neither needs a CAN interface.
 
-Each example also has its own Makefile and `CMakeLists.txt`. `make` in its folder builds `NAME_TC375.elf` and `NAME_TC334.elf` there, the second for the TC334 Lite Kit, and for the three applications the A2L and DBC files. `make tc375` builds only the first, and `make cmake-tc375` does it with CMake. `make test` runs all tests of the example, and `make help` shows the other goals.
+Each example also has its own Makefile and `CMakeLists.txt`. `make` in its folder builds `NAME_TC375.elf` and `NAME_TC334.elf` there, the second for the TC334 Lite Kit, and for `Blink6` and the three applications the A2L and DBC files. `make tc375` builds only the first, and `make cmake-tc375` does it with CMake. `make test` runs all tests of the example, and `make help` shows the other goals.
 
 ## CAN and XCP
 
-The three applications use classic CAN with 500 kbit/s. XCP commands have the identifier 0x7E0, responses and measurements 0x7E1. The time of a measurement is the time at which its frame arrives, because the packets carry no time stamp.
+`Blink6` and the three applications use classic CAN with 500 kbit/s. XCP commands have the identifier 0x7E0, responses and measurements 0x7E1. The time of a measurement is the time at which its frame arrives, because the packets carry no time stamp.
 
-The DBC file of an application describes its frames. The build copies it to `NAME_TC375.dbc` next to the ELF file. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `NAME_TC375.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
+The DBC file of an example describes its frames. The build copies it to `NAME_TC375.dbc` next to the ELF file. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `NAME_TC375.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
 
 With a SocketCAN interface, an XCP tool connects to the simulated board. This is a session with `xcp-client` of [xcp-tools-rs](https://github.com/dapperfu/xcp-tools-rs):
 
