@@ -56,10 +56,10 @@ package-clean:
 
 TRICORE_GCC ?= tricore-elf-
 KITS := TC375 TC334
-WEB_PROGRAMS_TC334 := Hello_World ADC_Pot GTM_PWM_Pot Buttons_Pot_CAN LED_Blink_XCP SMU_Alarm \
+WEB_PROGRAMS_TC334 := Hello_World Blink6 ADC_Pot GTM_PWM_Pot Buttons_Pot_CAN LED_Blink_XCP SMU_Alarm \
                       Watchdog_Reset Full_Board_Demo
 WEB_PROGRAMS_TC375 := $(WEB_PROGRAMS_TC334) Multicore_Blink
-SIL_PROGRAMS := Hello_World Buttons_Pot_CAN LED_Blink_XCP
+SIL_PROGRAMS := Hello_World Blink6 Buttons_Pot_CAN LED_Blink_XCP
 
 # The goals in examples/ have the name of the kit at the end, except those of the TC375. The files
 # have it for both, in the folder of the example.
