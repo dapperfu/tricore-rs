@@ -87,7 +87,7 @@ Two drivers that disagree give `contention`, and an LED there is `unknown`.
 ```sh
 sudo ip link add dev vcan0 type vcan
 sudo ip link set vcan0 mtu 72 up
-tricore-sim run target/examples/gcc/heartbeat.elf --can CAN=vcan0 --time 60s
+tricore-sim run examples/can/heartbeat/heartbeat_TC375.elf --can CAN=vcan0 --time 60s
 candump vcan0        # in another terminal
 ```
 
@@ -118,7 +118,7 @@ Breakpoints, watchpoints, single steps, registers and memory work in the tests o
 
 ## Examples
 
-[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework, BlinkyLed, two CAN programs and [fifteen examples for the AURIX TC375 Lite Kit](examples/KIT_A2G_TC375_LITE/README.md), with GCC 11.3.0 for TriCore. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. The two XCP examples have an A2L file, and the build adds the addresses. `make -C examples check` fails when an example with a bus has no description file. There is no LIN or FlexRay example yet, so there is no LDF or FIBEX file.
+[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework, BlinkyLed, two CAN programs and [fifteen examples for the AURIX TC375 Lite Kit](examples/KIT_A2G_TC375_LITE/README.md), with GCC 11.3.0 for TriCore. The CAN programs and those of the Lite Kit are built for the AURIX TC334 Lite Kit too. In the folder of each, `make` and CMake write an ELF file for both boards. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. The two XCP examples have an A2L file, and the build adds the addresses. `make -C examples check` fails when an example with a bus has no description file. There is no LIN or FlexRay example yet, so there is no LDF or FIBEX file.
 
 ## Board window
 
