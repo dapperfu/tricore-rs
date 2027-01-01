@@ -113,12 +113,31 @@ fn the_fault_signal_follows_the_example() {
 
     // 16384 periods of 2.56 us are 41.94304 ms.
     b.now = SimTime::from_ps(41 * MS);
-    b.write(CMD, 2);
-    assert_eq!((b.result(), b.smu.state()), (1, SmuState::Fault));
-    b.now = SimTime::from_ps(41_943_040_000);
-    let released = b.write(CMD, 2);
+    // An earlier command is accepted, logged and executed then.
+    let at = SimTime::from_ps(41_943_040_000);
+    let token = Token(2);
+    assert_eq!(b.write(CMD, 2), [Effect::Schedule { at, token }]);
+    assert_eq!((b.result(), b.smu.state()), (0, SmuState::Fault));
+    b.now = at;
+    let released = b.with(|s, ctx| s.event(token, ctx));
     assert!(released.contains(&drive(true)[0]));
     assert_eq!((b.result(), b.smu.state()), (0, SmuState::Run));
+}
+
+#[test]
+fn a_reset_drops_a_logged_release() {
+    let mut b = Bench::new();
+    b.write(KEYS, 0xBC);
+    b.write(AGC, 1 << 29);
+    b.write(0x190 + 40, 1);
+    b.write(CMD, 2);
+    b.write(CMD, 0);
+    b.write(CMD, SOFTWARE_ALARM);
+    b.write(CMD, 2);
+    let token = Token(2);
+    let reset = b.with(|s, ctx| s.reset(ResetKind::Application, ctx));
+    assert!(reset.contains(&Effect::Cancel { token }));
+    assert!(b.with(|s, ctx| s.event(token, ctx)).is_empty());
 }
 
 /// SMU_IR_Alarm_1_KIT_TC375_LK.

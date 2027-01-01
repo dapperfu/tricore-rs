@@ -55,6 +55,9 @@ mod executed {
 const PES_NMI: u32 = 3;
 const PES_CPU_RESET: u32 = 4;
 
+/// Event of a logged release. The recovery timers have the tokens 0 and 1.
+const RELEASE: Token = Token(2);
+
 const TIMEOUT0: u16 = alarm(10, 16);
 const FSP_ACTIVE: u16 = alarm(10, 18);
 
@@ -81,6 +84,8 @@ struct State {
     fault: bool,
     /// Time from which the fault may be released.
     release: SimTime,
+    /// A release command waits for that time.
+    logged: bool,
     /// Levels at the FSP pins, once the device reports them.
     pins: [Option<bool>; 2],
     driven: [Drive; 2],
@@ -121,6 +126,7 @@ impl Smu {
                 machine: SmuState::Start,
                 fault: true,
                 release: SimTime::ZERO,
+                logged: false,
                 pins: [None; 2],
                 driven: [Drive::Released; 2],
                 timers: [false; 2],
@@ -212,18 +218,38 @@ impl Smu {
         self.alarm(FSP_ACTIVE, ctx);
     }
 
+    /// Purpose: Release the fault, but not before the minimum fault time has passed.
+    /// Rationale: The SMU accepts an earlier command, logs it and executes it at that time.
+    /// Assumptions: A further alarm does not withdraw a logged command. A reset does.
+    /// Requirements: None
+    /// Plans: None
+    /// Reference: README of SMU_Fault_Signaling_1_KIT_TC375_LK, AURIX_code_examples
     fn release_fsp(&mut self, ctx: &mut Ctx) -> bool {
-        if self.state.machine == SmuState::Fault && self.regs.get(AGC) & EFRST == 0
-            || ctx.now() < self.state.release
-        {
+        if self.state.machine == SmuState::Fault && self.regs.get(AGC) & EFRST == 0 {
             return false;
         }
+        if self.state.fault && ctx.now() < self.state.release {
+            self.state.logged = true;
+            ctx.schedule(self.state.release, RELEASE);
+        } else {
+            self.end_fault(ctx);
+        }
+        true
+    }
+
+    fn forget_release(&mut self, ctx: &mut Ctx) {
+        if std::mem::take(&mut self.state.logged) {
+            ctx.cancel(RELEASE);
+        }
+    }
+
+    fn end_fault(&mut self, ctx: &mut Ctx) {
+        self.state.logged = false;
         self.state.fault = false;
         if self.state.machine == SmuState::Fault {
             self.enter(SmuState::Run, ctx);
         }
         self.update_pins(ctx);
-        true
     }
 
     /// The pins follow the protocol while the SMU controls them through HWEN and HWDIR.
@@ -465,6 +491,7 @@ impl Peripheral for Smu {
         for timer in 0..2 {
             self.stop_timer(timer, ctx);
         }
+        self.forget_release(ctx);
         let status: Vec<u32> = (0..GROUPS).map(|g| self.regs.get(AG + g * 4)).collect();
         self.regs.reset(kind);
         if kind == ResetKind::PowerOn {
@@ -520,7 +547,11 @@ impl Peripheral for Smu {
     }
 
     fn event(&mut self, token: Token, ctx: &mut Ctx) {
-        if self.stop_timer(token.0, ctx) {
+        if token == RELEASE {
+            if self.state.logged {
+                self.end_fault(ctx);
+            }
+        } else if self.stop_timer(token.0, ctx) {
             self.alarm(TIMEOUT0 + token.0 as u16, ctx);
         }
     }
@@ -562,7 +593,7 @@ impl Peripheral for Smu {
             capability(
                 "SMU fault signaling protocol",
                 Partial,
-                "bi-stable on FSP0 with the minimum fault time. FSP1 is not driven. Dual-rail \
+                "bi-stable on FSP0 with the minimum fault time, which also delays an early release. FSP1 is not driven. Dual-rail \
                  and time-switching protocols are unsupported",
             ),
             capability(
