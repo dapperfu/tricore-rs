@@ -150,7 +150,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 - One instruction takes one clock cycle. There are no caches, pipelines or wait states, so do not measure execution time with it.
 - CPUs run in turns and can be up to 100 ns apart.
 - Delays of the pads are off unless `--pad-delays` is given.
-- A busy CPU runs at about 44 million instructions per second on the development PC. Six busy CPUs at 300 MHz took 218 s for 2.5 s.
+- A busy CPU runs at about 130 million instructions per second on the development PC. Much CAN or PWM makes it slower.
 
 **CPU**
 - Reading `CPU_ID` is not supported, because its value is not known.
