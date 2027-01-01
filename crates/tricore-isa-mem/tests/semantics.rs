@@ -247,8 +247,16 @@ fn absolute_addresses_select_a_segment() {
 
 #[test]
 fn circular_index_wraps_in_both_directions() {
-    // Index, step, next index in a buffer of 24 bytes.
-    for (index, step, next) in [(0, 4, 4), (20, 4, 0), (16, 12, 4), (4, -8, 20), (0, -4, 20)] {
+    // Index, step, next index in a buffer of 24 bytes. A step back adds the length only once.
+    for (index, step, next) in [
+        (0, 4, 4),
+        (20, 4, 0),
+        (16, 12, 4),
+        (4, -8, 20),
+        (0, -4, 20),
+        (20, 32, 4),
+        (4, -32, 0xFFFC),
+    ] {
         let (mut r, mut m) = (paired(index, 24), Memory::new());
         run(bo(0x29, 0x14, 1, 2, step), &mut r, &mut m).unwrap();
         assert_eq!(r.d[1] & 0xFF, index, "{index} {step}");
