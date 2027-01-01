@@ -3,6 +3,7 @@
 use serde_json::Value;
 use sim_board::{CanFrame, frame_text, parse_frame};
 use sim_native::{CanPort, HostCan, HostEvent, SocketCan};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
@@ -29,6 +30,11 @@ fn json(out: &Output) -> Value {
     assert!(out.status.success(), "{out:?}");
     serde_json::from_slice(&out.stdout).unwrap()
 }
+/// Says that a test did not run. The test harness would hide `eprintln!`.
+fn skip(e: &std::io::Error) {
+    let _ = writeln!(std::io::stderr(), "NOT RUN: {e}");
+}
+
 fn scratch(name: &str) -> PathBuf {
     let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = std::fs::remove_file(&path);
@@ -86,7 +92,7 @@ fn listen(port: &mut SocketCan, mut done: impl FnMut(&CanFrame) -> bool) -> bool
 fn a_run_with_a_host_interface_can_be_repeated() {
     let mut port = match SocketCan::open(INTERFACE, HostCan::VirtualOnly) {
         Ok(port) => port,
-        Err(e) => return eprintln!("NOT RUN: {e}"),
+        Err(e) => return skip(&e),
     };
     let file = scratch("live.canlog");
     let file = file.to_str().unwrap();
@@ -136,7 +142,7 @@ fn a_run_with_a_host_interface_can_be_repeated() {
 fn a_link_with_a_wrong_bit_rate_says_so() {
     let link = format!("--can=CAN={INTERFACE}");
     if let Err(e) = SocketCan::open(INTERFACE, HostCan::VirtualOnly) {
-        return eprintln!("NOT RUN: {e}");
+        return skip(&e);
     }
     let args = [link.as_str(), "--can-rate=250k", "--time=5ms"];
     let out = command(&args).output().unwrap();
