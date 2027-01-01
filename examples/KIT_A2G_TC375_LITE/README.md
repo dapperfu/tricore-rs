@@ -51,15 +51,15 @@ The serial port has 115200 bit/s.
 | XCP | fifteen measurements and five parameters |
 
 ```sh
-make -C examples/KIT_A2G_TC375_LITE/applications/Full_Board_Demo -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
+make -C examples/KIT_A2G_TC375_LITE/applications/Full_Board_Demo -j4 tc375 TRICORE_GCC=/path/to/bin/tricore-elf-
 # LED2 off, and LED1 fixed at 25 %
-tricore-sim run target/examples/gcc/Full_Board_Demo.elf --can-rate 500k --set POT=1.65V --press BUTTON1@300ms --can-send 152#0101FA00@600ms --time 1100ms
+tricore-sim run examples/KIT_A2G_TC375_LITE/applications/Full_Board_Demo/Full_Board_Demo_TC375.elf --can-rate 500k --set POT=1.65V --press BUTTON1@300ms --can-send 152#0101FA00@600ms --time 1100ms
 ```
 
 The settings survive a reset. Here LED1 is fixed at 25 %, stored, and has 25 % again after the reset:
 
 ```sh
-tricore-sim run target/examples/gcc/Full_Board_Demo.elf --can-rate 500k --can-send 152#0001FA00@100ms --uart-in s@150ms --press RESET@300ms..310ms --time 400ms
+tricore-sim run examples/KIT_A2G_TC375_LITE/applications/Full_Board_Demo/Full_Board_Demo_TC375.elf --can-rate 500k --can-send 152#0001FA00@100ms --uart-in s@150ms --press RESET@300ms..310ms --time 400ms
 ```
 
 In the simulator, each run begins with a new EEPROM and the address 00-04-A3-12-34-56, the example of its data sheet. A real board has its own.
@@ -70,27 +70,27 @@ The commands start in the root of the project. [The README of all examples](../R
 
 ```sh
 make -C examples Hello_World TRICORE_GCC=/path/to/bin/tricore-elf-
-tricore-sim run target/examples/gcc/Hello_World.elf --press BUTTON1@300ms --time 1s
+tricore-sim run examples/KIT_A2G_TC375_LITE/basics/Hello_World/Hello_World_TC375.elf --press BUTTON1@300ms --time 1s
 make -C examples test-Hello_World test-xcp-LED_Blink_XCP TRICORE_GCC=/path/to/bin/tricore-elf- TRICORE_SIM=/path/to/tricore-sim
 ```
 
 `test-NAME` runs `scenarios/NAME.toml`, which also turns the potentiometer, presses the button and places the wires. `test-xcp-NAME` runs `sil_test.py` of an application: it connects, measures and calibrates over XCP with frames that are planned in advance. Neither needs a CAN interface.
 
-Each example also has its own Makefile. `make` in its folder builds the ELF file, and for the three applications the A2L and DBC files. `make test` runs all tests of the example, and `make help` shows the other goals.
+Each example also has its own Makefile and `CMakeLists.txt`. `make` in its folder builds `NAME_TC375.elf` and `NAME_TC334.elf` there, the second for the TC334 Lite Kit, and for the three applications the A2L and DBC files. `make tc375` builds only the first, and `make cmake-tc375` does it with CMake. `make test` runs all tests of the example, and `make help` shows the other goals.
 
 ## CAN and XCP
 
 The three applications use classic CAN with 500 kbit/s. XCP commands have the identifier 0x7E0, responses and measurements 0x7E1. The time of a measurement is the time at which its frame arrives, because the packets carry no time stamp.
 
-The DBC file of an application describes its frames. The build copies it to `target/examples/gcc/NAME.dbc`. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `target/examples/gcc/NAME.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
+The DBC file of an application describes its frames. The build copies it to `NAME_TC375.dbc` next to the ELF file. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `NAME_TC375.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
 
 With a SocketCAN interface, an XCP tool connects to the simulated board. This is a session with `xcp-client` of [xcp-tools-rs](https://github.com/dapperfu/xcp-tools-rs):
 
 ```sh
-tricore-sim run target/examples/gcc/LED_Blink_XCP.elf --can CAN=vcan0 --time 60s
+tricore-sim run examples/KIT_A2G_TC375_LITE/applications/LED_Blink_XCP/LED_Blink_XCP_TC375.elf --can CAN=vcan0 --time 60s
 
 # in another terminal
-xcp-client --a2l target/examples/gcc/LED_Blink_XCP.a2l --transport socketcan --target vcan0 --cto-id 0x7E0 --dto-id 0x7E1 --connect
+xcp-client --a2l examples/KIT_A2G_TC375_LITE/applications/LED_Blink_XCP/LED_Blink_XCP_TC375.a2l --transport socketcan --target vcan0 --cto-id 0x7E0 --dto-id 0x7E1 --connect
 ```
 
 ## Not covered
@@ -100,4 +100,4 @@ xcp-client --a2l target/examples/gcc/LED_Blink_XCP.a2l --transport socketcan --t
 
 ## Add an example
 
-`common` has the code that the examples share: `board`, `idle`, `uart`, `pot`, `pwm`, `can` and `xcp`. Create a folder in a category, and add a line to [`examples.mk`](examples.mk) with the folders of `common` that the example needs. Copy the `Makefile` of another example into the folder. Then write `scenarios/NAME.toml`.
+`common` has the code that the examples share: `board`, `idle`, `uart`, `pot`, `pwm`, `can` and `xcp`. Create a folder in a category, and add a line to [`examples.mk`](examples.mk) with the folders of `common` that the example needs. Copy the `Makefile` and the `CMakeLists.txt` of another example into the folder, and change the name in the second. Then write `scenarios/NAME.toml`.
