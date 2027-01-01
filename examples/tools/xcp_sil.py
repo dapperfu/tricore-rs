@@ -76,6 +76,8 @@ class Master:
         self.required = []
         # After the run: (time in ms, identifier, data) of all frames from the board.
         self.frames = []
+        # After the run: all that tricore-sim wrote.
+        self.output = ""
 
     @classmethod
     def from_arguments(cls, rate="500k"):
@@ -164,6 +166,7 @@ class Master:
         done = subprocess.run(command + self.options, capture_output=True, text=True, timeout=120)
         if done.returncode or "  trap class " in done.stdout:
             sys.exit(f"{done.stdout}{done.stderr}tricore-sim: status {done.returncode}, or a trap")
+        self.output = done.stdout
         self.frames = [(float(t) * 1000, int(i, 16), bytes.fromhex(d)) for t, i, d in FRAME.findall(done.stdout)]
         packets = [(t, data) for t, number, data in self.frames if number == self.response_id]
         # The answer to a command comes before the next command.
