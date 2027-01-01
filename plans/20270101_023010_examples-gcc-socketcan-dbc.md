@@ -29,7 +29,7 @@ Builds every example in `examples/` with the GCC from the reference folder, link
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] Toolchain: build GCC 11.3.0 from the reference folder
+- [x] Toolchain: build GCC 11.3.0 from the reference folder
 - [ ] Examples: build all iLLD modules and all examples
 - [ ] Examples: CAN and CAN FD examples with DBC files, and the check for description files
 - [x] SocketCAN: host adapter crate
