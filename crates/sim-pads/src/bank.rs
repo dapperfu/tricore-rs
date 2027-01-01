@@ -1,11 +1,11 @@
 use crate::config::{
-    DriveReason, InputDef, InputId, InputSelect, InputSource, PadConfig, PadDef, PadId, PadKind,
-    SignalId,
+    DriveReason, InputDef, InputId, InputLevel, InputSelect, InputSource, Lvds, PadConfig, PadDef,
+    PadElectrical, PadId, PadKind, SignalId,
 };
 use crate::pad::{Pad, PadDelta};
 use serde::{Deserialize, Serialize};
 use sim_kernel::{SimTime, TimeOverflow};
-use sim_nets::{Drive, Level, Logic, NetError, NetState, NetValue};
+use sim_nets::{Drive, Level, Logic, NetError, NetState, NetValue, Rails};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
@@ -49,6 +49,8 @@ pub enum PadError {
         pad: String,
         kind: PadKind,
     },
+    /// The pad already belongs to a differential pair, or would be its own partner.
+    AlreadyPaired(String),
     Net(NetError),
     Time(TimeOverflow),
     Full,
@@ -64,6 +66,7 @@ impl fmt::Display for PadError {
             Self::NotDrivable { pad, kind } => {
                 write!(f, "pad {pad} is {kind:?} and cannot be driven from outside")
             }
+            Self::AlreadyPaired(n) => write!(f, "pad {n} cannot join another pair"),
             Self::Net(e) => e.fmt(f),
             Self::Time(e) => e.fmt(f),
             Self::Full => f.write_str("too many pads or inputs for 32-bit handles"),
@@ -87,8 +90,15 @@ impl From<TimeOverflow> for PadError {
 /// Reference: e200-rs requirements PAD-022, PAD-023
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PadStatus {
+    pub name: String,
     pub kind: PadKind,
+    pub domain: String,
+    pub rails: Rails,
     pub config: PadConfig,
+    /// The selected input level class, if the pad has it at this supply.
+    pub input_level: Option<InputLevel>,
+    /// The other pad of a differential pair.
+    pub partner: Option<PadId>,
     /// The signal behind the output multiplexer, if the select value has one.
     pub source: Option<SignalId>,
     pub source_drive: Drive,
@@ -97,6 +107,8 @@ pub struct PadStatus {
     /// The resolved state at the pin.
     pub net: NetState,
     pub level: Logic,
+    /// The value that the enabled input buffer cannot turn into a level.
+    pub unresolved: Option<NetValue>,
     pub analog: Option<i64>,
 }
 
@@ -121,6 +133,8 @@ pub struct PadBank {
     signal_pads: BTreeMap<SignalId, BTreeSet<PadId>>,
     signal_inputs: BTreeMap<SignalId, BTreeSet<InputId>>,
     pad_inputs: BTreeMap<PadId, BTreeSet<InputId>>,
+    /// Both directions of each differential pair.
+    partners: BTreeMap<PadId, PadId>,
     safe_mode: bool,
     delays: bool,
 }
@@ -140,6 +154,7 @@ impl PadBank {
             signal_pads: BTreeMap::new(),
             signal_inputs: BTreeMap::new(),
             pad_inputs: BTreeMap::new(),
+            partners: BTreeMap::new(),
             safe_mode: false,
             delays,
         }
@@ -157,6 +172,19 @@ impl PadBank {
         }
         self.pads.push(Pad::new(def));
         Ok(id)
+    }
+
+    /// Makes two pads a differential pair. It matters while they are configured for [`Lvds`].
+    pub fn add_pair(&mut self, a: PadId, b: PadId) -> Result<(), PadError> {
+        for id in [a, b] {
+            let name = &self.pad(id)?.def.name;
+            if a == b || self.partners.contains_key(&id) {
+                return Err(PadError::AlreadyPaired(name.clone()));
+            }
+        }
+        self.partners.insert(a, b);
+        self.partners.insert(b, a);
+        Ok(())
     }
 
     pub fn add_input(&mut self, def: InputDef) -> Result<InputId, PadError> {
@@ -215,13 +243,19 @@ impl PadBank {
     pub fn status(&self, pad: PadId) -> Option<PadStatus> {
         let p = self.pads.get(pad.index())?;
         Some(PadStatus {
+            name: p.def.name.clone(),
             kind: p.def.kind,
+            domain: p.def.domain.clone(),
+            rails: p.def.electrical.rails,
             config: p.config,
+            input_level: p.def.electrical.levels.get(&p.config.input_level).copied(),
+            partner: self.partners.get(&pad).copied(),
             source: p.def.sources.get(&p.config.select).map(|s| s.signal),
             source_drive: self.source_drive(p),
             drive: p.drive,
             net: p.seen,
             level: p.level,
+            unresolved: p.unresolved,
             analog: p.analog,
         })
     }
@@ -279,6 +313,20 @@ impl PadBank {
                 select: config.select,
             });
         }
+        self.refresh(now, pad, &mut out)?;
+        Ok(out)
+    }
+
+    /// Replaces the electrical properties of a pad, for example after its supply changed.
+    pub fn set_electrical(
+        &mut self,
+        now: SimTime,
+        pad: PadId,
+        electrical: PadElectrical,
+    ) -> Result<Vec<PadEvent>, PadError> {
+        self.pad(pad)?;
+        let mut out = Vec::new();
+        self.pads[pad.index()].def.electrical = electrical;
         self.refresh(now, pad, &mut out)?;
         Ok(out)
     }
@@ -345,11 +393,16 @@ impl PadBank {
     ) -> Result<Vec<PadEvent>, PadError> {
         self.pad(pad)?;
         let mut out = Vec::new();
-        let mut delta = PadDelta::default();
-        let p = &mut self.pads[pad.index()];
-        p.seen = state;
-        p.update_input(now, self.delays, &mut delta)?;
-        self.publish(pad, delta, &mut out);
+        self.pads[pad.index()].seen = state;
+        let partner = self.partners.get(&pad).copied().filter(|p| {
+            let lvds = self.pads[p.index()].config.lvds;
+            matches!(lvds, Lvds::Receive { .. })
+        });
+        for id in std::iter::once(pad).chain(partner) {
+            let mut delta = PadDelta::default();
+            self.update_input(now, id, &mut delta)?;
+            self.publish(id, delta, &mut out);
+        }
         Ok(out)
     }
 
@@ -365,6 +418,16 @@ impl PadBank {
 
     fn pad(&self, id: PadId) -> Result<&Pad, PadError> {
         self.pads.get(id.index()).ok_or(PadError::UnknownPad(id))
+    }
+
+    fn update_input(
+        &mut self,
+        now: SimTime,
+        id: PadId,
+        delta: &mut PadDelta,
+    ) -> Result<(), TimeOverflow> {
+        let other = self.partners.get(&id).map(|p| self.pads[p.index()].seen);
+        self.pads[id.index()].update_input(now, other, self.delays, delta)
     }
 
     fn source_drive(&self, pad: &Pad) -> Drive {
@@ -387,7 +450,7 @@ impl PadBank {
         let p = &mut self.pads[id.index()];
         p.update_output(now, signal, self.safe_mode, self.delays, &mut delta)?;
         if !delta.drive {
-            p.update_input(now, self.delays, &mut delta)?;
+            self.update_input(now, id, &mut delta)?;
         }
         self.publish(id, delta, out);
         Ok(())

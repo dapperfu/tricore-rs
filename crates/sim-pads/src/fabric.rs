@@ -1,8 +1,12 @@
 use crate::bank::{PadBank, PadError, PadEvent};
-use crate::config::{DriveReason, InputId, InputSelect, PadConfig, PadId, PadKind, SignalId};
+use crate::config::{
+    DriveReason, InputId, InputSelect, PadConfig, PadElectrical, PadId, PadKind, SignalId,
+};
 use serde::{Deserialize, Serialize};
 use sim_kernel::SimTime;
-use sim_nets::{Change, Drive, EndpointId, NetGraph, NetState, Report, Update};
+use sim_nets::{
+    Change, Drive, EndpointId, Fault, FaultId, NetGraph, NetId, NetState, Report, Update,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The pads of one device in a [`Fabric`].
@@ -98,6 +102,26 @@ impl Fabric {
         self.banks.get(bank.index())?.pins.get(pad.index()).copied()
     }
 
+    /// The net of a bonded pad, for shorts and for links to other parts of a board.
+    pub fn net(&self, bank: BankId, pad: PadId) -> Option<NetId> {
+        self.nets.attached_net(self.pin(bank, pad)?)
+    }
+
+    /// Applies an electrical fault, such as `Fault::WeakEndpoint(pin)` or a short between two
+    /// nets, and settles every pad that sees it.
+    pub fn apply_fault(
+        &mut self,
+        now: SimTime,
+        fault: Fault,
+    ) -> Result<(FaultId, FabricUpdate), PadError> {
+        let (id, update) = self.nets.apply_fault(now, fault)?;
+        Ok((id, self.propagate(update)?))
+    }
+    pub fn remove_fault(&mut self, now: SimTime, id: FaultId) -> Result<FabricUpdate, PadError> {
+        let update = self.nets.remove_fault(now, id)?;
+        self.propagate(update)
+    }
+
     pub fn reset(&mut self, now: SimTime, bank: BankId) -> Result<FabricUpdate, PadError> {
         self.apply(now, bank, |b| b.reset(now))
     }
@@ -109,6 +133,15 @@ impl Fabric {
         config: PadConfig,
     ) -> Result<FabricUpdate, PadError> {
         self.apply(now, bank, |b| b.configure(now, pad, config))
+    }
+    pub fn set_electrical(
+        &mut self,
+        now: SimTime,
+        bank: BankId,
+        pad: PadId,
+        electrical: PadElectrical,
+    ) -> Result<FabricUpdate, PadError> {
+        self.apply(now, bank, |b| b.set_electrical(now, pad, electrical))
     }
     pub fn select_input(
         &mut self,

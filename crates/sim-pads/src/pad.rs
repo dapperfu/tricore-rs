@@ -1,7 +1,7 @@
-use crate::config::{DriverMode, PadConfig, PadDef, Pull, UnresolvedPolicy};
+use crate::config::{DriverMode, Lvds, PadConfig, PadDef, Pull, UnresolvedPolicy};
 use serde::{Deserialize, Serialize};
 use sim_kernel::{SimTime, TimeOverflow};
-use sim_nets::{Drive, Level, Logic, NetState, NetValue};
+use sim_nets::{Drive, Level, Logic, NetState, NetValue, Strength};
 use std::collections::VecDeque;
 
 /// Values on their way through a fixed transport delay, oldest first.
@@ -93,13 +93,12 @@ impl Pad {
 
     /// Purpose: Combine the selected signal, driver mode and pull into one contribution.
     /// Rationale: The pull is weaker than an active driver, so it only shows when the driver is
-    /// off or an open drain is released. A reserved select puts a SIUL2 pad in the null state,
-    /// with both buffers off. An analog output goes through the analog switch only.
+    /// off or an open drain is released. A reserved select turns both buffers off. An analog
+    /// output goes through the analog switch only, and a pad without supply does nothing.
     /// Reference: e200-rs requirements PAD-006, PAD-009, PAD-012
-    /// Reference: MPC5744P Reference Manual Rev. 6, pin muxing table, note 1
     fn wanted(&self, signal: Drive, safe_mode: bool) -> Drive {
         let c = &self.config;
-        if !self.def.kind.is_signal() {
+        if !self.def.kind.is_signal() || !self.powered() {
             return Drive::Released;
         }
         let pull = if c.pull_enable {
@@ -124,15 +123,42 @@ impl Pad {
         if !enabled {
             return pull;
         }
-        let level = match (level, c.invert) {
+        let level = match (level, c.invert != source.complement) {
             (Level::Low, true) => Level::High,
             (Level::High, true) => Level::Low,
             (l, _) => l,
         };
+        if let Lvds::Transmit { amplitude } = c.lvds {
+            return self.differential(level, amplitude);
+        }
         if c.mode == DriverMode::OpenDrain && level == Level::High {
             return pull;
         }
         Drive::Active { level, strength }
+    }
+
+    /// One half of a differential output: half the swing above or below the common mode voltage.
+    fn differential(&self, level: Level, amplitude: u8) -> Drive {
+        let Some((e, swing)) = self
+            .def
+            .electrical
+            .lvds
+            .and_then(|e| Some((e, *e.swing.get(usize::from(amplitude))?)))
+        else {
+            return Drive::Released;
+        };
+        match level {
+            Level::High => Drive::analog(e.offset + swing / 2),
+            Level::Low => Drive::analog(e.offset - swing / 2),
+            other => Drive::Active {
+                level: other,
+                strength: Strength::Strong,
+            },
+        }
+    }
+
+    fn powered(&self) -> bool {
+        self.def.electrical.rails.high > self.def.electrical.rails.low
     }
 
     pub fn update_output(
@@ -164,35 +190,59 @@ impl Pad {
         Ok(())
     }
 
-    /// Purpose: Pass the net state through the analog switch and the input buffer.
+    /// What the input buffer makes of the net. A differential receiver compares with the other
+    /// pad of the pair and keeps its output while the difference is inside the thresholds, which
+    /// also hides the moment when only one of the two pads has changed.
+    fn sense(&self, other: Option<NetState>) -> Logic {
+        let e = &self.def.electrical;
+        if let Lvds::Receive { .. } = self.config.lvds {
+            let volts = |s: NetState| e.rails.microvolts(s.value);
+            let (Some(lvds), Some(own), Some(other)) =
+                (e.lvds, volts(self.seen), other.and_then(volts))
+            else {
+                return Logic::Unknown;
+            };
+            let difference = NetValue::Analog(own.saturating_sub(other));
+            return lvds.thresholds.digitize_from(difference, self.held);
+        }
+        match e.levels.get(&self.config.input_level) {
+            Some(l) if self.config.hysteresis => {
+                l.hysteresis.digitize_from(self.seen.value, self.held)
+            }
+            Some(l) => l.thresholds.digitize(self.seen.value),
+            None => self.seen.digital().unwrap_or(Logic::Unknown),
+        }
+    }
+
+    /// Purpose: Pass the net state through the analog switch and the input buffer. `other` is the
+    /// net of the other pad of a differential pair.
     /// Reference: e200-rs requirements PAD-007, PAD-008, PAD-017, PAD-025, PAD-030
     pub fn update_input(
         &mut self,
         now: SimTime,
+        other: Option<NetState>,
         delays: bool,
         delta: &mut PadDelta,
     ) -> Result<(), TimeOverflow> {
-        let e = self.def.electrical;
-        let switch = self.config.analog_enable && e.analog && self.def.kind.is_signal();
+        let usable = self.def.kind.is_signal() && self.powered();
+        let e = &self.def.electrical;
+        let (filter, unresolved, disabled_level) = (e.filter, e.unresolved, e.disabled_level);
+        let switch = self.config.analog_enable && e.analog && usable;
         let analog = e.rails.microvolts(self.seen.value).filter(|_| switch);
         delta.analog |= analog != self.analog;
         self.analog = analog;
 
-        let on = self.config.input_enable && self.def.kind.is_signal() && !self.select_reserved();
+        let on = self.config.input_enable && usable && !self.select_reserved();
         if !on {
             self.unresolved = None;
             self.held = Logic::Unknown;
             self.candidate = None;
             self.sensing = Line::new();
-            self.filtered = e.disabled_level;
-            self.set_level(e.disabled_level, delta);
+            self.filtered = disabled_level;
+            self.set_level(disabled_level, delta);
             return Ok(());
         }
-        let read = if self.config.hysteresis {
-            e.hysteresis.digitize_from(self.seen.value, self.held)
-        } else {
-            e.thresholds.digitize(self.seen.value)
-        };
+        let read = self.sense(other);
         let raw = if read.known().is_some() {
             self.unresolved = None;
             self.held = read;
@@ -200,7 +250,7 @@ impl Pad {
         } else {
             delta.unresolved |= self.unresolved != Some(self.seen.value);
             self.unresolved = Some(self.seen.value);
-            match e.unresolved {
+            match unresolved {
                 UnresolvedPolicy::Unknown => Logic::Unknown,
                 UnresolvedPolicy::Low => Logic::Low,
                 UnresolvedPolicy::High => Logic::High,
@@ -209,10 +259,10 @@ impl Pad {
         };
         if raw == self.filtered {
             self.candidate = None;
-        } else if e.filter == 0 {
+        } else if filter == 0 {
             self.pass_filter(now, now, raw, delays, delta)?;
         } else if self.candidate.is_none_or(|(_, level)| level != raw) {
-            let at = now.after(e.filter)?;
+            let at = now.after(filter)?;
             self.candidate = Some((at, raw));
             delta.wakes.push(at);
         }

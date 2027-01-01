@@ -1,9 +1,9 @@
 use sim_kernel::SimTime;
 use sim_nets::{Condition, Drive, Fault, Level, Logic, NetValue, Rails, Strength, Thresholds};
 use sim_pads::{
-    BankId, DriveReason, DriverMode, Fabric, FabricUpdate, InputDef, InputId, InputSelect,
-    InputSource, OutputSource, PadBank, PadConfig, PadDef, PadElectrical, PadError, PadEvent,
-    PadId, PadKind, Pull, Selector, SignalId, UnresolvedPolicy,
+    BankId, DriveReason, DriverMode, Fabric, FabricUpdate, InputDef, InputId, InputLevel,
+    InputSelect, InputSource, Lvds, OutputSource, PadBank, PadConfig, PadDef, PadElectrical,
+    PadError, PadEvent, PadId, PadKind, Pull, Selector, SignalId, UnresolvedPolicy,
 };
 use std::collections::BTreeMap;
 
@@ -19,12 +19,19 @@ fn t(ps: u64) -> SimTime {
     SimTime(ps)
 }
 
-/// CMOS thresholds at VDD_HV = 3.3 V: 0.40 and 0.57 without hysteresis, 0.35 and 0.67 with it.
-/// MPC5748G Data Sheet Rev. 6, Table 15.
+/// A 3.3 V supply with limits at 0.40 and 0.57 of it, and at 0.35 and 0.67 with hysteresis.
 fn electrical() -> PadElectrical {
     PadElectrical {
-        thresholds: Thresholds::new(1_320_000, 1_881_000).unwrap(),
-        hysteresis: Thresholds::new(1_155_000, 2_211_000).unwrap(),
+        levels: BTreeMap::from([(
+            0,
+            InputLevel {
+                thresholds: Thresholds::new(1_320_000, 1_881_000).unwrap(),
+                hysteresis: Thresholds::new(1_155_000, 2_211_000).unwrap(),
+                pull_up_max: 80,
+                pull_down_max: 105,
+            },
+        )]),
+        lvds: None,
         rails: Rails {
             low: 0,
             high: 3_300_000,
@@ -42,6 +49,7 @@ fn source(signal: SignalId, needs_enable: bool) -> OutputSource {
     OutputSource {
         signal,
         needs_enable,
+        complement: false,
     }
 }
 
@@ -49,6 +57,7 @@ fn pad(name: &str, kind: PadKind) -> PadDef {
     PadDef {
         name: name.into(),
         kind,
+        domain: "VEXT".into(),
         electrical: electrical(),
         reset: PadConfig::default(),
         sources: BTreeMap::from([(0, source(GPIO, true)), (1, source(PWM, true))]),
@@ -117,6 +126,8 @@ const OUT: PadConfig = PadConfig {
     pull_enable: false,
     pull: Pull::Down,
     hysteresis: false,
+    input_level: 0,
+    lvds: Lvds::Off,
     analog_enable: false,
     safe_mode_output: false,
     drive_strength: 0,
@@ -131,8 +142,8 @@ const IN: PadConfig = PadConfig {
     ..INOUT
 };
 
-/// Req: PAD-006, PAD-009, PAD-012, PAD-015, PAD-016
-/// Verifies PAD-010.
+/// Reference: e200-rs requirements PAD-006, PAD-009, PAD-012, PAD-015, PAD-016
+/// Reference: e200-rs requirements PAD-010.
 #[test]
 fn driver_truth_table() {
     use DriverMode::{HighZ, OpenDrain, PushPull};
@@ -187,7 +198,7 @@ fn driver_truth_table() {
     }
 }
 
-/// Verifies PAD-012 and PAD-013: output, then resistor on the board, then pull inside the pad.
+/// Reference: e200-rs requirements PAD-012 and PAD-013: output, then resistor on the board, then pull inside the pad.
 #[test]
 fn a_resistor_wins_against_the_pull_of_the_pad_and_loses_against_its_output() {
     for (high, pull) in [(true, Pull::Down), (false, Pull::Up)] {
@@ -213,8 +224,8 @@ fn a_resistor_wins_against_the_pull_of_the_pad_and_loses_against_its_output() {
     }
 }
 
-/// Req: PAD-007, PAD-008, PAD-014, PAD-018, PAD-030
-/// Verifies PAD-022.
+/// Reference: e200-rs requirements PAD-007, PAD-008, PAD-014, PAD-018, PAD-030
+/// Reference: e200-rs requirements PAD-022.
 #[test]
 fn readback_shows_the_pin_not_the_register() {
     let mut r = Rig::plain();
@@ -248,7 +259,7 @@ fn readback_shows_the_pin_not_the_register() {
     assert_eq!(r.net(), dig(Logic::High));
 }
 
-/// Req: PAD-017
+/// Reference: e200-rs requirements PAD-017
 #[test]
 fn unresolved_policies() {
     use Logic::{High, Low, Unknown};
@@ -277,7 +288,7 @@ fn unresolved_policies() {
     }
 }
 
-/// Req: PAD-024, PAD-025
+/// Reference: e200-rs requirements PAD-024, PAD-025
 #[test]
 fn thresholds_and_hysteresis() {
     use Logic::{High, Low, Unknown};
@@ -301,7 +312,7 @@ fn thresholds_and_hysteresis() {
     }
 }
 
-/// Req: PAD-024
+/// Reference: e200-rs requirements PAD-024
 #[test]
 fn analog_switch() {
     let mut r = Rig::plain();
@@ -331,7 +342,7 @@ fn analog_switch() {
     assert_eq!(r.net(), dig(Logic::HighZ));
 }
 
-/// Req: PAD-025
+/// Reference: e200-rs requirements PAD-025
 #[test]
 fn glitch_filter() {
     let mut def = pad("PA0", PadKind::Drivable);
@@ -354,7 +365,7 @@ fn glitch_filter() {
     assert_eq!(r.level(), Logic::High);
 }
 
-/// Req: PAD-026, PAD-021
+/// Reference: e200-rs requirements PAD-026, PAD-021
 #[test]
 fn propagation_delays() {
     let mut def = pad("PA0", PadKind::Drivable);
@@ -393,7 +404,7 @@ fn propagation_delays() {
     assert_eq!(r.level(), Logic::High);
 }
 
-/// Req: PAD-005, PAD-006
+/// Reference: e200-rs requirements PAD-005, PAD-006
 #[test]
 fn output_mux_and_enables() {
     let mut def = pad("PA0", PadKind::Drivable);
@@ -402,7 +413,7 @@ fn output_mux_and_enables() {
         pull: Pull::Up,
         ..PadConfig::default()
     };
-    // SIUL style: the alternate function drives without OBE (MPC5607B RM Rev. 7.1, 21.5.3.8).
+    // This alternate function enables the driver by driving.
     def.sources.insert(2, source(PWM, false));
     let mut r = Rig::new(def, false);
     assert_eq!(r.net(), dig(Logic::High));
@@ -429,7 +440,7 @@ fn output_mux_and_enables() {
     assert!(r.sig(4, GPIO, H).pads.is_empty());
     r.cfg(5, OUT);
     assert_eq!(r.net(), dig(Logic::High));
-    // A reserved select is the null state: both buffers off (MPC5744P RM, pin muxing, note 1).
+    // A reserved select turns both buffers off.
     let u = r.cfg(6, PadConfig { select: 9, ..INOUT });
     let event = PadEvent::ReservedSelect {
         selector: Selector::Pad(r.p),
@@ -444,7 +455,7 @@ fn output_mux_and_enables() {
     assert_eq!(r.net(), dig(Logic::High));
 }
 
-/// Req: PAD-005
+/// Reference: e200-rs requirements PAD-005
 #[test]
 fn safe_mode_disables_unprotected_drivers() {
     let mut r = Rig::plain();
@@ -465,7 +476,7 @@ fn safe_mode_disables_unprotected_drivers() {
     assert_eq!(r.net(), dig(Logic::High));
 }
 
-/// Req: PAD-007
+/// Reference: e200-rs requirements PAD-007
 #[test]
 fn input_mux() {
     let mut bank = PadBank::new(false);
@@ -534,7 +545,7 @@ fn input_mux() {
     assert_eq!(level(&f), Logic::Unknown);
 }
 
-/// Req: PAD-003, PAD-031
+/// Reference: e200-rs requirements PAD-003, PAD-031
 #[test]
 fn illegal_external_drives_are_rejected() {
     use PadKind::{Analog, Drivable, Ground, InputOnly, Reserved, Supply, Unbonded};
@@ -564,8 +575,8 @@ fn illegal_external_drives_are_rejected() {
     }
 }
 
-/// Req: PAD-003, PAD-006
-/// Verifies PAD-022.
+/// Reference: e200-rs requirements PAD-003, PAD-006
+/// Reference: e200-rs requirements PAD-022.
 #[test]
 fn kinds_limit_the_driver() {
     for (kind, driven, read) in [
@@ -585,7 +596,7 @@ fn kinds_limit_the_driver() {
     }
 }
 
-/// Req: PAD-027, PAD-028, PAD-029
+/// Reference: e200-rs requirements PAD-027, PAD-028, PAD-029
 #[test]
 fn faults_reach_the_pad() {
     let mut r = Rig::plain();
@@ -623,7 +634,7 @@ fn faults_reach_the_pad() {
 
 /// 300 pads on two linked devices behave alike before and after a snapshot, and the number of
 /// changes per edge shows that only the affected nets are touched.
-/// Req: PAD-002, PAD-013, PAD-019, PAD-020, SNAP-001
+/// Reference: e200-rs requirements PAD-002, PAD-013, PAD-019, PAD-020, SNAP-001
 #[test]
 fn three_hundred_pads() {
     const N: u32 = 300;
@@ -685,7 +696,7 @@ fn three_hundred_pads() {
 }
 
 /// A snapshot taken with a filter and both delay lines busy resumes identically.
-/// Req: SNAP-001, PAD-026
+/// Reference: e200-rs requirements SNAP-001, PAD-026
 #[test]
 fn snapshot_with_changes_in_flight() {
     let mut def = pad("PA0", PadKind::Drivable);
@@ -705,7 +716,7 @@ fn snapshot_with_changes_in_flight() {
     assert_eq!(r.level(), Logic::Low);
 }
 
-/// Req: PAD-002
+/// Reference: e200-rs requirements PAD-002
 #[test]
 fn definitions_are_checked() {
     let mut bank = PadBank::new(false);

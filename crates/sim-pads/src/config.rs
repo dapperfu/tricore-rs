@@ -72,16 +72,41 @@ pub enum UnresolvedPolicy {
     Hold,
 }
 
-/// Fixed electrical properties of a pad. Times are in picoseconds.
-///
-/// Reference: e200-rs requirements PAD-025, PAD-026
+/// One input level class of a pad, such as CMOS or TTL levels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PadElectrical {
+pub struct InputLevel {
     /// Used while hysteresis is off.
     pub thresholds: Thresholds,
     /// Used while hysteresis is on.
     pub hysteresis: Thresholds,
+    /// Largest current of the internal pull-up and pull-down in this class, in microamperes.
+    /// Reported, without electrical effect: every pull is [`sim_nets::Strength::Weak`].
+    pub pull_up_max: u32,
+    pub pull_down_max: u32,
+}
+
+/// Levels of a differential pad pair, in microvolts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LvdsElectrical {
+    /// Common mode voltage of the transmitter.
+    pub offset: i64,
+    /// Differential output voltage by amplitude setting.
+    pub swing: [i64; 4],
+    /// Limits of the differential input voltage.
+    pub thresholds: Thresholds,
+}
+
+/// Electrical properties of a pad at its present supply. Times are in picoseconds.
+///
+/// Reference: e200-rs requirements PAD-025, PAD-026
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PadElectrical {
+    /// Level classes by [`PadConfig::input_level`]. In a class that is missing, a digital level
+    /// passes and a voltage reads Unknown.
+    pub levels: BTreeMap<u8, InputLevel>,
+    /// Ground and supply of the pad. A pad without supply voltage neither drives nor reads.
     pub rails: Rails,
+    pub lvds: Option<LvdsElectrical>,
     /// The pad has an analog path behind its analog switch.
     pub analog: bool,
     /// A level must last this long to pass the input. Zero means no filter.
@@ -89,8 +114,8 @@ pub struct PadElectrical {
     pub input_delay: u64,
     pub output_delay: u64,
     pub unresolved: UnresolvedPolicy,
-    /// What the peripheral sees while the input buffer is off. The SIUL and SIUL2 chapters do
-    /// not specify it, so definitions leave it Unknown unless a manual states a level.
+    /// What the peripheral sees while the input buffer is off. Definitions leave it Unknown
+    /// unless a manual states a level.
     pub disabled_level: Logic,
 }
 
@@ -109,16 +134,25 @@ pub enum Pull {
     Up,
 }
 
-/// The configurable part of a pad, as set by MSCR on SIUL2 and PCR on SIUL parts.
+/// Differential operation of a pad pair. It replaces the single-ended buffer of its direction.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Lvds {
+    #[default]
+    Off,
+    /// `amplitude` selects an entry of [`LvdsElectrical::swing`].
+    Transmit { amplitude: u8 },
+    /// `terminated` reports the internal resistor between the pads. It has no electrical effect.
+    Receive { terminated: bool },
+}
+
+/// The configurable part of a pad, as the pad registers of a device set it.
 ///
 /// Reference: e200-rs requirements PAD-005, PAD-009, PAD-012, PAD-022
-/// Reference: MPC5744P Reference Manual Rev. 6, 16.2.11
-/// Reference: MPC5607B Reference Manual Rev. 7.1, 21.5.3.8
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PadConfig {
-    /// Source signal select (SSS, PA).
+    /// Source signal select: the output multiplexer position.
     pub select: u8,
-    /// Inverts the selected digital signal (INV).
+    /// Inverts the selected digital signal.
     pub invert: bool,
     pub output_enable: bool,
     pub input_enable: bool,
@@ -126,8 +160,11 @@ pub struct PadConfig {
     pub pull_enable: bool,
     pub pull: Pull,
     pub hysteresis: bool,
+    /// Input level class, a key of [`PadElectrical::levels`].
+    pub input_level: u8,
+    pub lvds: Lvds,
     pub analog_enable: bool,
-    /// Keeps the output driver on in safe mode (SMC).
+    /// Keeps the output driver on in safe mode.
     pub safe_mode_output: bool,
     /// Reported, without electrical effect.
     pub drive_strength: u8,
@@ -139,16 +176,19 @@ pub struct PadConfig {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OutputSource {
     pub signal: SignalId,
-    /// The driver also needs `output_enable`. True for all SIUL2 sources. On SIUL parts OBE
-    /// applies to GPIO only, and an alternate function enables the driver by driving.
+    /// The driver also needs `output_enable`. Without it, the source enables the driver by driving.
     pub needs_enable: bool,
+    /// The pad carries the complement of the signal, as the negative pad of an LVDS pair does.
+    pub complement: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PadDef {
-    /// Stable identifier within the device, such as `PA0`.
+    /// Stable identifier within the device, such as `P33.9`.
     pub name: String,
     pub kind: PadKind,
+    /// Name of the supply that feeds the pad, for diagnosis and for supply changes.
+    pub domain: String,
     pub electrical: PadElectrical,
     pub reset: PadConfig,
     /// Sources by select value. A missing value is reserved.
@@ -166,10 +206,8 @@ pub enum InputSource {
     Constant(bool),
 }
 
-/// The configurable part of a peripheral input, as set by IMCR or PSMI.
-///
-/// Reference: MPC5744P Reference Manual Rev. 6, 16.2.12
-/// Reference: MPC5607B Reference Manual Rev. 7.1, 21.5.3.9
+/// The configurable part of a peripheral input. A device whose modules select their own input
+/// pads gives each alternative an input with one source.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InputSelect {
     pub select: u8,
