@@ -1,0 +1,69 @@
+# The duty cycle of LED1 follows the potentiometer. Low is on, so 25 % of brightness are 75 % high.
+# At both ends the signal is steady.
+firmware = "../../target/examples/gcc/GTM_PWM_Pot.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "200ms"
+
+[[step]]
+set = "POT"
+to = "0.825V"
+
+[[step]]
+at = "50ms"
+set = "POT"
+to = "2.475V"
+
+[[step]]
+at = "100ms"
+set = "POT"
+to = "0V"
+
+[[step]]
+at = "150ms"
+set = "POT"
+to = "3.3V"
+
+[[expect]]
+pad = "P00.5"
+function = "ALT1 GTM.TOUT14"
+mode = "push-pull"
+
+[[expect]]
+pad = "P00.5"
+from = "5ms"
+to = "49ms"
+frequency = "1kHz"
+duty = 75.0
+tolerance = 0.2
+
+[[expect]]
+pad = "P00.5"
+from = "55ms"
+to = "99ms"
+frequency = "1kHz"
+duty = 25.0
+tolerance = 0.2
+
+[[expect]]
+pad = "P00.5"
+from = "105ms"
+to = "149ms"
+steady = true
+
+[[expect]]
+at = "120ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+pad = "P00.5"
+from = "155ms"
+to = "200ms"
+steady = true
+
+[[expect]]
+led = "LED1"
+state = "on"
+
+[[expect]]
+traps = 0
