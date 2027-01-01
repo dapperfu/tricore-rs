@@ -1,0 +1,48 @@
+# LED1 changes every 500 ms. LED2 follows BUTTON1.
+firmware = "../../target/examples/gcc/Hello_World.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "1200ms"
+
+[[step]]
+at = "200ms"
+press = "BUTTON1"
+
+[[step]]
+at = "300ms"
+release = "BUTTON1"
+
+[[expect]]
+at = "490ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+at = "510ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+pad = "P00.5"
+edges = 2
+
+[[expect]]
+at = "195ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "205ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+at = "305ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+pad = "P00.6"
+edges = 2
+
+[[expect]]
+traps = 0
