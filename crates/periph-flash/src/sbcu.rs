@@ -114,7 +114,7 @@ impl Peripheral for Sbcu {
         None
     }
     fn irq_line(&self, name: &str) -> Option<IrqLine> {
-        (name == "SBCU").then_some(IrqLine(0))
+        (name == "SR").then_some(IrqLine(0))
     }
     fn reset(&mut self, kind: ResetKind, _ctx: &mut Ctx) {
         self.0.reset(kind);
