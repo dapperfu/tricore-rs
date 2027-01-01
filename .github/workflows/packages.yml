@@ -1,0 +1,113 @@
+# Builds the packages with make deb and make win, and installs each one on a
+# system without the build tools' libraries.
+#
+# Requirements: None
+# Plans: 37@plans/20270101_014653_deb-and-windows-packages.md
+name: Packages
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    tags: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# A pushed tag names its own package, also when the commit has other tags.
+env:
+  PACKAGE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
+jobs:
+  deb:
+    name: make deb (Ubuntu ${{ matrix.ubuntu }})
+    runs-on: ubuntu-${{ matrix.ubuntu }}
+    timeout-minutes: 30
+    # The package depends on the C library of the release it is built on.
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['26.04', '24.04']
+    steps:
+      # All history, because a shallow checkout leaves out the tags.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Test the package names
+        run: make package-test
+
+      - name: Build the package
+        run: make deb PACKAGE_STEM=tricore-rs-ubuntu${{ matrix.ubuntu }}
+
+      - name: Install the package on a base Ubuntu ${{ matrix.ubuntu }}
+        run: |
+          docker run --rm -v "$PWD/target/package:/packages:ro" ubuntu:${{ matrix.ubuntu }} sh -eux -c '
+            apt-get update
+            apt-get install -y --no-install-recommends /packages/*.deb
+            tricore-sim
+          '
+
+      - name: Archive the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tricore-rs-ubuntu${{ matrix.ubuntu }}
+          path: target/package/*.deb
+          if-no-files-found: error
+
+  win:
+    name: make win (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          update: true
+          install: make
+
+      - name: Install the build tools
+        run: make win-deps
+
+      # MSYS2 has its own Git and home directory, and the checkout belongs to
+      # another user there.
+      - name: Let the MSYS2 Git read the checkout
+        run: git config --global --add safe.directory "$(pwd)"
+
+      - name: Test the package names
+        run: make package-test
+
+      - name: Build the package
+        run: make win
+
+      # PowerShell has no MSYS2 directory in PATH, so a missing DLL shows here.
+      - name: Extract the package to its default folder
+        shell: pwsh
+        run: |
+          $exe = Get-Item target/package/*.exe
+          $run = Start-Process $exe.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "the archive ended with $($run.ExitCode)" }
+          C:\tricore_toolchain\bin\tricore-sim.exe
+          if ($LASTEXITCODE -ne 0) { throw "tricore-sim ended with $LASTEXITCODE" }
+
+      - name: Archive the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tricore-rs-windows
+          path: target/package/*.exe
+          if-no-files-found: error

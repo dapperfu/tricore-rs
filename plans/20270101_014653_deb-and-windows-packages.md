@@ -34,4 +34,4 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Build the .deb
 - [x] Build the self-extracting .exe
 - [x] Add the Makefile
-- [ ] Add the GitHub Actions workflow
+- [x] Add the GitHub Actions workflow
