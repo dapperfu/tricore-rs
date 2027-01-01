@@ -122,6 +122,7 @@ pub fn decode(word: u32) -> Option<(Op, Operands)> {
 /// Requirements: None
 /// Plans: 70@plans/20270101_013114_tricore-emulator-parallel-build.md
 /// Reference: TC1.6.2 architecture manual volume 2, chapter 3.1, and the note of this crate
+#[inline(always)]
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,

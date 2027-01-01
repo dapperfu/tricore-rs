@@ -105,6 +105,7 @@ fn return_from_monitor<E: Env + ?Sized>(regs: &mut Regs, env: &mut E) -> Result<
     Ok(Flow::Jump(target))
 }
 
+#[inline(always)]
 pub(crate) fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,

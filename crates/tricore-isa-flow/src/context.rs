@@ -147,18 +147,36 @@ pub(crate) enum FreeList {
     Depleted,
 }
 
-/// Saves a context in the first free save area and links it to the previous contexts.
-pub(crate) fn save<E: Env + ?Sized>(
-    kind: Kind,
-    regs: &mut Regs,
-    env: &mut E,
-) -> Result<FreeList, Trap> {
-    let used = regs.fcx & LINK;
-    if used == 0 {
-        return Err(TRAP_FCU);
+/// Purpose: Build the content of a save area for one write.
+/// Requirements: None
+/// Plans: 38@plans/20270101_152202_faster-cpu-execution.md
+fn image(kind: Kind, regs: &Regs) -> [u8; 64] {
+    let (a, d) = (&regs.a, &regs.d);
+    let words = match kind {
+        Kind::Upper => [
+            regs.pcxi, regs.psw.0, a[10], a[11], d[8], d[9], d[10], d[11], a[12], a[13], a[14],
+            a[15], d[12], d[13], d[14], d[15],
+        ],
+        Kind::Lower => [
+            regs.pcxi, a[11], a[2], a[3], d[0], d[1], d[2], d[3], a[4], a[5], a[6], a[7], d[4],
+            d[5], d[6], d[7],
+        ],
+    };
+    let mut bytes = [0; 64];
+    for (cell, word) in bytes.as_chunks_mut::<4>().0.iter_mut().zip(words) {
+        *cell = word.to_le_bytes();
     }
-    let base = area(used);
-    let next = env.read_context(base)?;
+    bytes
+}
+
+/// Saves a context word by word, where the memory can refuse one of them.
+fn save_words<E: Env + ?Sized>(
+    kind: Kind,
+    base: u32,
+    next: u32,
+    regs: &Regs,
+    env: &mut E,
+) -> Result<(), Trap> {
     env.write_context(base, regs.pcxi)?;
     for (slot, offset) in kind.slots().iter().zip((4..).step_by(4)) {
         let value = match *slot {
@@ -171,6 +189,24 @@ pub(crate) fn save<E: Env + ?Sized>(
             env.write_context(base, next)?;
             return Err(trap);
         }
+    }
+    Ok(())
+}
+
+/// Saves a context in the first free save area and links it to the previous contexts.
+pub(crate) fn save<E: Env + ?Sized>(
+    kind: Kind,
+    regs: &mut Regs,
+    env: &mut E,
+) -> Result<FreeList, Trap> {
+    let used = regs.fcx & LINK;
+    if used == 0 {
+        return Err(TRAP_FCU);
+    }
+    let base = area(used);
+    let next = env.read_context(base)?;
+    if !env.write_context_area(base, &image(kind, regs)) {
+        save_words(kind, base, next, regs, env)?;
     }
     regs.pcxi = Pcxi::new(used, kind, regs.icr).0;
     regs.fcx = regs.fcx & !LINK | next & LINK;
@@ -191,11 +227,17 @@ pub(crate) fn restore<E: Env + ?Sized>(
     check_previous(kind, regs)?;
     let used = Pcxi(regs.pcxi).link();
     let base = area(used);
-    let previous = env.read_context(base)?;
-    let mut words = [0; 15];
-    for (word, offset) in words.iter_mut().zip((4..).step_by(4)) {
-        *word = env.read_context(base + offset)?;
+    let mut area = [0; 16];
+    if let Some(bytes) = env.read_context_area(base) {
+        for (word, cell) in area.iter_mut().zip(bytes.as_chunks::<4>().0) {
+            *word = u32::from_le_bytes(*cell);
+        }
+    } else {
+        for (word, offset) in area.iter_mut().zip((0..).step_by(4)) {
+            *word = env.read_context(base + offset)?;
+        }
     }
+    let [previous, words @ ..] = area;
     env.write_context(base, regs.fcx)?;
     for (slot, word) in kind.slots().iter().zip(words) {
         match *slot {
