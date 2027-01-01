@@ -248,7 +248,9 @@ fn q31_conversions() {
         // Only D[b][8:0] counts: FFFFFE01 is -511 as a whole and 1 in nine bits.
         (Op::Q31tof, 0, [0x4000_0000, 0xFFFF_FE01, 0], ONE, 0),
         (Op::Q31tof, 0, [0x8000_0000, 0x1FF, 0], 0xBF00_0000, 0),
-        (Op::Q31tof, 0, [0x8000_0000, 255, 0], INF | MINUS, FV | FX),
+        // -2^255 and 2^254 overflow, but Q31TOF never sets FV.
+        (Op::Q31tof, 0, [0x8000_0000, 255, 0], INF | MINUS, FX),
+        (Op::Q31tof, DOWN, [0x4000_0000, 255, 0], MAX, FX),
         (Op::Q31tof, 0, [1, 0x100, 0], 0, FU | FX),
         (Op::Ftoq31, 0, [0x3F00_0000, 0, 0], 0x4000_0000, 0),
         (Op::Ftoq31, 0, [ONE, 1, 0], 0x4000_0000, 0),

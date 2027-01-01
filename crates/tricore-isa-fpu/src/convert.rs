@@ -5,7 +5,7 @@
 
 use crate::exact::{Exact, HALF, Outcome, SINGLE};
 use crate::single::Single;
-use crate::status::{FI, FX, Rounding};
+use crate::status::{FI, FV, FX, Rounding};
 use tricore_base::sext;
 
 /// Converts to an integer in units of `2^unit` that lies in `min..=max`, and saturates.
@@ -56,9 +56,12 @@ pub(crate) fn to_q31(x: Single, scale: u32, rm: Rounding) -> Outcome {
     to_integer(x, unit, i32::MIN.into(), i32::MAX.into(), rm)
 }
 
-/// The Q31 fraction `value` times `2^scale`.
+/// The Q31 fraction `value` times `2^scale`. An overflow reports only an inexact result.
+/// Reference: TC1.6.2 architecture manual volume 2, page 3-423
 pub(crate) fn from_q31(value: u32, scale: u32, rm: Rounding) -> Outcome {
-    Exact::from_int(value as i32, adjustment(scale) - 31).pack(&SINGLE, rm)
+    let Outcome { value, raised } =
+        Exact::from_int(value as i32, adjustment(scale) - 31).pack(&SINGLE, rm);
+    Outcome::new(value, raised & !FV)
 }
 
 pub(crate) fn from_signed(value: u32, rm: Rounding) -> Outcome {
