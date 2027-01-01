@@ -103,6 +103,18 @@ def kernels():
     } for name in names}, start
 
 
+# Purpose: Find the program for the TC375 in the web page, or where the build of the examples writes it.
+# Requirements: None
+# Plans: 38@plans/20270101_181748_examples-per-board-build.md
+def program(name):
+    found = [*TOP.glob(f"docs/wasm/programs/TC375/{name}.elf"),
+             *TOP.glob(f"examples/can/{name}/{name}_TC375.elf"),
+             *TOP.glob(f"examples/KIT_A2G_TC375_LITE/*/{name}/{name}_TC375.elf")]
+    if not found:
+        sys.exit(f"{name}_TC375.elf is missing: build it with make -C examples {name}")
+    return found[0]
+
+
 def program_speeds():
     """Seconds of the PC for a second of the board, without the start of tricore-sim."""
     def run(elf, ms):
@@ -113,11 +125,7 @@ def program_speeds():
 
     speeds = {}
     for name in PROGRAMS:
-        elf = TOP / f"docs/wasm/programs/{name}.elf"
-        if not elf.exists():
-            elf = TOP / f"target/examples/gcc/{name}.elf"
-        if not elf.exists():
-            sys.exit(f"{elf} is missing: build it with make -C examples {name}")
+        elf = program(name)
         # After 100 ms every program has started. The run gets longer until the start of
         # tricore-sim, which takes a little more or less each time, no longer matters.
         short = min(run(elf, 100) for _ in range(5))
