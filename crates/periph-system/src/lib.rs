@@ -6,6 +6,7 @@ mod clocks;
 mod counter;
 mod device;
 mod eru;
+mod extclk;
 mod pms;
 mod regs;
 mod scu;

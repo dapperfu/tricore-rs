@@ -2,8 +2,9 @@
 //! supply monitor test. Expected clocks are those of the iLLD configuration comments.
 mod common;
 use common::*;
-use periph_system::Device;
-use sim_periph::{Clock, Peripheral, ResetKind};
+use periph_system::{Device, scu_port};
+use sim_nets::Drive;
+use sim_periph::{Clock, Effect, Peripheral, ResetKind};
 use tricore_memory::{BusErrorKind, Width};
 
 #[test]
@@ -188,10 +189,27 @@ fn cpu_divider_low_power_divider_and_external_clocks() {
     b.wr(Scu, 0x38, 1 << 14 | 1019);
     b.wr(Scu, 0x3C, 1);
     assert_eq!(b.mhz(Clock::Reference1), 10.0);
+    // A rising edge now, then an edge every 50 ns.
+    let level = |high| {
+        let port = scu_port::EXTCLK0;
+        let drive = Drive::strong(high);
+        (Scu, Effect::Output { port, drive })
+    };
+    b.log.clear();
+    b.advance(200_000);
+    assert_eq!(
+        b.log,
+        [level(false), level(true), level(false), level(true)]
+    );
     // EXTCLK1: fSPB / (3 + 1)
     b.wr(Scu, 0x3C, 1 << 16 | 3 << 24);
     assert_eq!(b.mhz(Clock::Reference2), 25.0);
     assert_eq!(b.mhz(Clock::Reference1), 0.0);
+    let last = b
+        .log
+        .iter()
+        .rfind(|(_, e)| matches!(e, Effect::Output { port, .. } if *port == scu_port::EXTCLK0));
+    assert_eq!(last, Some(&level(false)), "a disabled output is low");
     // LPDIV 1: fsource0 / 30
     let v = b.rd(Scu, CCUCON0);
     b.wr(Scu, CCUCON0, v | 1 << 12 | 1 << 30);

@@ -46,7 +46,6 @@ const EXCEPTIONS: &[(&str, &str)] = &[
     ),
     ("PMS.", "wake-up, DCDC and supply events, not modeled"),
     ("QSPI#.HC", "high speed capture, not modeled"),
-    ("SCU.EXTCLK", "the clock outputs make no edges"),
     (
         "SCU.PAD_SYSCLK",
         "the clock comes from the options, not from a pad",

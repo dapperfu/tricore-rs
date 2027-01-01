@@ -156,6 +156,10 @@ impl Clocks {
     pub fn spb(&self) -> Option<Rate> {
         self.rates.get(&Clock::Spb).copied()
     }
+    /// The rates at EXTCLK0 and EXTCLK1.
+    pub fn outputs_to_pads(&self) -> [Option<Rate>; 2] {
+        [Clock::Reference1, Clock::Reference2].map(|c| self.rates.get(&c).copied())
+    }
 
     /// Handles a write to a clock register. Returns false when the register belongs elsewhere.
     pub fn write(&mut self, w: &Write, tree: Tree, f: &mut File, ctx: &mut Ctx) -> bool {

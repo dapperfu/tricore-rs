@@ -5,6 +5,7 @@ pub(crate) mod table;
 use crate::Device;
 use crate::clocks::{Clocks, Tree};
 use crate::eru::{self, Inputs};
+use crate::extclk::ClockOutput;
 use crate::regs::{self, File, Write, cap, field};
 use crate::signal::{self, scu_sink, scu_source};
 use crate::watchdog::{Kind, Lock, Outcome};
@@ -26,9 +27,14 @@ pub mod port {
     /// Bidirectional reset and trap pins.
     pub const ESR0: Port = Port(66);
     pub const ESR1: Port = Port(67);
+    /// Clock outputs.
+    pub const EXTCLK0: Port = Port(68);
+    pub const EXTCLK1: Port = Port(69);
 }
 
 const DOG_TOKEN: u32 = 0x20;
+/// Tokens of the clock outputs, outside those of `clocks`.
+const EXTCLK_TOKEN: u32 = 0x18;
 /// RSTSTAT bits of a cause. Those above bit 15 stay until RSTCON2.CLRC.
 const WARM_CAUSES: u32 = 0xFFFF;
 const SMU_TRAP: u32 = 1 << 3;
@@ -59,6 +65,7 @@ struct State {
     stop_pin: bool,
     /// The last application reset came from the SMU, and CLRIRF has not cleared the record.
     smu_reset: bool,
+    clock_outputs: [ClockOutput; 2],
 }
 
 /// Purpose: Model the SCU so that the iLLD start-up sequences end with the documented clocks.
@@ -93,6 +100,10 @@ impl Scu {
             emergency: false,
             stop_pin: false,
             smu_reset: false,
+            clock_outputs: [
+                ClockOutput::new(port::EXTCLK0, EXTCLK_TOKEN),
+                ClockOutput::new(port::EXTCLK1, EXTCLK_TOKEN + 1),
+            ],
         };
         Scu { device, file, st }
     }
@@ -150,6 +161,13 @@ impl Scu {
         signal::pulse(source, ctx);
         if lock <= self.cpus() {
             signal::pulse(scu_source::ALARM_ANY_WATCHDOG, ctx);
+        }
+    }
+
+    fn update_clock_outputs(&mut self, ctx: &mut Ctx) {
+        let rates = self.st.clocks.outputs_to_pads();
+        for (output, rate) in self.st.clock_outputs.iter_mut().zip(rates) {
+            output.set_rate(rate, ctx);
         }
     }
 
@@ -327,6 +345,7 @@ impl Scu {
         }
         let (tree, spb) = (self.tree(), self.st.clocks.spb());
         if self.st.clocks.write(w, tree, &mut self.file, ctx) {
+            self.update_clock_outputs(ctx);
             return self.update_watchdog_clock(spb, ctx);
         }
         if eru::write(w, &mut self.file, ctx) {
@@ -410,6 +429,8 @@ impl Peripheral for Scu {
             "EMGSTOPB" => return Some(port::EMGSTOPB),
             "ESR0" => return Some(port::ESR0),
             "ESR1" => return Some(port::ESR1),
+            "EXTCLK0" => return Some(port::EXTCLK0),
+            "EXTCLK1" => return Some(port::EXTCLK1),
             _ => {}
         }
         match name.strip_prefix("REQ")?.as_bytes() {
@@ -451,6 +472,8 @@ impl Peripheral for Scu {
             let tree = self.tree();
             self.st.clocks.reset(tree, &mut self.file, ctx);
             self.update_watchdog_clock(None, ctx);
+            self.st.clock_outputs.iter_mut().for_each(|o| o.reset(ctx));
+            self.update_clock_outputs(ctx);
         }
         let again = self.st.smu_reset;
         self.st.smu_reset = kind == ResetKind::Application && (again || cause == SMU_RESET);
@@ -532,8 +555,17 @@ impl Peripheral for Scu {
             }
             return self.alarm(i, ctx);
         }
+        if let Some(output) = self
+            .st
+            .clock_outputs
+            .iter_mut()
+            .find(|o| o.token() == token)
+        {
+            return output.edge(ctx);
+        }
         let (tree, spb) = (self.tree(), self.st.clocks.spb());
         self.st.clocks.event(token, tree, &mut self.file, ctx);
+        self.update_clock_outputs(ctx);
         self.update_watchdog_clock(spb, ctx);
     }
 
@@ -598,7 +630,7 @@ impl Peripheral for Scu {
         use CapabilityStatus::{Modeled, Partial, Unsupported};
         [
             ("SCU PLLs and oscillator", Partial, "TC37x data sheet tables 3-24 and 3-36. Delays and some reset values have no local source. Modulation does not change the mean rate. SYSCLK input unsupported."),
-            ("SCU clock control", Modeled, "Formulas of iLLD IfxScuCcu. fMCANH, fEBU and fADAS are registers only. EXTCLK0 and EXTCLK1 exist as clocks, not as pad edges."),
+            ("SCU clock control", Modeled, "Formulas of iLLD IfxScuCcu. fMCANH, fEBU and fADAS are registers only. EXTCLK0 and EXTCLK1 make edges with a duty cycle of 50 %, which is assumed."),
             ("SCU resets", Partial, "RSTCON, RSTSTAT, SWRSTCON, ESR pins, SMU and STM requests. After a second application reset in a row by the SMU, CPU0 stays halted until a system or power-on reset. Warm power-on equals cold power-on."),
             ("SCU watchdogs and ENDINIT", Partial, "Protocol of iLLD IfxScuWdt. Automatic password, time check and unlock restriction unsupported. Reset state not verified. An overflow raises an SMU alarm only."),
             ("SCU external requests", Partial, "EICR, EIFR, FMR, PDRR, IGCR. The glitch filter (EIFILT) is unsupported."),
