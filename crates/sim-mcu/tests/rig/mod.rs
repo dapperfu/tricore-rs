@@ -59,14 +59,20 @@ pub fn load(mcu: &mut Mcu, fw: &Firmware) {
     }
 }
 
+/// A program of `tests/programs`, linked like the test firmware.
+pub fn link(object: &[u8]) -> Vec<u8> {
+    tricore_firmware::link(object, &tricore_firmware::TC37X).expect("a complete object")
+}
+
 impl Rig {
     pub fn new(elf: &[u8]) -> Self {
+        Self::with(elf, McuOptions::default())
+    }
+    /// With these options, except that CPU0 starts at the entry of the program.
+    pub fn with(elf: &[u8], options: McuOptions) -> Self {
         let fw = Firmware::parse(elf).expect("a test program");
         let boot = Boot::Entry(fw.image.entry.expect("an entry"));
-        let options = McuOptions {
-            boot,
-            ..McuOptions::default()
-        };
+        let options = McuOptions { boot, ..options };
         let mut mcu = Mcu::new(device("TC37x"), options).expect("a device");
         load(&mut mcu, &fw);
         mcu.reset(ResetKind::PowerOn).expect("a start address");
