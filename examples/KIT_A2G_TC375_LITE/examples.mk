@@ -14,7 +14,7 @@ define kit_example
 KIT_EXAMPLES += $(notdir $(1))
 # The iLLD configuration of can/ is that of this board.
 $(notdir $(1)).library := can
-$(notdir $(1)).folders := $(KIT)/$(1) $(addprefix $(KIT)/common/,$(2))
+$(notdir $(1)).folders := $(KIT)/$(1) $(addprefix $(KIT)/common/,$(2)) $(KIT)/board
 endef
 
 $(eval $(call kit_example,basics/Hello_World,board idle))

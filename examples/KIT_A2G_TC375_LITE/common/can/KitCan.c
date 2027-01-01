@@ -10,13 +10,14 @@
 #include <string.h>
 #include "IfxCan_Can.h"
 #include "IfxPort.h"
+#include "KitBoard.h"
 
 #define BAUD_RATE     500000
 #define TRANSMIT_SIZE 16
 #define RECEIVE_SIZE  16
 
 /* STB of the TLE9251V. Its own pull-up keeps it in standby until the pin drives low. */
-#define STANDBY (&MODULE_P20), 6
+#define STANDBY KIT_CAN_STANDBY
 
 /* The driver copies as many words as the length code of a received frame stands for, up to 64 bytes. */
 #define MAX_DATA_WORDS 16

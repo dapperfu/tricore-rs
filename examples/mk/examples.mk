@@ -13,6 +13,7 @@
 #   NAME.a2l      its values for an XCP master. The build makes a copy with the
 #                 addresses of the ELF file.
 #   NAME.xcp_test script that tests it over XCP, for make test
+#   NAME.board    board of this test. Default: KIT_A2G_TC375_LITE
 # What an example leaves out comes from the base framework of its device: a file
 # of the example replaces the file of the same name there.
 
@@ -32,8 +33,10 @@ can.device := TC37A
 can.config := can/common
 
 include KIT_A2G_TC375_LITE/examples.mk
+include KIT_A2G_TC334_LITE/examples.mk
 
-EXAMPLES := $(DEVICES:%=BaseFramework_%) BlinkyLed_TC39x heartbeat heartbeat_fd $(KIT_EXAMPLES)
+EXAMPLES := $(DEVICES:%=BaseFramework_%) BlinkyLed_TC39x heartbeat heartbeat_fd \
+    $(KIT_EXAMPLES) $(KIT_EXAMPLES_TC334)
 
 $(foreach d,$(DEVICES),\
     $(eval BaseFramework_$(d).library := $(d))\
@@ -46,7 +49,7 @@ BlinkyLed_TC39x.folders := $(BLINKY)
 HEARTBEATS := heartbeat heartbeat_fd
 $(foreach e,$(HEARTBEATS),\
     $(eval $(e).library := can)\
-    $(eval $(e).folders := can/$(e) can/common $(KIT)/common/xcp)\
+    $(eval $(e).folders := can/$(e) can/common $(KIT)/common/xcp $(KIT)/board)\
     $(eval $(e).dbc := can/$(e)/$(e).dbc)\
     $(eval $(e).a2l := can/$(e)/$(e).a2l)\
     $(eval $(e).xcp_test := can/$(e)/sil_test.py))

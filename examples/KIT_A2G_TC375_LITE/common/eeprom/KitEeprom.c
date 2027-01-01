@@ -5,10 +5,15 @@
  *
  * Requirements: None
  * Plans: 38@plans/20270101_151936_i2c-eeprom.md
+ * Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
  * Reference: Microchip 24AA02E48 data sheet
  */
 #include "KitEeprom.h"
 #include <string.h>
+#include "KitBoard.h"
+
+#if KIT_HAS_EEPROM
+
 #include "IfxI2c_I2c.h"
 #include "IfxStm.h"
 
@@ -112,3 +117,27 @@ KitEeprom_Result KitEeprom_readEui48(uint8 *address)
 {
     return KitEeprom_read(EUI48_ADDRESS, address, KIT_EEPROM_EUI48_SIZE);
 }
+
+#else
+
+/* A kit without an EEPROM answers like one whose bus does not work. */
+void KitEeprom_init(void)
+{
+}
+
+KitEeprom_Result KitEeprom_read(uint8 address, uint8 *data, uint32 size)
+{
+    return KitEeprom_Result_failed;
+}
+
+KitEeprom_Result KitEeprom_writePage(uint8 address, const uint8 *data)
+{
+    return KitEeprom_Result_failed;
+}
+
+KitEeprom_Result KitEeprom_readEui48(uint8 *address)
+{
+    return KitEeprom_Result_failed;
+}
+
+#endif

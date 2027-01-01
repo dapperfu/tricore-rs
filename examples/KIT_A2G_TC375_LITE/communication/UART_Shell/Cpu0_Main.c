@@ -10,6 +10,7 @@
  */
 #include <string.h>
 #include "Kit.h"
+#include "KitBoard.h"
 #include "KitPot.h"
 #include "KitUart.h"
 
@@ -104,7 +105,7 @@ void core0_main(void)
     Kit_init();
     KitPot_init();
     KitUart_init();
-    KitUart_write("TC375 Lite Kit\r\n");
+    KitUart_write(KIT_NAME "\r\n");
 
     while (1)
     {

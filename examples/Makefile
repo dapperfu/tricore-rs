@@ -73,13 +73,25 @@ check:
 
 # One target for each scenario, so that -j runs them at the same time.
 TESTS := $(patsubst scenarios/%.toml,test-%,$(sort $(wildcard scenarios/*.toml)))
+
+# The kits have the same parts, so the examples of the TC334 do the same as those of the TC375. Only what
+# differs has a scenario of its own.
+# Requirements: None
+# Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
+SCENARIOS_TC334 := $(filter-out $(TESTS:test-%=%),$(KIT_EXAMPLES_TC334))
+TESTS += $(SCENARIOS_TC334:%=test-%)
+$(SCENARIOS_TC334:%=$(OUT)/scenarios/%.toml): $(OUT)/scenarios/%_TC334.toml: scenarios/%.toml
+	@mkdir -p $(@D)
+	@sed -e '/^firmware/s|".*"|"../$*_TC334.elf"|' -e 's/TC375/TC334/' -e 's/"P20\.6"/"P20.9"/' $< > $@
+
 XCP_TESTS := $(foreach e,$(EXAMPLES),$(if $($(e).xcp_test),test-xcp-$(e)))
 .PHONY: $(TESTS) $(XCP_TESTS)
 test: $(TESTS) $(XCP_TESTS)
 $(TESTS): test-%: $(OUT)/%.elf
-	@$(TRICORE_SIM) test scenarios/$*.toml
+	@$(TRICORE_SIM) test $(firstword $(wildcard scenarios/$*.toml) $(OUT)/scenarios/$*.toml)
+$(SCENARIOS_TC334:%=test-%): test-%: $(OUT)/scenarios/%.toml
 $(XCP_TESTS): test-xcp-%: $(OUT)/%.elf $(OUT)/%.a2l
-	@PYTHONPATH=tools $(PYTHON) -B $($*.xcp_test) $(TRICORE_SIM) $^
+	@PYTHONPATH=tools $(PYTHON) -B $($*.xcp_test) $(TRICORE_SIM) $^ $($*.board)
 
 list:
 	@printf '%s\n' $(EXAMPLES)

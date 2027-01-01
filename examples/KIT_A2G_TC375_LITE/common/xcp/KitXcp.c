@@ -8,6 +8,7 @@
  * Plans: 33@plans/20270101_150600_full-board-demo.md
  */
 #include "KitXcp.h"
+#include "KitBoard.h"
 #include "xcp.h"
 
 #define EVENT_10MS 0
@@ -21,10 +22,10 @@ typedef struct
 } Range;
 
 static const Range ranges[] = {
-    {0x70000000, 240 * 1024, TRUE},       /* data memory of CPU0 */
-    {0x90000000, 3 * 64 * 1024, TRUE},    /* shared memory */
-    {0xB0000000, 3 * 64 * 1024, TRUE},    /* the same, not cached */
-    {0x80000000, 6 * 1024 * 1024, FALSE}, /* program flash */
+    {0x70000000, KIT_DSPR_SIZE, TRUE},   /* data memory of CPU0 */
+    {0x90000000, KIT_LMU_SIZE, TRUE},    /* shared memory */
+    {0xB0000000, KIT_LMU_SIZE, TRUE},    /* the same, not cached */
+    {0x80000000, KIT_FLASH_SIZE, FALSE}, /* program flash */
 };
 
 static const xcp_event_desc_t events[] = {{"10ms", 10, UNIT_1MS}};
