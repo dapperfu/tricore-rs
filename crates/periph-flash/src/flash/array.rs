@@ -204,11 +204,25 @@ const fn data(start: u32, size_kb: u32, busy_bit: u32) -> Bank {
 
 const DATA1: Bank = data(0xAFC0_0000, 128, 1);
 pub const TC33X_BANKS: &[Bank] = &[data(0xAF00_0000, 128, 0), DATA1, program(0, 0x20_0000)];
+pub const TC36X_BANKS: &[Bank] = &[
+    data(0xAF00_0000, 128, 0),
+    DATA1,
+    program(0, 0x20_0000),
+    program(1, 0x20_0000),
+];
 pub const TC37X_BANKS: &[Bank] = &[
     data(0xAF00_0000, 256, 0),
     DATA1,
     program(0, 0x30_0000),
     program(1, 0x30_0000),
+];
+pub const TC38X_BANKS: &[Bank] = &[
+    data(0xAF00_0000, 512, 0),
+    DATA1,
+    program(0, 0x30_0000),
+    program(1, 0x30_0000),
+    program(2, 0x30_0000),
+    program(3, 0x10_0000),
 ];
 pub const TC39X_BANKS: &[Bank] = &[
     data(0xAF00_0000, 1024, 0),
