@@ -1,0 +1,33 @@
+# The TC334 has one CPU, which toggles its pin and counts 4 changes. The pins of the other two stay still.
+firmware = "../KIT_A2G_TC375_LITE/basics/Multicore_Blink/Multicore_Blink_TC334.elf"
+board = "KIT_A2G_TC334_LITE"
+time = "500ms"
+
+[[expect]]
+symbol = "cpuSyncEvent"
+value = 1
+
+[[expect]]
+pad = "P00.5"
+from = "100ms"
+to = "401ms"
+frequency = "5Hz"
+
+[[expect]]
+pad = "P00.5"
+edges = 4
+
+[[expect]]
+pad = "P00.6"
+edges = 0
+
+[[expect]]
+pad = "P00.8"
+edges = 0
+
+[[expect]]
+symbol = "totalToggles"
+value = 4
+
+[[expect]]
+traps = 0

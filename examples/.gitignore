@@ -1,0 +1,9 @@
+# What make and CMake write for each board, next to the Makefile of an example.
+build_tc334/
+build_tc375/
+*_TC334.elf
+*_TC334.a2l
+*_TC334.dbc
+*_TC375.elf
+*_TC375.a2l
+*_TC375.dbc

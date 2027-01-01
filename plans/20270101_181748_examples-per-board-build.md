@@ -31,8 +31,8 @@
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] `heartbeat`, `heartbeat_fd` and `Multicore_Blink` compile for the TC334
-- [ ] Goals `all`, `tc334` and `tc375`, build folders, and ELF files next to the Makefile, with scenarios for both boards
+- [x] `heartbeat`, `heartbeat_fd` and `Multicore_Blink` compile for the TC334
+- [x] Goals `all`, `tc334` and `tc375`, build folders, and ELF files next to the Makefile, with scenarios for both boards
 - [ ] CMake in each folder, and the goals `cmake-tc334` and `cmake-tc375`
 - [ ] `check` fails when an example has no `CMakeLists.txt`, with tests
 - [ ] The Makefile of the project and `benchmarks/run.py` use the new paths

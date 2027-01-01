@@ -1,6 +1,6 @@
 # Each CPU toggles its pin at its own rate, and no change is lost in the shared counter:
 # 4 of CPU0, 9 of CPU1 and 24 of CPU2.
-firmware = "../../target/examples/gcc/Multicore_Blink.elf"
+firmware = "../KIT_A2G_TC375_LITE/basics/Multicore_Blink/Multicore_Blink_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "500ms"
 

@@ -3,41 +3,57 @@
 #
 #   make TRICORE_GCC=/path/to/bin/tricore-elf- [-j4]
 #
-#   make          build the ELF file, and the A2L and DBC file if it needs them
-#   make a2l      write the A2L file with the addresses of the program, for XCP
-#   make dbc      check and write the DBC file, for CAN. Needs no compiler
-#   make test     run it on tricore-sim, see scenarios/, and test it over XCP
-#   make clean    remove the files of this example
+#   make              the same as make all
+#   make all          build the ELF files for both Lite Kits, NAME_TC334.elf and
+#                     NAME_TC375.elf, and the A2L and DBC files if it needs them
+#   make tc334        build it for the TC334 Lite Kit only, in build_tc334
+#   make tc375        build it for the TC375 Lite Kit only, in build_tc375
+#   make a2l          write the A2L files with the addresses of the programs, for XCP
+#   make dbc          check and write the DBC files, for CAN. Needs no compiler
+#   make test         run both on tricore-sim, see scenarios/, and test them over XCP
+#   make test-tc334   the same for one board, also test-tc375
+#   make clean        remove the files of this example
 #
-# BOARD=TC334 builds an example of a Lite Kit for that of the TC334, as NAME_TC334.
-#
-# Files are written to target/examples/TOOLCHAIN as NAME.elf, NAME.a2l and
-# NAME.dbc. examples/Makefile has the rules and explains the variables. Paths in
-# variables must be absolute.
+# examples/Makefile has the rules and explains the variables. Paths in variables
+# must be absolute.
 #
 # Requirements: None
 # Plans: 33@plans/20270101_145100_makefile-per-example.md
-# Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
+# Plans: 35@plans/20270101_181748_examples-per-board-build.md
 
 EXAMPLE_MK := $(lastword $(MAKEFILE_LIST))
-NAME := $(notdir $(CURDIR))$(addprefix _,$(filter-out TC375,$(BOARD)))
+NAME := $(notdir $(CURDIR))
 IN_EXAMPLES := --no-print-directory -C $(EXAMPLE_MK:%/mk/example.mk=%)
 
-.DEFAULT_GOAL := all
-.PHONY: all a2l dbc test clean help
+# The names that examples/Makefile gives the programs.
+BOARDS := tc334 tc375
+NAME_tc334 := $(NAME)_TC334
+NAME_tc375 := $(NAME)
+NAMES := $(foreach b,$(BOARDS),$(NAME_$(b)))
+tests = $(1:%=test-%) $(if $(wildcard sil_test.py),$(1:%=test-xcp-%))
 
+.DEFAULT_GOAL := all
+.PHONY: all $(BOARDS) a2l dbc test $(BOARDS:%=test-%) clean help
+
+# One make for both boards, so that -j runs in one tree and no file is made twice.
 all:
-	@$(MAKE) $(IN_EXAMPLES) $(NAME)
+	@$(MAKE) $(IN_EXAMPLES) $(NAMES)
+
+$(BOARDS):
+	@$(MAKE) $(IN_EXAMPLES) $(NAME_$@)
 
 # The description files are next to the source. `make check` finds missing ones.
 a2l dbc:
-	@$(if $(wildcard *.$@),$(MAKE) $(IN_EXAMPLES) $@-$(NAME),echo "$(NAME) needs no $@ file")
+	@$(if $(wildcard $(NAME).$@),$(MAKE) $(IN_EXAMPLES) $(NAMES:%=$@-%),echo "$(NAME) needs no $@ file")
 
 test:
-	@$(MAKE) $(IN_EXAMPLES) test-$(NAME) $(if $(wildcard sil_test.py),test-xcp-$(NAME))
+	@$(MAKE) $(IN_EXAMPLES) $(call tests,$(NAMES))
+
+$(BOARDS:%=test-%): test-%:
+	@$(MAKE) $(IN_EXAMPLES) $(call tests,$(NAME_$*))
 
 clean:
-	@$(MAKE) $(IN_EXAMPLES) clean-$(NAME)
+	@$(MAKE) $(IN_EXAMPLES) $(NAMES:%=clean-%)
 
 help:
 	@sed -n 's/^#   //p' $(EXAMPLE_MK)

@@ -6,13 +6,13 @@ Q := $(if $(filter 1,$(V)),,@)
 say = @printf '  %-4s %s\n' $(1) $(2:$(OUT)/%=%)
 
 # The tools and their flags. The file changes only when one of them does, and
-# then everything is built again.
+# then everything is built again. Several make at the same time each write their own copy.
 TOOLS := $(OUT)/tools.txt
 $(TOOLS): FORCE
 	@mkdir -p $(@D)
 	@command -v $(CC) >/dev/null || { echo "$(CC) is not found. Set TRICORE_GCC to the prefix of the compiler, for example TRICORE_GCC=/opt/gcc/bin/tricore-elf-" >&2; exit 1; }
-	@{ command -v $(CC); $(CC) --version | head -n 1; echo '$(CFLAGS) $(LDFLAGS) $(LDLIBS)'; } > $@.new
-	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+	@{ command -v $(CC); $(CC) --version | head -n 1; echo '$(CFLAGS) $(LDFLAGS) $(LDLIBS)'; } > $@.$$$$; \
+	if cmp -s $@.$$$$ $@; then rm $@.$$$$; else mv $@.$$$$ $@; fi
 FORCE:
 
 # $(call compile,OBJECT,SOURCE,FLAGS,ORDER-ONLY PREREQUISITES)
@@ -44,37 +44,38 @@ endef
 # Files of the example, then those of the base framework that it does not replace.
 # $(call example_sources,OWN FILES,FRAMEWORK FILES)
 example_sources = $(1) $(foreach f,$(2),$(if $(filter $(notdir $(f)),$(notdir $(1))),,$(f)))
-c_files = $(sort $(shell find $(1) -name '*.c'))
+# The build folders are left out: CMake writes C files there.
+c_files = $(sort $(shell find $(1) -name 'build_*' -prune -o -name '*.c' -print))
 
-# $(call example,NAME)
+# $(call example,NAME): the folder of Ifx_Cfg.h comes first, because can/common has one too.
 define example
 $(1).device := $($($(1).library).device)
 $(1).sources := $$(call example_sources,$$(call c_files,$($(1).folders)),$$(call \
     c_files,$$(call framework,$$($(1).device))/0_Src/AppSw))
-$(1).objects := $$(patsubst %.c,$(OUT)/obj/$(1)/%.o,$$(notdir $$($(1).sources)))
-$(1).header := $(if $($(1).dbc),$(OUT)/obj/$(1)/$(basename $(notdir $($(1).dbc)))_dbc.h)
+$(1).objects := $$(patsubst %.c,$($(1).obj)/%.o,$$(notdir $$($(1).sources)))
+$(1).header := $(if $($(1).dbc),$($(1).obj)/$(basename $(notdir $($(1).dbc)))_dbc.h)
 $$(foreach s,$$($(1).sources),$$(eval $$(call \
-    compile,$(OUT)/obj/$(1)/$$(basename $$(notdir $$(s))).o,$$(s),$$(addprefix \
-    -I,$($(1).folders)) -I$(OUT)/obj/$(1) $$($($(1).library).flags),$$($(1).header))))
+    compile,$($(1).obj)/$$(basename $$(notdir $$(s))).o,$$(s),-I$($($(1).library).config) $$(addprefix \
+    -I,$($(1).folders)) -I$($(1).obj) $$($($(1).library).flags),$$($(1).header))))
 $(if $($(1).dbc),$$($(1).header): $($(1).dbc) tools/dbc_header.py
 	$$(call say,DBC,$$@)
 	@mkdir -p $$(@D)
 	$(Q)$(PYTHON) tools/dbc_header.py $$< > $$@.new && mv $$@.new $$@)
-$(OUT)/$(1).elf: $$($(1).objects) $(OUT)/lib/$($(1).library)/libilld.a $$(call linker_script,$$($(1).device))
+$($(1).stem).elf: $$($(1).objects) $(OUT)/lib/$($(1).library)/libilld.a $$(call linker_script,$$($(1).device))
 	$$(call say,LD,$$@)
-	$(Q)$(CC) $(LDFLAGS) -T $$(call linker_script,$$($(1).device)) -Wl,-Map=$$(@:.elf=.map) \
+	$(Q)$(CC) $(LDFLAGS) -T $$(call linker_script,$$($(1).device)) -Wl,-Map=$($(1).obj)/$(1).map \
 	    $$($(1).objects) -Wl,--whole-archive $(OUT)/lib/$($(1).library)/libilld.a \
 	    -Wl,--no-whole-archive $(LDLIBS) -o $$@
-$(if $($(1).a2l),$(OUT)/$(1).a2l: $(OUT)/$(1).elf $($(1).a2l) $(wildcard $(addsuffix /*.aml,$($(1).folders))) tools/a2l_addresses.py
+$(if $($(1).a2l),$($(1).stem).a2l: $($(1).stem).elf $($(1).a2l) $(wildcard $(addsuffix /*.aml,$($(1).folders))) tools/a2l_addresses.py
 	$$(call say,A2L,$$@)
 	$(Q)$(NM) -S $$< | $(PYTHON) tools/a2l_addresses.py $($(1).a2l) > $$@.new && mv $$@.new $$@)
-$(if $($(1).dbc),$(OUT)/$(1).dbc: $($(1).dbc) $$($(1).header)
+$(if $($(1).dbc),$($(1).stem).dbc: $($(1).dbc) $$($(1).header)
 	$$(call say,DBC,$$@)
 	$(Q)cp $$< $$@)
 .PHONY: $(1) a2l-$(1) dbc-$(1)
-$(1): $(OUT)/$(1).elf a2l-$(1) dbc-$(1)
-a2l-$(1): $(if $($(1).a2l),$(OUT)/$(1).a2l)
-dbc-$(1): $(if $($(1).dbc),$(OUT)/$(1).dbc)
+$(1): $($(1).stem).elf a2l-$(1) dbc-$(1)
+a2l-$(1): $(if $($(1).a2l),$($(1).stem).a2l)
+dbc-$(1): $(if $($(1).dbc),$($(1).stem).dbc)
 endef
 
 $(foreach c,$(CONFIGURATIONS),$(eval $(call library,$(c))))

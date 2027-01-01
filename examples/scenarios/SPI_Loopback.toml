@@ -1,6 +1,6 @@
 # Three transfers over the four wires. Then MRST is pulled out: the next one fails, and after
 # the wire is back they are good again.
-firmware = "../../target/examples/gcc/SPI_Loopback.elf"
+firmware = "../KIT_A2G_TC375_LITE/communication/SPI_Loopback/SPI_Loopback_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "650ms"
 wires = [["X303.6", "MIKROBUS.4"], ["X303.4", "MIKROBUS.6"], ["X303.5", "MIKROBUS.5"], ["X303.3", "MIKROBUS.14"]]

@@ -1,5 +1,5 @@
 # The chip of the simulator always has 25 degrees Celsius.
-firmware = "../../target/examples/gcc/Die_Temperature.elf"
+firmware = "../KIT_A2G_TC375_LITE/analog/Die_Temperature/Die_Temperature_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "1100ms"
 

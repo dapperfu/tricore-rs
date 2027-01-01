@@ -14,6 +14,8 @@
 #                 addresses of the ELF file.
 #   NAME.xcp_test script that tests it over XCP, for make test
 #   NAME.board    board of this test. Default: KIT_A2G_TC375_LITE
+#   NAME.stem     path of its ELF, A2L and DBC file without the suffix
+#   NAME.obj      folder of its objects, of its map file and of the header
 # What an example leaves out comes from the base framework of its device: a file
 # of the example replaces the file of the same name there.
 
@@ -33,10 +35,6 @@ can.device := TC37A
 can.config := can/common
 
 include KIT_A2G_TC375_LITE/examples.mk
-include KIT_A2G_TC334_LITE/examples.mk
-
-EXAMPLES := $(DEVICES:%=BaseFramework_%) BlinkyLed_TC39x heartbeat heartbeat_fd \
-    $(KIT_EXAMPLES) $(KIT_EXAMPLES_TC334)
 
 $(foreach d,$(DEVICES),\
     $(eval BaseFramework_$(d).library := $(d))\
@@ -53,3 +51,25 @@ $(foreach e,$(HEARTBEATS),\
     $(eval $(e).dbc := can/$(e)/$(e).dbc)\
     $(eval $(e).a2l := can/$(e)/$(e).a2l)\
     $(eval $(e).xcp_test := can/$(e)/sil_test.py))
+
+include KIT_A2G_TC334_LITE/examples.mk
+
+ILLD_EXAMPLES := $(DEVICES:%=BaseFramework_%) BlinkyLed_TC39x
+$(foreach e,$(ILLD_EXAMPLES),\
+    $(eval $(e).stem := $(OUT)/$(e))\
+    $(eval $(e).obj := $(OUT)/obj/$(e)))
+
+# The examples of this project are built in their own folders, for each board. NAME is the program for
+# the TC375, and NAME_TC334 that for the TC334. The ELF files are NAME_TC375.elf and NAME_TC334.elf.
+# Requirements: None
+# Plans: 35@plans/20270101_181748_examples-per-board-build.md
+BOARDS := tc334 tc375
+EXAMPLES_tc334 := $(KIT_EXAMPLES_TC334)
+EXAMPLES_tc375 := $(KIT_EXAMPLES) $(HEARTBEATS)
+$(foreach b,$(BOARDS),$(foreach e,$(EXAMPLES_$(b)),\
+    $(eval $(e).folder := $(firstword $($(e).folders)))\
+    $(eval $(e).build := $($(e).folder)/build_$(b))\
+    $(eval $(e).stem := $($(e).folder)/$(notdir $($(e).folder))$(b:tc%=_TC%))\
+    $(eval $(e).obj := $($(e).build)/$(TOOLCHAIN))))
+
+EXAMPLES := $(ILLD_EXAMPLES) $(foreach b,$(BOARDS),$(EXAMPLES_$(b)))

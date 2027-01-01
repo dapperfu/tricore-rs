@@ -1,7 +1,7 @@
 # The Inputs frames of Buttons_Pot_CAN.dbc, every 10 ms. Bytes: Counter, flags (1 Button1, 2 Led2),
 # Potentiometer in two bytes, Led1Brightness in two bytes, lowest byte first.
 # sil_test.py in the folder of the example tests it over XCP.
-firmware = "../../target/examples/gcc/Buttons_Pot_CAN.elf"
+firmware = "../KIT_A2G_TC375_LITE/applications/Buttons_Pot_CAN/Buttons_Pot_CAN_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "205ms"
 can = "500k"

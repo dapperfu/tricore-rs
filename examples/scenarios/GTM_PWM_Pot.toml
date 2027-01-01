@@ -1,6 +1,6 @@
 # The duty cycle of LED1 follows the potentiometer. Low is on, so 25 % of brightness are 75 % high.
 # At both ends the signal is steady.
-firmware = "../../target/examples/gcc/GTM_PWM_Pot.elf"
+firmware = "../KIT_A2G_TC375_LITE/timers/GTM_PWM_Pot/GTM_PWM_Pot_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "200ms"
 

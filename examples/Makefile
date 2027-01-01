@@ -2,15 +2,20 @@
 #
 #   make TRICORE_GCC=/path/to/bin/tricore-elf- [-j4]
 #
+#   make               the same as make all
 #   make all           build everything below and run the checks
+#   make tc334         build the examples for the TC334 Lite Kit
+#   make tc375         build the examples for the TC375 Lite Kit
 #   make illd          build every iLLD module for each device as a library
 #   make examples      build all ELF files, and their A2L and DBC files
-#   make NAME          build one example, such as BaseFramework_TC37A
+#   make NAME          build one example, such as BaseFramework_TC37A, heartbeat
+#                      for the TC375 or heartbeat_TC334
 #   make check         check the description files and Makefiles. Needs no
 #                      compiler for TriCore
 #   make test -j4      run the ELF files on tricore-sim, see scenarios/, and test
 #                      those with XCP over XCP
-#   make clean         remove target/examples
+#   make clean         remove target/examples and what was built in the folders of
+#                      the examples
 #   make clean-NAME    remove the files of one example
 #   make list          show the names of the examples
 #
@@ -21,14 +26,17 @@
 # TOOLCHAIN=name selects mk/toolchain-NAME.mk. Default: gcc.
 # V=1 shows the commands.
 #
-# Files are written to target/examples/TOOLCHAIN. The iLLD submodule is only
-# read.
+# The examples of this project are written to their own folders, next to the
+# Makefile, as NAME_TC334.elf and NAME_TC375.elf. Their objects are in build_tc334
+# and build_tc375. The iLLD libraries and the examples of iLLD are written to
+# target/examples/TOOLCHAIN, because its submodule is only read.
 #
 # Requirements: None
 # Plans: 33@plans/20270101_023010_examples-gcc-socketcan-dbc.md
+# Plans: 35@plans/20270101_181748_examples-per-board-build.md
 
 MAKEFLAGS += --no-builtin-rules
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
 .SUFFIXES:
 
@@ -43,13 +51,13 @@ include mk/examples.mk
 
 TRICORE_SIM ?= ../target/release/tricore-sim
 
-.PHONY: help all illd examples check test clean list
+.PHONY: help all illd examples $(BOARDS) check test clean list
 
 help:
 	@sed -n 's/^#   //p' Makefile
 
 # The goals that compile need the submodule, the others do not.
-ifneq ($(filter-out help check clean clean-% list,$(MAKECMDGOALS)),)
+ifneq ($(filter-out help check clean clean-% list,$(or $(MAKECMDGOALS),all)),)
 ifeq ($(wildcard $(BASESW)),)
 $(error examples/$(ILLD) is empty. Run: git submodule update --init examples/$(ILLD))
 endif
@@ -61,6 +69,8 @@ all: illd examples check
 illd: $(DEVICES:%=$(OUT)/lib/%/libilld.a)
 
 examples: $(EXAMPLES)
+
+$(foreach b,$(BOARDS),$(eval $(b): $(EXAMPLES_$(b))))
 
 # Folders joined with a colon, from a list with spaces.
 empty :=
@@ -78,29 +88,33 @@ TESTS := $(patsubst scenarios/%.toml,test-%,$(sort $(wildcard scenarios/*.toml))
 # differs has a scenario of its own.
 # Requirements: None
 # Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
-SCENARIOS_TC334 := $(filter-out $(TESTS:test-%=%),$(KIT_EXAMPLES_TC334))
+SCENARIOS_TC334 := $(filter-out $(TESTS:test-%=%),$(EXAMPLES_tc334))
 TESTS += $(SCENARIOS_TC334:%=test-%)
-$(SCENARIOS_TC334:%=$(OUT)/scenarios/%.toml): $(OUT)/scenarios/%_TC334.toml: scenarios/%.toml
+$(SCENARIOS_TC334:%=$(OUT)/scenarios/%.toml): $(OUT)/scenarios/%_TC334.toml: scenarios/%.toml Makefile
 	@mkdir -p $(@D)
-	@sed -e '/^firmware/s|".*"|"../$*_TC334.elf"|' -e 's/TC375/TC334/' -e 's/"P20\.6"/"P20.9"/' $< > $@
+	@sed -e '/^firmware/s|".*"|"$(abspath $($*_TC334.stem).elf)"|' -e '/^firmware/!s/TC375/TC334/' -e 's/"P20\.6"/"P20.9"/' $< > $@
 
 XCP_TESTS := $(foreach e,$(EXAMPLES),$(if $($(e).xcp_test),test-xcp-$(e)))
 .PHONY: $(TESTS) $(XCP_TESTS)
 test: $(TESTS) $(XCP_TESTS)
-$(TESTS): test-%: $(OUT)/%.elf
+$(foreach t,$(TESTS:test-%=%),$(eval test-$(t): $($(t).stem).elf))
+$(TESTS): test-%:
 	@$(TRICORE_SIM) test $(firstword $(wildcard scenarios/$*.toml) $(OUT)/scenarios/$*.toml)
 $(SCENARIOS_TC334:%=test-%): test-%: $(OUT)/scenarios/%.toml
-$(XCP_TESTS): test-xcp-%: $(OUT)/%.elf $(OUT)/%.a2l
+$(foreach t,$(XCP_TESTS:test-xcp-%=%),$(eval test-xcp-$(t): $(addprefix $($(t).stem).,elf a2l)))
+$(XCP_TESTS): test-xcp-%:
 	@PYTHONPATH=tools $(PYTHON) -B $($*.xcp_test) $(TRICORE_SIM) $^ $($*.board)
 
 list:
 	@printf '%s\n' $(EXAMPLES)
 
-clean:
-	rm -rf $(OUT_ROOT)
-
+# What an example leaves next to its sources. Those of iLLD have nothing there.
+outputs = $($(1).build) $(addprefix $($(1).stem).,elf a2l dbc)
 CLEAN_ONE := $(EXAMPLES:%=clean-%)
 .PHONY: $(CLEAN_ONE)
+
+clean: $(foreach b,$(BOARDS),$(EXAMPLES_$(b):%=clean-%))
+	rm -rf $(OUT_ROOT)
+
 $(CLEAN_ONE): clean-%:
-	rm -rf $(OUT)/obj/$*
-	rm -f $(addprefix $(OUT)/$*.,elf map a2l dbc)
+	rm -rf $($*.obj) $(call outputs,$*)

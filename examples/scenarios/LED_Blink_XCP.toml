@@ -1,6 +1,6 @@
 # The program without an XCP master: LED1 with 1 Hz, LED2 with 2 Hz, and waves with 1 Hz.
 # sil_test.py in the folder of the example changes all of them over XCP.
-firmware = "../../target/examples/gcc/LED_Blink_XCP.elf"
+firmware = "../KIT_A2G_TC375_LITE/applications/LED_Blink_XCP/LED_Blink_XCP_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "2s"
 can = "500k"

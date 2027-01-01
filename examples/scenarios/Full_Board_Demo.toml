@@ -3,7 +3,7 @@
 # Bytes of Inputs (0x150): Counter, flags (1 Button1, 2 Led2, 4 Led1Manual), Potentiometer in two bytes,
 # Led1Brightness in two bytes, ButtonPresses. Lowest byte first.
 # sil_test.py in the folder of the example tests it over XCP, with the values of CPU1 and CPU2.
-firmware = "../../target/examples/gcc/Full_Board_Demo.elf"
+firmware = "../KIT_A2G_TC375_LITE/applications/Full_Board_Demo/Full_Board_Demo_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "1120ms"
 can = "500k"
