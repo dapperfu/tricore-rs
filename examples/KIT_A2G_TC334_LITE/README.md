@@ -13,7 +13,7 @@ make -C examples/KIT_A2G_TC334_LITE/system/Stack_Monitor TRICORE_GCC=/path/to/bi
 tricore-sim run examples/KIT_A2G_TC334_LITE/system/Stack_Monitor/Stack_Monitor_TC334.elf --board KIT_A2G_TC334_LITE --press BUTTON1@50ms --time 100ms
 ```
 
-Each has a test on tricore-sim. None has run on a real board yet. `Flash_Settings` keeps the old value if a reset stops a write. In the simulator it does, but reading the damaged cells also raises traps there, although the program turns them off in `HF_ECCC`. So the automatic test leaves this case out.
+Each has a test on tricore-sim. None has run on a real board yet. `Flash_Settings` keeps the old value if a reset stops a write. The test does this while a sector is erased.
 
 `Full_Board_Demo` of the shared examples reports `no EEPROM` here and stores nothing. CPU0 also makes the wave and smooths the potentiometer.
 
