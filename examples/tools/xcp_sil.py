@@ -164,7 +164,8 @@ class Master:
         command = [self.simulator, "run", self.program, "--board", self.board, "--can-rate", self.rate]
         command += ["--time", f"{self.now}ms"]
         done = subprocess.run(command + self.options, capture_output=True, text=True, timeout=120)
-        if done.returncode or "  trap class " in done.stdout:
+        # An operating system uses class 6, the system call, all the time.
+        if done.returncode or re.search(r"  trap class (?!6 )", done.stdout):
             sys.exit(f"{done.stdout}{done.stderr}tricore-sim: status {done.returncode}, or a trap")
         self.output = done.stdout
         self.frames = [(float(t) * 1000, int(i, 16), bytes.fromhex(d)) for t, i, d in FRAME.findall(done.stdout)]
