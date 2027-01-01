@@ -84,4 +84,4 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Wave 2: mcu and board
 - [x] Wave 2: cli
 - [x] Wave 2: verification
-- [ ] Independent review, fixes and README
+- [x] Independent review, fixes and README

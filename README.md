@@ -1,0 +1,166 @@
+# tricore-rs
+
+`tricore-sim` runs firmware for Infineon AURIX TC3xx microcontrollers (TriCore TC1.6.2P) on a PC, for development and SIL tests. It is written in Rust, without `unsafe` code of its own.
+
+Pads are a central part of it. Each pad has its driver, pull resistor, input buffer and package pin, and is part of a net together with the LEDs, buttons, transceivers and wires of the board. You can press a button, short a pad or break its driver, and see what the firmware reads.
+
+Nothing here was ever compared with real hardware. Read [Limits](#limits) before you rely on a result.
+
+## Start
+
+```sh
+cargo build --release -p tricore-cli
+target/release/tricore-sim run crates/tricore-firmware/elf/blinky.elf --time 1500ms
+```
+
+```
+  0.000000000  reset   PowerOn
+  0.500002480  P00.5   low  LED1 on
+  0.999997460  P00.5   high  LED1 off
+  1.499992470  P00.5   low  LED1 on
+
+stopped at 1.5 s: time limit
+CPU0    150000000 instructions, at 0x80000442 <wait+0x4>
+```
+
+Rust 1.90 or later is required. `make deb` and `make win` build packages, see [Makefile](Makefile).
+
+| Command | Purpose |
+|---|---|
+| `run` | Run firmware and report pads, LEDs, serial text, CAN frames and traps |
+| `test` | Run scenario files and compare the result with them |
+| `pads` | Show how every pad is configured and driven |
+| `gdb` | Let GDB control the firmware |
+| `disasm`, `inspect` | Show the code, memory, boot headers and symbols of a file |
+| `devices`, `boards`, `capabilities` | List what is modeled, and what is not |
+
+`tricore-sim COMMAND --help` lists the options. Firmware can be ELF, Intel HEX or S-record.
+
+## Devices and boards
+
+| Device | CPUs | State |
+|---|---|---|
+| TC33x | 1 | runs |
+| TC37x | 3 | runs, tested most |
+| TC39x | 6 | runs |
+| TC36x, TC38x | 2, 4 | pins and memory are defined, cannot run |
+| TC35x, TC33x ED, TC37x ED | | no definition |
+
+Boards: `KIT_A2G_TC375_LITE` (default), `KIT_A2G_TC334_LITE`, `KIT_A2G_TC397_TFT` and `ShieldBuddy_TC375`. `--device TC37x --package LQFP176` takes a bare device instead.
+
+Modeled peripherals: ports, SCU with clocks, watchdogs and external requests, STM, interrupt router, DMA, ASCLIN, QSPI, MCMCAN, CCU6, GPT12, GTM (TOM, ATOM, TIM), EVADC, SMU, MTU, FCE and flash programming. Many are partial: `tricore-sim capabilities --limits` says where.
+
+Firmware that uses something without a model stops with exit status 4 and the name of the register. It does not run on with a wrong value, unless `--allow-unsupported` is given.
+
+## Pads
+
+Names are pads (`P00.5`, `AN0`) or parts of the board (`LED1`, `BUTTON1`, `POT`, `X1.3`).
+
+```sh
+F=crates/tricore-firmware/elf
+tricore-sim run $F/button.elf --press BUTTON1@20ms..40ms --time 60ms
+tricore-sim run $F/blinky.elf --fault LED1=short:VDD@200ms --time 600ms
+tricore-sim run $F/adc_led.elf --set POT=1.5V --time 20ms
+tricore-sim run $F/blinky.elf --watch P00.5 --vcd blinky.vcd
+tricore-sim pads $F/can_pads.elf --time 20ms
+```
+
+```
+PAD    PIN  MODE            FUNCTION         CHIP       NET     READS   FROM            BOARD
+AN0    67   analog          EVADC.G0CH0      -          1.65 V  1.65 V  POT             POT
+P00.5  16   push-pull       GPIO             high       high    1                       LED1
+P14.1  143  input, pull-up                   weak high  high    1       USB_UART        USB_UART.RXA
+P20.8  126  push-pull       ALT5 CAN0.TXD00  high       high    1                       CAN.TXD00
+```
+
+Two drivers that disagree give `contention`, and an LED there is `unknown`.
+
+## CAN and SocketCAN
+
+`--can NETWORK=INTERFACE` links a CAN network of the board to any SocketCAN interface. The network of each board is named `CAN`. This needs Linux.
+
+```sh
+sudo ip link add dev vcan0 type vcan
+sudo ip link set vcan0 mtu 72 up
+tricore-sim run target/examples/gcc/heartbeat.elf --can CAN=vcan0 --time 60s
+candump vcan0        # in another terminal
+```
+
+- The link is a node on the simulated bus. It acknowledges frames even if nobody listens on the host, unless `--can-rate CAN=500k,silent` is given.
+- With a live interface the simulation keeps to real time. `--pace fast` turns this off.
+- An interface of a real bus needs `--allow-physical-can`, because its frames reach real devices.
+- `--can-record` keeps the frames from the host. `--can-replay` repeats the same run without an interface.
+- `--can-rate 500k --can-send 200#01@250ms` works without any interface.
+
+## Scenarios
+
+A scenario is a TOML file with firmware, steps in time and expectations. The files in [scenarios](scenarios) cover the firmware of this project, those in [examples/scenarios](examples/scenarios) the examples.
+
+```sh
+tricore-sim test scenarios/*.toml
+```
+
+Exit status: 0 success, 1 an expectation is not met, 2 wrong command line or scenario, 3 the firmware cannot be loaded, 4 no model, 5 the simulation failed.
+
+## GDB
+
+```sh
+tricore-sim gdb crates/tricore-firmware/elf/blinky.elf --port 1234
+tricore-elf-gdb -ex 'target remote 127.0.0.1:1234' crates/tricore-firmware/elf/blinky.elf
+```
+
+Breakpoints, watchpoints, single steps, registers and memory work in the tests of this project, which speak the protocol directly. No TriCore GDB was tried.
+
+## Examples
+
+[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework, BlinkyLed and two CAN programs, with GCC 11.3.0 for TriCore. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. `make -C examples check` fails when an example with a bus has no description file. There is no XCP, LIN or FlexRay example yet, so there is no A2L, LDF or FIBEX file.
+
+## Structure
+
+| Crates | Content |
+|---|---|
+| `tricore-base`, `tricore-isa*`, `tricore-core`, `tricore-memory` | instruction set, CPU, memory |
+| `sim-nets`, `sim-pads`, `sim-kernel` | nets, pads, time |
+| `sim-periph`, `periph-*` | interface of the peripheral models, and the models |
+| `sim-definition`, [definitions](definitions) | devices, packages and boards as TOML data |
+| `sim-mcu`, `sim-board` | the assembled device, and the board around it |
+| `sim-native` | SocketCAN |
+| `tricore-debug`, `tricore-cli` | firmware files, GDB server, command line |
+| `tricore-firmware` | test firmware in assembly, with its [specification](crates/tricore-firmware/README.md) |
+
+```sh
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+## Limits
+
+**Sources.** The TC3xx family manual and volume 1 of the architecture manual were not available. The models follow the device manuals, data sheets, volume 2, the headers and drivers of iLLD, and published examples. Where these are silent, behavior and some reset values come from general knowledge. `capabilities` marks such places.
+
+**Time**
+- One instruction takes one clock cycle. There are no caches, pipelines or wait states, so do not measure execution time with it.
+- CPUs run in turns and can be up to 100 ns apart.
+- Delays of the pads are off unless `--pad-delays` is given.
+- A busy CPU runs at about 44 million instructions per second on the development PC. Six busy CPUs at 300 MHz took 218 s for 2.5 s.
+
+**CPU**
+- Reading `CPU_ID` is not supported, because its value is not known.
+- `QSEED.F` is not bit exact.
+- A few undefined or contradictory cases of the manual stop as unsupported, such as `SWAP.W` with `[P+i]`.
+
+**Peripherals**
+- No model: HSM, standby controller, Ethernet, EDSADC, FlexRay, MSC, I2C, SENT, PSI5, HSSL, sleep and standby.
+- GTM has no ARU, BRC, MCS, FIFO, DPLL, SPE, CMP or MON.
+- MCMCAN has no TTCAN.
+- SMU: no alarms from external requests, ENDINIT time-outs or SRI bus errors. Flash ECC errors are not recorded. The time from a watchdog overflow to the reset is an assumption.
+- A DMA write to a protected register is refused, even when the global ENDINIT is open.
+- An analog input that nothing drives converts to 0.
+- CBS says that no debugger is connected, also while GDB is.
+
+**CAN.** An interface of a real bus was never tried. Frames pass between the bus and the host once per simulated millisecond. Scenario files cannot use a live interface.
+
+**Hardly tested.** CPU3 to CPU5 of the TC39x run only the base framework and BlinkyLed. Capture and hall inputs of CCU6 and GPT12 were not tested through pads, nor DMA across a change of its clock.
+
+## License
+
+[The Boilermaker License](LICENSE).
