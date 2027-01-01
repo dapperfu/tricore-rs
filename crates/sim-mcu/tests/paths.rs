@@ -75,6 +75,22 @@ fn an_smu_alarm_traps_the_cpu() {
     assert!(rig.mcu.pad("P00.5").unwrap().config.output_enable);
 }
 
+/// ALM8[19] is the external emergency stop, and ALM7[20] an error on the peripheral bus.
+#[test]
+fn a_stop_pin_and_a_bus_error_give_smu_alarms() {
+    let mut rig = Rig::new(&link(include_bytes!("programs/faults.o")));
+    let (ag7, ag8) = (0xF003_69DC, 0xF003_69E0);
+    volts(&mut rig, "P21.2", 3_300_000);
+    rig.run_to(MS);
+    assert_eq!((rig.word_at(0, ag7), rig.word_at(0, ag8)), (0, 0));
+    volts(&mut rig, "P21.2", 0);
+    rig.run_to(2 * MS);
+    // A data access error on a load: class 4, TIN 2.
+    assert_eq!(rig.trace.traps, [(0, 4, 2)]);
+    assert_eq!(rig.word_at(0, ag8), 1 << 19);
+    assert_eq!(rig.word_at(0, ag7), 1 << 20);
+}
+
 /// SMU_Reset_Alarm_1: RSTCON selects a system reset.
 #[test]
 fn an_smu_alarm_resets_the_device() {

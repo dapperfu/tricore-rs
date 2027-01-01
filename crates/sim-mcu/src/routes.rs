@@ -2,6 +2,7 @@
 use crate::modules::Module;
 use crate::wiring::ModuleId;
 use periph_analog::names::{fast_trigger, group_gate, group_trigger};
+use periph_flash::sbcu::SBCU_ERROR;
 use periph_flash::smu::{alarm, smu_source};
 use periph_system::signal::{scu_sink, scu_source, stm_sink, stm_source};
 use periph_timer::ccu6::{CCU6_SR, CCU6_TRIG};
@@ -184,6 +185,9 @@ impl Builder<'_> {
         self.trigger("SCU", watchdog, "SMU", alarm(8, 16));
         let any = scu_source::ALARM_ANY_WATCHDOG;
         self.trigger("SCU", any, "SMU", alarm(8, 17));
+        let stop = scu_source::ALARM_EMERGENCY_STOP;
+        self.trigger("SCU", stop, "SMU", alarm(8, 19));
+        self.trigger("SBCU", SBCU_ERROR, "SMU", alarm(7, 20));
         for (source, sink) in [
             (smu_source::RESET, scu_sink::SMU_RESET),
             (smu_source::NMI, scu_sink::SMU_NMI),
