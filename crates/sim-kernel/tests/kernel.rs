@@ -147,3 +147,38 @@ proptest! {
         }
     }
 }
+
+/// The short computation for small numbers and the long one give the same exact values.
+#[test]
+fn tick_clock_is_exact_for_small_and_large_counts() {
+    let epoch = SimTime::from_ps(17);
+    for (num, den) in [
+        (100_000_000, 3),
+        (300_000_000, 1),
+        (1_843_203, 16),
+        (7, u64::MAX),
+    ] {
+        let clock = TickClock::new(epoch, Rate::new(num, den).unwrap());
+        for n in [0, 1, 2, 999_999_999, 10_u64.pow(12), u64::MAX / 7] {
+            let scaled = u128::from(n) * u128::from(den);
+            let exact = scaled.checked_mul(10_u128.pow(12));
+            let exact = exact.map(|v| v.div_ceil(u128::from(num)) + 17);
+            let exact = exact.and_then(|v| u64::try_from(v).ok());
+            assert_eq!(
+                clock.edge(n).ok().map(SimTime::as_ps),
+                exact,
+                "{num}/{den} {n}"
+            );
+            let Some(edge) = exact else { continue };
+            for ps in [edge - 1, edge, edge + 1]
+                .into_iter()
+                .filter(|ps| *ps >= 17)
+            {
+                let ticks =
+                    u128::from(ps - 17) * u128::from(num) / (10_u128.pow(12) * u128::from(den));
+                let found = clock.ticks_at(SimTime::from_ps(ps));
+                assert_eq!(u128::from(found), ticks, "{num}/{den} {ps}");
+            }
+        }
+    }
+}

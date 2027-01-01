@@ -64,14 +64,45 @@ impl Rate {
 /// Rationale: Each edge is computed from the epoch, so the rounding error never exceeds 1 ps.
 /// Reference: e200-rs requirements TIME-003
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "Saved", into = "Saved")]
 pub struct TickClock {
+    epoch: SimTime,
+    rate: Rate,
+    /// Picoseconds per tick as a reduced fraction, if it fits. Usual clocks give small numbers,
+    /// so that most conversions need no 128-bit division.
+    period: Option<(u64, u64)>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Saved {
     epoch: SimTime,
     rate: Rate,
 }
 
+impl From<Saved> for TickClock {
+    fn from(s: Saved) -> Self {
+        TickClock::new(s.epoch, s.rate)
+    }
+}
+
+impl From<TickClock> for Saved {
+    fn from(c: TickClock) -> Self {
+        Saved {
+            epoch: c.epoch,
+            rate: c.rate,
+        }
+    }
+}
+
 impl TickClock {
     pub fn new(epoch: SimTime, rate: Rate) -> Self {
-        TickClock { epoch, rate }
+        let common = gcd(PS_PER_S as u64, rate.num);
+        let ps = (PS_PER_S as u64 / common).checked_mul(rate.den);
+        TickClock {
+            epoch,
+            rate,
+            period: ps.map(|ps| (ps, rate.num / common)),
+        }
     }
     pub fn rate(&self) -> Rate {
         self.rate
@@ -81,6 +112,11 @@ impl TickClock {
     }
     /// Time of edge `n`. Edge 0 is the epoch. Rounds up to the next picosecond.
     pub fn edge(&self, n: u64) -> Result<SimTime, TimeOverflow> {
+        if let Some((ps, ticks)) = self.period
+            && let Some(scaled) = n.checked_mul(ps)
+        {
+            return self.epoch.after(scaled.div_ceil(ticks));
+        }
         let scaled = u128::from(n)
             .checked_mul(PS_PER_S)
             .and_then(|v| v.checked_mul(u128::from(self.rate.den)))
@@ -94,6 +130,11 @@ impl TickClock {
         let Some(dt) = t.since(self.epoch) else {
             return 0;
         };
+        if let Some((ps, ticks)) = self.period
+            && let Some(scaled) = dt.checked_mul(ticks)
+        {
+            return scaled / ps;
+        }
         let div = PS_PER_S * u128::from(self.rate.den);
         let whole = u128::from(dt).checked_mul(u128::from(self.rate.num));
         // dt and num are both 64-bit, so the product always fits in 128 bits.
