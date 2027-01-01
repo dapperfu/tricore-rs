@@ -7,7 +7,7 @@ use periph_flash::flash::{self, Dmu, Pfi, Timing};
 use periph_flash::{fce::Fce, mtu, mtu::Mtu, sbcu::Sbcu, smu, smu::Smu, storage::Storage};
 use periph_irq::{Dma, DmaConfig, Router, RouterConfig};
 use periph_port::{Family, PortDef, PortModule};
-use periph_serial::{Asclin, Qspi};
+use periph_serial::{Asclin, I2c, Qspi};
 use periph_system::{Cbs, Pms, Scu, Stm};
 use periph_timer::{Ccu6, Ccu6Unit, Gpt12, Gtm, GtmDevice};
 use sim_definition::{Device, Peripheral as Definition};
@@ -176,6 +176,7 @@ const MODELS: &[(&str, Constructor)] = &[
         ]);
         plain(Gtm::new(device))
     }),
+    ("I2C", |_, _| plain(I2c::new())),
     ("INT", |p, _| {
         let config = p.pick([
             RouterConfig::TC33X,
