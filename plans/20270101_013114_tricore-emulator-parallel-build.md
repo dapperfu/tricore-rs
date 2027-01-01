@@ -68,7 +68,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Wave 1: isa-mac
 - [ ] Wave 1: isa-mem
 - [ ] Wave 1: isa-flow
-- [ ] Wave 1: isa-fpu
+- [x] Wave 1: isa-fpu
 - [ ] Wave 1: core
 - [ ] Wave 1: pads
 - [ ] Wave 1: system
