@@ -7,8 +7,10 @@ const SUPERVISOR: u32 = 2;
 
 /// Executes one operation. `len` is the instruction length in bytes.
 ///
-/// The operation sections of the architecture manual are not available locally. Where no local
-/// source is named, the semantics come from knowledge of the architecture.
+/// The traps for a global address register without PSW.GW and for an odd register of a pair are
+/// described in volume 1, which is not available. They come from knowledge of the architecture.
+///
+/// Reference: TC1.6.2 architecture manual volume 2, chapter 3.1, the pages of each instruction
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,
@@ -124,8 +126,9 @@ fn write<E: Env + ?Sized>(
     Ok(())
 }
 
-/// A load into its own base register with an increment is undefined on hardware. The
+/// The manual leaves a load into its own base register with an increment undefined. The
 /// increment wins here.
+/// Reference: TC1.6.2 architecture manual volume 2, pages 3-153 and 3-162
 fn load<E: Env + ?Sized>(
     data: Data,
     mode: Mode,
@@ -191,8 +194,9 @@ fn store_bit<E: Env + ?Sized>(o: &Operands, regs: &Regs, env: &mut E) -> Result<
     env.write(regs, address, Width::Byte, data)
 }
 
-/// Reference: illd_release_tc3x, IfxCpu_IntrinsicsGnuc.h: `Ifx__cmpAndSwap` holds the new value
-/// in the low and the expected one in the high register. `Ifx__ldmst` holds value and mask.
+/// CMPSWAP.W has the new value in the low and the expected one in the high register. LDMST and
+/// SWAPMSK.W have value and mask.
+/// Reference: TC1.6.2 architecture manual volume 2, pages 3-75, 3-174, 3-383 and 3-385
 fn atomic<E: Env + ?Sized>(
     kind: Atomic,
     mode: Mode,
@@ -299,7 +303,10 @@ const UPPER: [Slot; 14] = {
 const CONTEXT_BYTES: u32 = 64;
 
 /// These use data accesses at an address from the program, unlike CALL or SVLCX. So failures
-/// are data traps and the free list is not involved.
+/// are data traps and the free list is not involved. The manual forbids peripheral space but
+/// does not name a trap, so nothing checks that here.
+/// Reference: TC1.6.2 architecture manual volume 2, page 2-22 for the alignment, pages 3-173,
+/// 3-176, 3-369 and 3-370
 fn context<E: Env + ?Sized>(
     kind: Context,
     mode: Mode,
