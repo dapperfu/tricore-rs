@@ -35,6 +35,6 @@
 - [x] Goals `all`, `tc334` and `tc375`, build folders, and ELF files next to the Makefile, with scenarios for both boards
 - [x] CMake in each folder, and the goals `cmake-tc334` and `cmake-tc375`
 - [x] `check` fails when an example has no `CMakeLists.txt`, with tests
-- [ ] The Makefile of the project and `benchmarks/run.py` use the new paths
-- [ ] READMEs
-- [ ] Build every example with make and with CMake, compare the programs, and run all tests
+- [x] The Makefile of the project and `benchmarks/run.py` use the new paths
+- [x] READMEs
+- [x] Build every example with make and with CMake, compare the programs, and run all tests
