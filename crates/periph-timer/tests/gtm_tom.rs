@@ -421,6 +421,15 @@ fn what_is_not_modeled_says_so() {
             "{offset:#x}"
         );
     }
+    // GTM_AEI_ADDR_XPT and GTM_AEI_STA_XPT of IfxGtm_reg.h
+    for offset in [0x0C, 0x2C] {
+        let read = b.call(|m, ctx| m.read(offset, Width::Word, ctx));
+        let kind = read.expect_err("no model").kind;
+        assert!(
+            matches!(kind, BusErrorKind::Unsupported { .. }),
+            "{offset:#x}"
+        );
+    }
     assert_eq!(b.refused(ch(3, 0, CTRL), 0), BusErrorKind::Denied);
     let half = b.call(|m, ctx| m.read(ch(0, 0, CN0), Width::Half, ctx));
     assert_eq!(half.expect_err("32 bit only").kind, BusErrorKind::Denied);

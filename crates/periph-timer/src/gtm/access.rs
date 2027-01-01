@@ -23,6 +23,8 @@ const WRAPPER_END: u32 = 0xA_0000;
 
 /// Submodules that are not modeled.
 const UNSUPPORTED: &[(u32, u32, &str)] = &[
+    (0x00C, 0x010, "GTM_AEI_ADDR_XPT"),
+    (0x02C, 0x030, "GTM_AEI_STA_XPT"),
     (0x034, 0x040, "GTM bridge pointers and MCS access"),
     (0x05C, 0x080, "TIM external capture"),
     (0x080, 0x0B0, "GTM_TOMi_OUT and GTM_ATOMi_OUT"),
