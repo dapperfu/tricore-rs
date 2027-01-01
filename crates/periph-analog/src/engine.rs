@@ -208,9 +208,10 @@ impl Evadc {
             Calibration::Idle => {}
         }
         let idle = group.running.is_none();
-        let winner = match self.master(index) {
-            None => self.winner(index),
-            Some(_) => None,
+        let winner = if self.yields_to_master(index) {
+            None
+        } else {
+            self.winner(index)
         };
         let Some((queue, entry)) = winner else {
             let group = &mut self.state.groups[index];
@@ -250,6 +251,29 @@ impl Evadc {
         for unit in std::iter::once(index).chain(followers) {
             self.start(unit, queue, entry, unit != index, ctx);
         }
+    }
+    /// Purpose: Let a follower serve its own queues, but never in place of its master.
+    /// Rationale: A synchronized request waits until each follower is idle. A follower whose
+    /// queue refills itself would be busy again at once, and the master would wait forever.
+    /// Assumptions: A synchronized conversion is not cancelled by a request of the follower, and
+    /// a waiting one goes first. The family manual is not available locally.
+    /// Requirements: None
+    /// Plans: None
+    /// Reference: ADC_Filtering_1_KIT_TC397_TFT, AURIX_code_examples: groups 1 and 2 follow
+    /// group 0 and convert the channels of their own queues
+    fn yields_to_master(&self, index: usize) -> bool {
+        let Some(master) = self.master(index) else {
+            return false;
+        };
+        if self.state.groups[index].running.is_some_and(|c| c.follower) {
+            return true;
+        }
+        let group = &self.state.groups[master];
+        group.mode != 0
+            && group.running.is_none()
+            && self
+                .winner(master)
+                .is_some_and(|(_, e)| bit(group.channel_control(e.channel()), 10))
     }
     fn is_follower(&self, index: usize) -> bool {
         self.master(index).is_some()

@@ -55,8 +55,9 @@ const ENTRIES: &[(&str, CapabilityStatus, &str)] = {
         (
             "synchronized conversions",
             Partial,
-            "Followers convert the channel of the master with their own settings. EVALR is stored, the \
-             master always waits for its followers. SSE, ACSD and USC have no effect",
+            "Followers convert the channel of the master with their own settings, and their own queues \
+             between such requests. This order is assumed. EVALR is stored, the master always waits \
+             for its followers. SSE, ACSD and USC have no effect",
         ),
         (
             "external multiplexer",

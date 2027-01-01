@@ -268,6 +268,52 @@ fn master_slave_example_converts_four_groups_at_once() {
     }
 }
 
+/// ADC_Filtering_1_KIT_TC397_TFT: no channel is synchronized, and each group has its own queue.
+#[test]
+fn followers_convert_their_own_queues() {
+    let mut b = Bench::running(&[0, 1, 2]);
+    for n in [1, 2] {
+        b.w(g(n, SYNCTR), 1 | 1 << 4);
+    }
+    for (n, ch) in [(0, 3), (1, 5), (2, 4)] {
+        b.volts(&format!("G{n}CH{ch}"), 1_250_000 * (i64::from(n) + 1));
+        add(&mut b, n, ch);
+    }
+    for _ in 0..2 {
+        for (n, ch) in [(0, 3), (1, 5), (2, 4)] {
+            assert_eq!(b.result(n, ch) & 0xFFFF, 1024 * (n + 1));
+        }
+    }
+}
+
+/// The master has the higher number, so the follower is the first to look for work.
+#[test]
+fn a_busy_follower_lets_a_synchronized_request_through() {
+    let mut b = Bench::running(&[0, 1]);
+    b.w(g(0, SYNCTR), 1 | 1 << 4);
+    b.b(g(1, chctr(2)), 10, 1, 1);
+    // Queue 2 of the follower has the highest priority and cancels others.
+    b.w(g(0, ARBPR), 7 << 24 | 0xB << 8);
+    for (input, volts) in [
+        ("G0CH7", 1_250_000),
+        ("G0CH2", 2_500_000),
+        ("G1CH2", 3_750_000),
+    ] {
+        b.volts(input, volts);
+    }
+    b.w(g(0, qinr(2)), 7 | 1 << 5);
+    b.run(10 * US);
+    b.result(0, 7);
+    b.w(g(1, qinr(0)), 2);
+    assert_eq!(b.result(1, 2) & 0xFFFF, 3072);
+    assert_eq!(b.result(0, 2) & 0xFFFF, 2048);
+    // The queue of the follower goes on.
+    b.run(10 * US);
+    b.result(0, 7);
+    assert_eq!(b.result(0, 7) & 0xFFFF, 1024);
+    assert!(b.unsupported.is_empty());
+}
+
 /// EVADC_Diagnostics: internal voltages through ALIAS.
 #[test]
 fn diagnostics_example() {
