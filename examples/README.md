@@ -108,5 +108,5 @@ The A2L file has the names, types and limits of the values, but no addresses. Th
 ## Add an example
 
 1. Create a folder with the sources. A file named as in the base framework of the device, such as `Cpu0_Main.c`, replaces that file. The rest comes from the base framework.
-2. Add the example to `mk/examples.mk`. `make check` reports an example that is not in this list.
+2. Add the example to `mk/examples.mk`. `make check` reports an example that is not in this list. It skips `AURIX_code_examples`, which has programs of Infineon.
 3. Add the description files of its buses.
