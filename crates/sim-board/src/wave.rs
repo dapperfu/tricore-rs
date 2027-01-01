@@ -261,7 +261,9 @@ mod tests {
         w.changes.insert(5, (SimTime(220), Level::Contention));
         assert_eq!(w.periods(SimTime(0), SimTime(1000)), None);
         assert!(w.periods(SimTime(300), SimTime(1000)).is_some());
-        assert_eq!(w.edges(SimTime(200), SimTime(300)), []);
+        // The change from contention to low at 235 is no edge.
+        let edges = w.edges(SimTime(200), SimTime(300));
+        assert_eq!(edges, [(SimTime(210), true)]);
     }
 
     #[test]
