@@ -1,0 +1,9 @@
+/*
+ * % !proc::KIND % % !proc::NAME %: stack and context
+ */
+VAR(tpl_stack_word, OS_APPL_DATA) % !proc::NAME %_stack_zone[% !proc::STACKSIZE %/sizeof(tpl_stack_word)];
+#define % !proc::NAME %_STACK {% !proc::NAME %_stack_zone, % !proc::STACKSIZE %}
+
+VAR(TcContext, OS_VAR) % !proc::NAME %_context;
+#define % !proc::NAME %_CONTEXT &% !proc::NAME %_context
+
