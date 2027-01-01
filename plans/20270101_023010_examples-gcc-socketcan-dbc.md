@@ -31,7 +31,7 @@ Builds every example in `examples/` with the GCC from the reference folder, link
 - [x] Save and commit this plan
 - [x] Toolchain: build GCC 11.3.0 from the reference folder
 - [x] Examples: build all iLLD modules and all examples
-- [ ] Examples: CAN and CAN FD examples with DBC files, and the check for description files
+- [x] Examples: CAN and CAN FD examples with DBC files, and the check for description files
 - [x] SocketCAN: host adapter crate
 - [x] SocketCAN: command line options, pacing, record and replay
 - [x] Semantics: check integer, bit and MAC instructions against volume 2
