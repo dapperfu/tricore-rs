@@ -9,6 +9,7 @@
 mod bits;
 mod capability;
 mod config;
+pub mod dts;
 mod emux;
 mod engine;
 mod evadc;
@@ -21,4 +22,5 @@ mod results;
 mod timing;
 
 pub use config::{EvadcConfig, GroupConfig};
+pub use dts::Dts;
 pub use evadc::Evadc;
