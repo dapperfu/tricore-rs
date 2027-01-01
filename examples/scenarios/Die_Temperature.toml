@@ -1,0 +1,18 @@
+# The chip of the simulator always has 25 degrees Celsius.
+firmware = "../../target/examples/gcc/Die_Temperature.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "1100ms"
+
+[[expect]]
+uart = "die 25 C\r\ndie 25 C\r\n"
+
+[[expect]]
+symbol = "dieTemperature"
+value = 25
+
+[[expect]]
+led = "LED2"
+state = "off"
+
+[[expect]]
+traps = 0
