@@ -172,7 +172,7 @@ impl File {
         let found = self
             .index(off & !3)
             .and_then(|i| self.regs.get(i))
-            .filter(|_| size <= 4 && off.is_multiple_of(size));
+            .filter(|_| size <= 4 && off & (size - 1) == 0);
         let reg = found.ok_or_else(|| error(off, width, access, BusErrorKind::Denied))?;
         if reg.absent {
             let what = format!("{} has no model", reg.name);
