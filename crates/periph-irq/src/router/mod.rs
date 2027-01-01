@@ -34,7 +34,9 @@ pub struct RouterConfig {
 
 impl RouterConfig {
     pub const TC33X: Self = Self::new(1, 2);
+    pub const TC36X: Self = Self::new(2, 2);
     pub const TC37X: Self = Self::new(3, 3);
+    pub const TC38X: Self = Self::new(4, 4);
     pub const TC39X: Self = Self::new(6, 6);
 
     const fn new(cpus: u8, broadcast_groups: u8) -> Self {
