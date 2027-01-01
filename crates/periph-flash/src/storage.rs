@@ -55,7 +55,8 @@ macro_rules! local_memory {
             word(0x54, "RGNUA").writable(SV | SE | P, !0x1F).supervisor_read().row($regions, 16),
             word(0x58, "RGNACCENWA").writable(SV | SE | P, !0).supervisor_read().row($regions, 16),
             word(0x5C, "RGNACCENWB").writable(SV | SE | P, !0).supervisor_read().row($regions, 16),
-            word($read, "RGNACCENR").writable(SV | SE | P, !0).supervisor_read().row(2 * $regions, 4),
+            word($read, "RGNACCENRA").writable(SV | SE | P, !0).supervisor_read().row($regions, 16),
+            word($read + 4, "RGNACCENRB").writable(SV | SE | P, !0).supervisor_read().row($regions, 16),
             $($extra),*
         ]
     };
@@ -259,6 +260,20 @@ mod tests {
             m.read(0xC0, Width::Word, &mut ctx).unwrap_err().kind,
             BusErrorKind::Denied
         );
+    }
+
+    /// iLLD IfxDam_reg.h: RGNACCEN0_RB and RGNACCEN7_RB. IfxLmu_reg.h: RGNACCEN15_RA.
+    #[test]
+    fn the_read_enables_are_pairs_every_16_bytes() {
+        for (mut m, at, gap) in [
+            (Storage::dam(), 0xDC, 0xE0),
+            (Storage::dam(), 0x14C, 0x110),
+            (Storage::lmu(), 0x248, 0x160),
+        ] {
+            write(&mut m, at, 0x1234_5678).unwrap();
+            assert_eq!(m.peek(at, Width::Word), Some(0x1234_5678));
+            assert_eq!(m.peek(gap, Width::Word), None);
+        }
     }
 
     /// The printed reset value of DOM0_BRCON, and the byte registers of the FSI.
