@@ -36,4 +36,4 @@ Builds every example in `examples/` with the GCC from the reference folder, link
 - [x] SocketCAN: command line options, pacing, record and replay
 - [x] Semantics: check integer, bit and MAC instructions against volume 2
 - [x] Semantics: check memory, flow and FPU instructions against volume 2
-- [ ] Run the examples on the emulator and the CAN examples on vcan0
+- [x] Run the examples on the emulator and the CAN examples on vcan0
