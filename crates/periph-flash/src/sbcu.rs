@@ -2,7 +2,7 @@
 use crate::registers::{Common, Register, RegisterBlock, guard::*, word};
 use crate::support::{capability, load, save};
 use sim_periph::{
-    Capability, CapabilityStatus, Ctx, IrqLine, Peripheral, Port, ResetKind, StateError,
+    Capability, CapabilityStatus, Ctx, Effect, IrqLine, Peripheral, Port, ResetKind, StateError,
 };
 use tricore_memory::{BusError, Width};
 
@@ -75,6 +75,9 @@ impl Default for Sbcu {
     }
 }
 
+/// Source of `Effect::Trigger`, a pulse for each fault: ALM7[20].
+pub const SBCU_ERROR: u16 = 0;
+
 impl Sbcu {
     pub fn new() -> Self {
         let common = Common {
@@ -106,6 +109,12 @@ impl Sbcu {
             self.0.set(EDAT, fault.data);
         }
         ctx.service(IrqLine(0));
+        for level in [true, false] {
+            ctx.push(Effect::Trigger {
+                source: SBCU_ERROR,
+                level,
+            });
+        }
     }
 }
 
@@ -169,7 +178,6 @@ impl Peripheral for Sbcu {
 mod tests {
     use super::*;
     use sim_kernel::SimTime;
-    use sim_periph::Effect;
 
     #[test]
     fn the_first_fault_stays_until_the_count_is_cleared() {
@@ -193,7 +201,12 @@ mod tests {
         b.capture(BusFault { addr: 1, ..fault }, &mut ctx);
         assert_eq!(b.0.get(EADD), 1);
         let service = Effect::Service { line: IrqLine(0) };
-        assert_eq!(ctx.effects(), [service.clone(), service.clone(), service]);
+        let alarm = |level| Effect::Trigger {
+            source: SBCU_ERROR,
+            level,
+        };
+        let one = [service, alarm(true), alarm(false)];
+        assert_eq!(ctx.effects(), [one.clone(), one.clone(), one].concat());
     }
 
     #[test]
