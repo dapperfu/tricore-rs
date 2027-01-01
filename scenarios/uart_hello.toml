@@ -1,0 +1,24 @@
+# The USB serial port of the board on P14.0 and P14.1.
+firmware = "../crates/tricore-firmware/elf/uart_hello.elf"
+time = "20ms"
+baud = "115200"
+
+[[step]]
+at = "5ms"
+uart = "ping"
+
+[[expect]]
+at = "4ms"
+uart = "Hello TriCore\r\n"
+
+[[expect]]
+uart = "Hello TriCore\r\nping"
+
+[[expect]]
+symbol = "echoed"
+value = 4
+
+[[expect]]
+pad = "P14.0"
+function = "ALT2 ASCLIN0.TX"
+level = "high"
