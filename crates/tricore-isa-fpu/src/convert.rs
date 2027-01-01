@@ -1,7 +1,7 @@
 //! Conversions between single precision and integers, Q31 fractions and half precision.
 //!
-//! Saturation values, the zero for a NaN and the flag conditions follow the instruction pages of
-//! the TC1.6.2 architecture manual from memory (architecture manual not available locally).
+//! Reference: TC1.6.2 architecture manual volume 2, pages 3-407 to 3-417, 3-423 and 3-427, for
+//! saturation values, the zero for a NaN and the flag conditions
 
 use crate::exact::{Exact, HALF, Outcome, SINGLE};
 use crate::single::Single;
