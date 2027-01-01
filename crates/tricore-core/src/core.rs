@@ -252,12 +252,19 @@ impl Core {
     }
 
     /// The FCD trap is entered inside the operation that saved a context. It shows as a jump to
-    /// the vector of the context traps with that TIN.
+    /// the vector of the context traps with SYSCON.FCDSF set and the TIN in D15. The TIN is the
+    /// one of FCU when the trap itself found no save area.
     fn depleted(&self, target: u32) -> Option<Event> {
+        const FCDSF: u32 = 1;
         let class = TrapClass::Context;
         let vector = self.regs.btv & !1 | (class as u32) << 5;
-        let tin = self.regs.d[15];
-        (target == vector && tin == u32::from(FCD)).then_some(Event::Trapped { class, tin: FCD })
+        if target != vector || self.regs.syscon & FCDSF == 0 {
+            return None;
+        }
+        [FCD, FCU]
+            .into_iter()
+            .find(|tin| self.regs.d[15] == u32::from(*tin))
+            .map(|tin| Event::Trapped { class, tin })
     }
 
     #[cold]
@@ -326,7 +333,18 @@ impl Core {
             bus,
             code: &mut self.code,
         };
-        let insn = fetch(&self.regs, &mut env)?;
+        let target = env.code_address(&self.regs, self.regs.pc)?;
+        // A hit stays outside of a Result, because the copy through one is measurably slow.
+        let insn = match env.code.get(physical(target)) {
+            Some(insn) => {
+                if insn.len == 4 && env.sys.protected(&self.regs) {
+                    // The second half can lie in another protection range.
+                    env.code_address(&self.regs, self.regs.pc.wrapping_add(2))?;
+                }
+                insn
+            }
+            None => fetch_from_bus(target, &self.regs, &mut env)?,
+        };
         *len = insn.len.into();
         match insn.op {
             Op::Fpu(op) if env.sys.fpu_traps() != 0 => {
@@ -441,19 +459,6 @@ fn mapped(offset: u16) -> Option<(Bank, usize)> {
         0xFF00..0xFF40 => Some((Bank::Data, n)),
         0xFF80..0xFFC0 => Some((Bank::Address, n)),
         _ => None,
-    }
-}
-
-#[inline]
-fn fetch<B: Bus + ?Sized>(regs: &Regs, env: &mut CoreEnv<'_, B>) -> Result<Insn, Trap> {
-    let target = env.code_address(regs, regs.pc)?;
-    match env.code.get(physical(target)) {
-        // The second half can lie in another protection range.
-        Some(insn) if insn.len == 4 && env.sys.protected(regs) => env
-            .code_address(regs, regs.pc.wrapping_add(2))
-            .map(|_| insn),
-        Some(insn) => Ok(insn),
-        None => fetch_from_bus(target, regs, env),
     }
 }
 
