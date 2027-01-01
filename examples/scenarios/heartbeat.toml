@@ -1,0 +1,42 @@
+# The Status frames of heartbeat.dbc, every 100 ms, before and after a Command frame and a pressed button.
+# Bytes of Status: Counter, flags (1 Led1, 2 Led2, 4 Button1), CommandCounter, unused, Uptime in ms.
+firmware = "../../target/examples/gcc/heartbeat.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "320ms"
+can = "500k"
+
+[[step]]
+at = "150ms"
+can = "200#01"
+
+[[step]]
+at = "250ms"
+press = "BUTTON1"
+
+[[expect]]
+can = "100#0001000000000000"
+
+[[expect]]
+can = "100#0100000064000000"
+
+[[expect]]
+can = "100#02030100C8000000"
+
+[[expect]]
+can = "100#030601002C010000"
+
+[[expect]]
+at = "149ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+[[expect]]
+pad = "P00.5"
+edges = 4
+
+[[expect]]
+traps = 0
