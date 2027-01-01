@@ -1,6 +1,6 @@
 # CAN examples with interrupts
 
-Two small programs for KIT_A2G_TC375_LITE. Both use LED1, LED2 and BUTTON1, and have a DBC file, and an A2L file for XCP.
+Two small programs for the TC375 and the TC334 Lite Kit. Both use LED1, LED2 and BUTTON1, and have a DBC file, and an A2L file for XCP.
 
 | Example | Bus |
 |---|---|
