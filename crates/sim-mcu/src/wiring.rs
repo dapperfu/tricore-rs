@@ -7,7 +7,7 @@ use periph_port::{
 };
 use sim_definition::{Device, Pad, PadKind as PadClass};
 use sim_kernel::SimTime;
-use sim_pads::{BankId, Fabric, PadConfig, PadId, PadKind, Pull, SignalId};
+use sim_pads::{BankId, Fabric, FabricUpdate, PadConfig, PadId, PadKind, Pull, SignalId};
 use sim_periph::{IrqLine, Port};
 use std::collections::BTreeMap;
 
@@ -156,6 +156,9 @@ fn reset_pin_config(spec: &PadSpec) -> PadConfig {
     }
 }
 
+/// The pads, their connections, and the first levels, which the modules must still get.
+pub(crate) type Pads = (Fabric, Wiring, Vec<FabricUpdate>);
+
 /// Purpose: Create the pads of a device and connect them to the modules by the names in its
 /// definition.
 /// Rationale: A level goes to all modules on a pad, because each module selects its own input.
@@ -166,7 +169,7 @@ pub(crate) fn connect(
     device: &Device,
     modules: &[Module],
     options: &McuOptions,
-) -> Result<(Fabric, Wiring), String> {
+) -> Result<Pads, String> {
     let family = crate::modules::family(device)?;
     let package = match options.package.as_deref() {
         None => None,
@@ -192,13 +195,13 @@ pub(crate) fn connect(
     let ids: Vec<PadId> = bank.pads().collect();
     let porst = bank.pad_id(PORST);
     let mut fabric = Fabric::new();
-    let (bank, _) = fabric
+    let (bank, update) = fabric
         .add_bank(SimTime::ZERO, "", bank)
         .map_err(|e| e.to_string())?;
+    let mut levels = vec![update];
     for (spec, id) in specs.iter().zip(&ids).skip(port_pads) {
-        fabric
-            .configure(SimTime::ZERO, bank, *id, reset_pin_config(spec))
-            .map_err(|e| e.to_string())?;
+        let update = fabric.configure(SimTime::ZERO, bank, *id, reset_pin_config(spec));
+        levels.push(update.map_err(|e| e.to_string())?);
     }
 
     let mut wiring = Wiring {
@@ -248,5 +251,5 @@ pub(crate) fn connect(
             wiring.requests.insert((id, line), request.index);
         }
     }
-    Ok((fabric, wiring))
+    Ok((fabric, wiring, levels))
 }

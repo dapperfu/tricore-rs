@@ -178,6 +178,8 @@ impl Builder<'_> {
         }
         let watchdog = scu_source::ALARM_WATCHDOG_SAFETY;
         self.trigger("SCU", watchdog, "SMU", alarm(8, 16));
+        let any = scu_source::ALARM_ANY_WATCHDOG;
+        self.trigger("SCU", any, "SMU", alarm(8, 17));
         for (source, sink) in [
             (smu_source::RESET, scu_sink::SMU_RESET),
             (smu_source::NMI, scu_sink::SMU_NMI),

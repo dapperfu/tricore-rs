@@ -296,6 +296,7 @@ impl System {
                 data,
             } => self.dma_move(move_id, addr, width, Some(data), cores),
             Effect::Trigger { source, level } => self.trigger(id, source, level, cores),
+            Effect::RequestReset { .. } if self.held => {}
             Effect::RequestReset { kind, reason } => {
                 self.reset.get_or_insert((kind, reason));
             }
@@ -569,10 +570,14 @@ impl System {
 
     fn pad_level(&mut self, pad: PadId, level: Logic) {
         if Some(pad) == self.wiring.porst {
-            self.held = level == Logic::Low;
-            if self.held {
-                self.reset = Some((ResetKind::PowerOn, "PORST pin".into()));
-            }
+            let was_held = std::mem::replace(&mut self.held, level == Logic::Low);
+            // The second reset undoes what the modules did in the meantime.
+            let reason = match (was_held, self.held) {
+                (_, true) => "PORST pin",
+                (true, false) => "PORST pin released",
+                (false, false) => return,
+            };
+            self.reset = Some((ResetKind::PowerOn, reason.into()));
             return;
         }
         for n in 0..self.wiring.digital[pad.index()].len() {

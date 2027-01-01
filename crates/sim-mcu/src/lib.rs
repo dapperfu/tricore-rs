@@ -86,7 +86,7 @@ impl Mcu {
     /// A device after power-on, with erased flash. Load a program, then call `reset`.
     pub fn new(device: &'static Device, options: McuOptions) -> Result<Self, String> {
         let modules = modules::build(device, &options)?;
-        let pads = wiring::connect(device, &modules, &options)?;
+        let (fabric, wiring, levels) = wiring::connect(device, &modules, &options)?;
         let routes = routes::build(&modules);
         let map = map::Map::new(device, &modules);
         let (cores, views) = cpu::build(device)?;
@@ -94,7 +94,7 @@ impl Mcu {
         let mut mcu = Mcu {
             device,
             boot: options.boot,
-            system: System::new(map, modules, routes, pads, views, allow),
+            system: System::new(map, modules, routes, (fabric, wiring), views, allow),
             cores,
             breakpoints: Breakpoints::default(),
             passed: None,
@@ -102,6 +102,9 @@ impl Mcu {
         // Without a program there can be no start address yet.
         let pc = mcu.start_address().unwrap_or(0);
         mcu.restart(ResetKind::PowerOn, pc, "power-on".into());
+        for update in levels {
+            mcu.system.deliver(update)?;
+        }
         mcu.settle()?;
         mcu.system.notices.clear();
         Ok(mcu)
