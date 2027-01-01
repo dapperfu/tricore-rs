@@ -1,8 +1,8 @@
 //! Single precision operands, arithmetic, comparison and the reciprocal square root seed.
 //!
-//! The NaN values, the denormal rule, the compare result bits and the conditions of the flags
-//! follow the FPU chapter and the instruction pages of the TC1.6.2 architecture manual from
-//! memory (architecture manual not available locally).
+//! Reference: TC1.6.2 architecture manual volume 2, page 1-13 for the NaN values, pages 3-404 to
+//! 3-406, 3-418 to 3-422, 3-424 and 3-425 for the operations. The crate comment names the flag
+//! rules that differ from the formulas there.
 
 use crate::exact::{Exact, Outcome, SINGLE};
 use crate::status::{FI, FZ, Rounding};
