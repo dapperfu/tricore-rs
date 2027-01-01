@@ -1,6 +1,6 @@
 //! Repeatable runs, saved states, and stops for a debugger.
 mod rig;
-use rig::{MS, Rig, Trace, US, at};
+use rig::{MS, Rig, Trace, US, at, link};
 use sim_mcu::{Silent, Stop};
 use sim_nets::Drive;
 use tricore_firmware as fw;
@@ -138,4 +138,41 @@ fn a_requested_stop_keeps_the_time_of_the_event() {
         .collect();
     assert_eq!(stops, edges);
     assert!(stops.len() >= 3);
+}
+
+/// Saves again and again while timers, a memory fill, an erase, a page program and idle CPUs are
+/// under way, and around resets.
+#[test]
+fn a_state_in_the_middle_of_activity_continues_in_the_same_way() {
+    for (name, object, step) in [
+        (
+            "timers",
+            &include_bytes!("programs/timers.o")[..],
+            77_700_001,
+        ),
+        ("memory", include_bytes!("programs/memory.o"), 40_000_003),
+        ("erase", include_bytes!("programs/memory.o"), 30 * MS + 1),
+        ("idle", include_bytes!("programs/idle.o"), 333 * US + 1),
+        ("smu", include_bytes!("programs/smu.o"), 77_700_001),
+        ("boots", include_bytes!("programs/boots.o"), 123 * US + 1),
+    ] {
+        let elf = link(object);
+        let (mut rig, mut other) = (Rig::new(&elf), Rig::new(fw::SELFTEST));
+        if name == "smu" {
+            // The alarm gives a system reset.
+            rig.mcu.load(0xB000_0100, &[6]).unwrap();
+        }
+        for n in 1..16 {
+            rig.run_to(n * step);
+            let state = rig.mcu.save().unwrap();
+            other.mcu.restore(&state).unwrap();
+            assert!(other.mcu.save().unwrap() == state, "{name} {n}");
+            (rig.trace, other.trace) = (Trace::default(), Trace::default());
+            rig.run_to((n + 1) * step);
+            other.run_to((n + 1) * step);
+            assert_eq!(rig.trace, other.trace, "{name} {n}");
+            let same = rig.mcu.save().unwrap() == other.mcu.save().unwrap();
+            assert!(same, "{name} {n}");
+        }
+    }
 }
