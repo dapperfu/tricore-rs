@@ -168,13 +168,18 @@ fn a_lost_connection_ends_the_server() {
     assert!(c.server.wait().unwrap().success());
 }
 
+/// Says that a test did not run. The test harness would hide `eprintln!`.
+fn skip(e: &std::io::Error) {
+    let _ = writeln!(std::io::stderr(), "NOT RUN: {e}");
+}
+
 /// The frame leaves while GDB lets the program run, and not before.
 #[test]
 fn a_debugged_program_reaches_the_host_bus() {
     let port = SocketCan::open("vcan1", HostCan::VirtualOnly);
     let mut port = match port {
         Ok(port) => port,
-        Err(e) => return eprintln!("NOT RUN: {e}"),
+        Err(e) => return skip(&e),
     };
     let wanted = parse_frame("777#1AC0CAC011BA5EBA").unwrap();
     let mut seen = || {
