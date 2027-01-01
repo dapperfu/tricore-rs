@@ -25,7 +25,7 @@ CPU0    150000000 instructions, at 0x80000442 <wait+0x4>
 
 Rust 1.90 or later is required. `make deb` and `make win` build packages, see [Makefile](Makefile).
 
-`make guided` builds `target/guided/tricore-sim`, which is about 20 % faster and gives the same results. It records runs of the test programs and lets the compiler optimize for them. It takes two release builds and needs `rustup component add llvm-tools`.
+`make guided` builds `target/guided/tricore-sim`, which is about 20 % faster and gives the same results. It records runs of the test programs and lets the compiler optimize for them. It takes two release builds and needs `rustup component add llvm-tools`. The packages contain this build.
 
 | Command | Purpose |
 |---|---|
