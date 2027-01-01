@@ -17,11 +17,19 @@ fn timers_reach_the_cpu_and_the_converter() {
     let mut rig = Rig::new(&link(include_bytes!("programs/timers.o")));
     volts(&mut rig, "AN0", 1_650_000);
     volts(&mut rig, "AN8", 825_000);
+    volts(&mut rig, "AN16", 412_500);
     rig.run_to(20 * MS);
     rig.no_trap();
     let counts = rig.address("counts");
     let mut first = Vec::new();
-    for (pin, period) in [(0, 100), (1, 200), (2, 1_000), (3, 250), (4, 1_000)] {
+    for (pin, period) in [
+        (0, 100),
+        (1, 200),
+        (2, 1_000),
+        (3, 250),
+        (4, 1_000),
+        (5, 1_000),
+    ] {
         let edges = rig.edges(&format!("P00.{pin}"));
         let count = rig.word_at(0, counts + 4 * pin);
         assert!(count > 9, "pin {pin} {count}");
@@ -37,6 +45,7 @@ fn timers_reach_the_cpu_and_the_converter() {
     let results = rig.address("results");
     near((rig.word_at(0, results) & 0xFFFF).into(), 2048, 2);
     near((rig.word_at(0, results + 4) & 0xFFFF).into(), 1024, 2);
+    near((rig.word_at(0, results + 8) & 0xFFFF).into(), 512, 2);
 }
 
 const MODE: u32 = 0xB000_0100;

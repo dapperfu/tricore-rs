@@ -37,6 +37,7 @@ const fn adc_trigger(line: u16, bit: u16) -> u16 {
 const A: u8 = 0;
 const B: u8 = 1;
 const C: u8 = 2;
+const G: u8 = 6;
 const H: u8 = 7;
 const I: u8 = 8;
 const J: u8 = 9;
@@ -53,6 +54,7 @@ const SHARED: &[(u8, u16, u16, u8)] = &[
     (0, 4, 8, M),
     (1, 4, 9, M),
     (4, 4, 10, M),
+    (5, 4, 10, M),
     (2, 1, 8, L),
     (3, 1, 9, L),
     (6, 1, 10, L),
@@ -212,7 +214,7 @@ impl Builder<'_> {
                 group_trigger(g, H),
             );
             self.trigger("SCU", scu_source::ERU_PDOUT + n, "EVADC", group_gate(g, M));
-            for (line, gate, trigger) in [(0, A, I), (1, B, J), (2, K, K), (3, L, L)] {
+            for (line, gate, trigger) in [(0, A, I), (1, B, J), (2, K, K), (3, L, L), (4, G, G)] {
                 let source = adc_trigger(line, bit);
                 self.trigger("GTM", source, "EVADC", group_gate(g, gate));
                 self.trigger("GTM", source, "EVADC", group_trigger(g, trigger));
@@ -274,13 +276,14 @@ impl Builder<'_> {
 }
 
 /// Purpose: List the internal connections that the models support.
-/// Constraints: GTM line ADC_TRIG4 also reaches the group inputs L, which ADC_TRIG3 has too. How
-/// the two combine is not documented, so only ADC_TRIG3 goes there. Without a route are:
+/// Constraints: The GTM and the EVADC chapters differ for two lines. ADC_TRIG4 goes to the group
+/// inputs G as in the EVADC chapter and the iLLD, not to L, which ADC_TRIG3 has. The fast channels
+/// 6 and 7 take ADC_TRIG2[10] and [11] at input M as in the GTM chapter. Without a route are:
 /// the GTM triggers of the CCU6 and of the SCU, and everything of modules without a model.
 /// Requirements: None
 /// Plans: 84@plans/20270101_013114_tricore-emulator-parallel-build.md
-/// Reference: AURIX TC37x User's Manual V2.0.0, tables 48, 241, 249 and 250
-/// Reference: AURIX TC39x-B User's Manual V2.0.0, table 340
+/// Reference: AURIX TC37x User's Manual V2.0.0, tables 48, 241, 249, 250 and 266
+/// Reference: AURIX TC39x-B User's Manual V2.0.0, tables 340 and 365
 pub(crate) fn build(modules: &[Module]) -> Routes {
     builder(modules).routes
 }

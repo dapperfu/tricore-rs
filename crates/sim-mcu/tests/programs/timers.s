@@ -2,7 +2,8 @@
 #   CCU60 T12   every 100 us   CPU0              CCU6_Interrupt_1_KIT_TC375_LK
 #   GPT120 T3   every 200 us   CPU0, reload T2   GPT12_Timer_Interrupt_1_KIT_TC375_LK
 #   CCU60 T13   every 250 us   EVADC group 0     CCU6_ADC_1_KIT_TC375_LK
-#   TOM0 ch. 6  every 1 ms     CPU0, and EVADC group 1 through ADC_TRIG0[1] (table 241)
+#   TOM0 ch. 6  every 1 ms     CPU0, and EVADC group 1 through ADC_TRIG0[1] and group 2
+#                             through ADC_TRIG4[2]
 # Each handler toggles a pin and counts. CPU0 waits in between.
     .equ IRQ_PRIO, 40
     .include "start.inc"
@@ -12,6 +13,7 @@
     .equ GPT120,          0xF0001800
     .equ GTM_CLC,         0xF019FD00
     .equ GTM_ADCTRIG0,    0xF019FE40
+    .equ GTM_ADCTRIG4,    0xF019FE60
     .equ GTM_CLS_CLK_CFG, 0xF01000B0
     .equ GTM_CMU_CLK_EN,  0xF0100300
     .equ TGC,             0xF0108030    # TOM0, channels 0 to 7
@@ -22,6 +24,7 @@
     .equ SRC_GTMTOM03,    0xF0038E1C
     .equ SRC_VADCG0SR0,   0xF0038670
     .equ SRC_VADCG1SR0,   0xF0038680
+    .equ SRC_VADCG2SR0,   0xF0038690
     .equ ENABLED,         1<<10
 
     .macro vector prio:req, handler:req
@@ -36,6 +39,7 @@
     vector  42, tom_isr
     vector  43, adc0_isr
     vector  44, adc1_isr
+    vector  45, adc2_isr
 
 # One converter group: 20 MHz, queue 0 with a trigger input, channel 0, result register 0.
     .macro group base:req, input:req
@@ -58,7 +62,7 @@
 main:
     call    clock_init
     reg_write P00+IOCR0, 0x80808080
-    reg_write P00+IOCR0+4, 0x80
+    reg_write P00+IOCR0+4, 0x8080
     endinit_off SCU_WDTCPU0
     reg_write CCU60, 0
     reg_write GPT120, 0
@@ -70,12 +74,14 @@ main:
     reg_write SRC_GTMTOM03,  (ENABLED|42)
     reg_write SRC_VADCG0SR0, (ENABLED|43)
     reg_write SRC_VADCG1SR0, (ENABLED|44)
+    reg_write SRC_VADCG2SR0, (ENABLED|45)
 
     endinit_off SCU_WDTS
-    reg_modify EVADC+0x88, 0x30003, 0
+    reg_modify EVADC+0x88, 0x70007, 0
     endinit_on SCU_WDTS
     group   EVADC+0x400, 0              # REQTRA is CCU60 SR3
     group   EVADC+0x800, 8              # REQTRI is ADC_TRIG0[1]
+    group   EVADC+0xC00, 6              # REQTRG is ADC_TRIG4[2]
 
 # TOM0 channel 6: FXCLK1 = 200 MHz / 16 or half of it, period 1 ms, high for 250 us.
     reg_write GTM_CMU_CLK_EN, 0x00800000
@@ -94,6 +100,7 @@ main:
     reg_write CH6+0x28, 2               # pulse notify mode
     reg_write CH6+0x20, 1               # CCU0TC
     reg_write GTM_ADCTRIG0, (1<<4)      # SEL1 = 1: TOM0_6
+    reg_write GTM_ADCTRIG4, (1<<8)      # SEL2 = 1: TOM0_6
 # A forced update takes the clock, period and duty out of the shadow registers.
     reg_write TGC+0x08, ((2<<28)|(2<<12))   # FUPD_CTRL
     reg_write TGC, ((2<<28)|1)              # UPEN, HOST_TRIG
@@ -159,9 +166,15 @@ isr:
     la      a15, results
     st.w    [%a15]4, %d0
     done
+    handler adc2_isr, 5
+    la      a15, EVADC+0xF00
+    ld.w    %d0, [%a15]0
+    la      a15, results
+    st.w    [%a15]8, %d0
+    done
 
     .section .bss
     .p2align 2
     .globl  counts, results
-counts:  .space 20
-results: .space 8
+counts:  .space 24
+results: .space 12
