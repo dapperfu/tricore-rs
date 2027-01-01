@@ -1,7 +1,7 @@
 //! DMA, flash, resets, boot and modules without a model. The programs are in `programs`.
 mod rig;
 use rig::{MS, Rig, US, at, device, link, load, near};
-use sim_mcu::{Boot, Mcu, McuOptions, Silent, Stop};
+use sim_mcu::{Mcu, McuOptions, Silent, Stop};
 use sim_nets::Drive;
 use sim_periph::ResetKind;
 use tricore_debug::Firmware;
