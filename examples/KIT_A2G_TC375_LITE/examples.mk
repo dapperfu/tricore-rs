@@ -17,6 +17,7 @@ $(notdir $(1)).folders := $(KIT)/$(1) $(addprefix $(KIT)/common/,$(2))
 endef
 
 $(eval $(call kit_example,basics/Hello_World,board idle))
+$(eval $(call kit_example,basics/Multicore_Blink,))
 
 # Examples with XCP have a DBC file, an A2L file and a test that speaks XCP.
 KIT_XCP :=
