@@ -11,9 +11,8 @@ description = "ELF loader, symbols and the GDB remote protocol"
 workspace = true
 
 [dependencies]
-serde.workspace = true
+gimli = { version = "0.34", default-features = false, features = ["read"] }
 tricore-memory = { path = "../tricore-memory" }
 
 [dev-dependencies]
-postcard.workspace = true
 proptest.workspace = true
