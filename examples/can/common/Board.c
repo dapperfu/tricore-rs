@@ -1,18 +1,21 @@
 /*
- * LEDs, button and CAN transceiver of KIT_A2G_TC375_LITE.
+ * LEDs, button and CAN transceiver of the Lite Kits. Only the standby pin differs.
  *
  * Part of tricore-rs, see LICENSE.
+ *
+ * Requirements: None
+ * Plans: 34@plans/20270101_181748_examples-per-board-build.md
  */
 #include "Board.h"
 #include "IfxCan_PinMap.h"
 #include "IfxPort.h"
+#include "KitBoard.h"
 
 /* The LEDs and the button connect to ground: low is on, and low is pressed. */
 #define LED_PORT   (&MODULE_P00)
 #define BUTTON     (&MODULE_P00), 7
 
-/* STB of the TLE9251V. Its own pull-up keeps it in standby until the pin drives low. */
-#define CAN_STANDBY (&MODULE_P20), 6
+/* The pull-up of the transceiver keeps it in standby until the pin KIT_CAN_STANDBY drives low. */
 
 const IfxCan_Can_Pins Board_canPins = {
     .txPin     = &IfxCan_TXD00_P20_8_OUT,
@@ -57,6 +60,6 @@ boolean Board_isButtonPressed(void)
 
 void Board_wakeTransceiver(void)
 {
-    IfxPort_setPinLow(CAN_STANDBY);
-    IfxPort_setPinModeOutput(CAN_STANDBY, IfxPort_OutputMode_pushPull, IfxPort_OutputIdx_general);
+    IfxPort_setPinLow(KIT_CAN_STANDBY);
+    IfxPort_setPinModeOutput(KIT_CAN_STANDBY, IfxPort_OutputMode_pushPull, IfxPort_OutputIdx_general);
 }
