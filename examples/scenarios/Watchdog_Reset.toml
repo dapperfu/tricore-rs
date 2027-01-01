@@ -1,0 +1,45 @@
+# The program runs for two time-outs of the watchdog, then hangs. The watchdog resets the chip, and
+# the next start knows why. A reset with the button of the board is no reset by the watchdog.
+firmware = "../../target/examples/gcc/Watchdog_Reset.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "500ms"
+
+[[step]]
+at = "120ms"
+press = "BUTTON1"
+
+[[step]]
+at = "140ms"
+release = "BUTTON1"
+
+[[step]]
+at = "400ms"
+press = "RESET"
+
+[[step]]
+at = "410ms"
+release = "RESET"
+
+[[expect]]
+at = "110ms"
+uart = "start\r\n"
+
+[[expect]]
+at = "110ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "300ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+led = "LED2"
+state = "off"
+
+[[expect]]
+uart = "start\r\nhang\r\nstart after watchdog\r\nstart\r\n"
+
+[[expect]]
+traps = 0
