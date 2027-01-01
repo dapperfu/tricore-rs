@@ -85,6 +85,10 @@ impl State {
 pub struct Evadc {
     pub(crate) config: EvadcConfig,
     pub(crate) state: State,
+    /// Modes, multiplexer lines or boundary flags may differ from what they follow. Not saved.
+    pub(crate) stale: bool,
+    /// One bit for each group with a converter that is on, while nothing is stale. Not saved.
+    pub(crate) active: u32,
 }
 
 impl Evadc {
@@ -95,7 +99,12 @@ impl Evadc {
             ..State::default()
         };
         initialize(&mut state, ResetKind::PowerOn);
-        Evadc { config, state }
+        Evadc {
+            config,
+            state,
+            stale: true,
+            active: 0,
+        }
     }
     /// Ports that were converted while nothing drove them. Their results are 0.
     pub fn floating_inputs(&self) -> Vec<Port> {
@@ -110,23 +119,46 @@ impl Evadc {
             ctx.cancel(token);
         }
         initialize(&mut self.state, kind);
+        self.stale = true;
         self.settle(ctx);
     }
-    /// Starts what the last change allows and updates the outputs.
+    /// Purpose: Start what the last change allows and update the outputs.
+    /// Rationale: Most calls are the two events of a conversion, which can only start another one.
+    /// Constraints: Whatever changes a mode request, a multiplexer or a reset value sets `stale`.
+    /// The functions that change a boundary flag report it.
+    /// Requirements: None
+    /// Plans: 32@plans/20270101_163054_faster-evadc.md
     pub(crate) fn settle(&mut self, ctx: &mut Ctx) {
-        self.update_modes(ctx);
-        self.arbitrate(ctx);
-        self.drive_emux(ctx);
-        for n in 0..self.state.fast.len() {
-            self.report_flag(n, ctx);
+        if self.stale {
+            self.update_modes(ctx);
         }
+        self.arbitrate(ctx);
+        if self.stale {
+            self.drive_emux(ctx);
+            for n in 0..self.state.fast.len() {
+                self.report_flag(n, ctx);
+            }
+            self.stale = false;
+        }
+        debug_assert!(self.is_current());
+    }
+    /// Whether an update of modes, multiplexer lines and boundary flags would change nothing.
+    fn is_current(&self) -> bool {
+        let groups = &self.state.groups;
+        (0..groups.len()).all(|n| {
+            groups[n].mode == self.wanted_mode(n)
+                && bit(self.active, n as u32) == (groups[n].mode != 0)
+        }) && (0..2).all(|n| self.state.emux_lines[n] == Some(self.emux_lines(n as u32)))
+            && self.state.fast.iter().all(Fast::reported)
+    }
+    fn emux_lines(&self, interface: u32) -> u8 {
+        let number = field(self.state.emux_select, 4 * interface, 4) as u8;
+        self.index(number)
+            .map_or(0, |index| self.state.groups[index].emux.lines())
     }
     fn drive_emux(&mut self, ctx: &mut Ctx) {
         for interface in 0..2_u8 {
-            let number = field(self.state.emux_select, 4 * u32::from(interface), 4) as u8;
-            let lines = self
-                .index(number)
-                .map_or(0, |index| self.state.groups[index].emux.lines());
+            let lines = self.emux_lines(interface.into());
             let before = self.state.emux_lines[usize::from(interface)].replace(lines);
             for n in 0..3_u8 {
                 let level = bit(lines.into(), n.into());
@@ -333,6 +365,7 @@ impl Peripheral for Evadc {
             return Err(StateError("EVADC of another device".into()));
         }
         self.state = state;
+        self.stale = true;
         Ok(())
     }
 }

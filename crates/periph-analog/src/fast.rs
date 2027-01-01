@@ -109,6 +109,10 @@ impl Fast {
     fn reference(&self) -> u32 {
         field(self.mode, 22, 10)
     }
+    /// The boundary flag output has the level that was last reported.
+    pub fn reported(&self) -> bool {
+        self.output == Some(self.level())
+    }
     /// The boundary flag after gate lock and inversion.
     fn level(&self) -> bool {
         let locked = field(self.control, 24, 2) == 2 && !self.gate();

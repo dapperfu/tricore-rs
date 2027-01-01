@@ -276,6 +276,7 @@ impl Evadc {
         let fail = |fault: Fault| fault.at(offset, width, Access::Write);
         let reg = self.reachable(offset).map_err(fail)?;
         let w = Lanes::new(offset, width, data).ok_or_else(|| fail(Fault::Denied))?;
+        self.stale = true;
         self.check_write(reg, ctx)
             .and_then(|()| self.write_word(reg, w, ctx))
             .map_err(fail)?;

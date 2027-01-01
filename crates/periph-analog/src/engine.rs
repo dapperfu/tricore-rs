@@ -8,7 +8,7 @@
 //! - Turning a converter off drops its running conversion.
 use crate::{
     Evadc,
-    bits::{bit, field},
+    bits::{bit, field, flag},
     config::EvadcConfig,
     group::{Awake, Calibration, Conversion, Group, QUEUES, node_pointer},
     names,
@@ -131,11 +131,17 @@ impl Evadc {
         }
     }
 
-    /// Applies ANONC of each group, or of its master, to the converters.
+    /// ANONC of a group, or of its master.
+    pub(crate) fn wanted_mode(&self, index: usize) -> u32 {
+        let source = self.master(index).unwrap_or(index);
+        self.state.groups[source].requested_mode
+    }
+    /// Applies the wanted modes to the converters.
     pub(crate) fn update_modes(&mut self, ctx: &mut Ctx) {
+        self.active = 0;
         for index in 0..self.state.groups.len() {
-            let source = self.master(index).unwrap_or(index);
-            let mode = self.state.groups[source].requested_mode;
+            let mode = self.wanted_mode(index);
+            self.active |= flag(mode != 0, index as u32);
             let group = &mut self.state.groups[index];
             let before = std::mem::replace(&mut group.mode, mode);
             if before == mode {
@@ -188,15 +194,14 @@ impl Evadc {
         if self.rate().is_none() || self.state.suspended() {
             return;
         }
-        for index in 0..self.state.groups.len() {
-            self.arbitrate_group(index, ctx);
+        let mut left = self.active;
+        while left != 0 {
+            self.arbitrate_group(left.trailing_zeros() as usize, ctx);
+            left &= left - 1;
         }
     }
     fn arbitrate_group(&mut self, index: usize, ctx: &mut Ctx) {
         let group = &self.state.groups[index];
-        if group.mode == 0 {
-            return;
-        }
         match group.calibration {
             Calibration::Running(_) => return,
             Calibration::Pending => {
@@ -357,6 +362,7 @@ impl Evadc {
         let phases = group_phases(group.ancfg, field(class, 0, 5), field(class, 8, 2));
         if plan.is_some() {
             group.emux.advance();
+            self.stale = true;
         }
         let mut clock = Countdown::new(phases.sample);
         if let Some(at) = clock.run(ctx.now(), rate) {
