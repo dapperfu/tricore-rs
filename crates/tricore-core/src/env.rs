@@ -358,7 +358,13 @@ impl<B: Bus + ?Sized> Env for CoreEnv<'_, B> {
             .map_err(|kind| register_trap(kind, offset))
     }
 
+    /// An offset without a register has no effect. A read from one gives an undefined value, so
+    /// that stays unsupported.
+    /// Reference: TC1.6.2 architecture manual volume 2, figure 19 and page 3-274
     fn write_csfr(&mut self, regs: &mut Regs, offset: u16, data: u32) -> Result<(), Trap> {
+        if csfr::at(offset).is_none() {
+            return Ok(());
+        }
         self.sys
             .write(regs, offset, data)
             .map_err(|kind| register_trap(kind, offset))

@@ -76,6 +76,19 @@ fn unknown_values_are_reported() {
     assert!(matches!(rig.step().event, Some(Event::Unsupported(what)) if what.contains("9FFC")));
 }
 
+/// Volume 2 of the architecture manual, figure 19 and page 3-274.
+#[test]
+fn mtcr_without_a_register_has_no_effect() {
+    // mtcr with %d0: no register, D1, A0, and a part of PSW
+    for offset in [0x9FFCu32, 0xFF04, 0xFF80, 0xFE05] {
+        let mut rig = Rig::new(&[0xCD | offset << 12]).set("d0", u32::MAX);
+        let registers = ["d1", "a0", "psw"];
+        let before = registers.map(|name| rig.get(name));
+        rig.quiet(1);
+        assert_eq!(registers.map(|name| rig.get(name)), before, "{offset:x}");
+    }
+}
+
 #[test]
 fn mtcr_changes_only_writable_bits() {
     for (name, kept) in [
