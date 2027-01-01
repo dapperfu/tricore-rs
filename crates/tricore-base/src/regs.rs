@@ -57,12 +57,13 @@ impl Psw {
         self.0 = self.0 & !(3 << 12 | 1 << 15) | (prs & 3) << 12 | (prs >> 2 & 1) << 15;
     }
 
-    /// Sets V and AV, and makes SV and SAV sticky.
+    /// Purpose: Set V and AV, and make SV and SAV sticky.
+    /// Requirements: None
+    /// Plans: 37@plans/20270101_152202_faster-cpu-execution.md
     pub fn set_overflow(&mut self, v: bool, av: bool) {
-        self.set_v(v);
-        self.set_av(av);
-        self.set_sv(self.sv() | v);
-        self.set_sav(self.sav() | av);
+        let v = if v { 1 << 30 | 1 << 29 } else { 0 };
+        let av = if av { 1 << 28 | 1 << 27 } else { 0 };
+        self.0 = self.0 & !(1 << 30 | 1 << 28) | v | av;
     }
 }
 
