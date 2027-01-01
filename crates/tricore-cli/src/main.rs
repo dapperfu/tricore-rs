@@ -6,6 +6,7 @@ mod code;
 mod exit;
 mod firmware;
 mod gdb;
+mod live;
 mod pads;
 mod report;
 mod run;

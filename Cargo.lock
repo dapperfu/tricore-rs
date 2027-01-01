@@ -673,6 +673,7 @@ dependencies = [
  "sim-definition",
  "sim-kernel",
  "sim-mcu",
+ "sim-native",
  "sim-nets",
  "sim-periph",
  "toml",

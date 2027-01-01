@@ -2,6 +2,7 @@
 
 use crate::args::{Args, Command, many, opt};
 use crate::exit::{Exit, Outcome, Result, usage};
+use crate::live::LIVE;
 use crate::report::{Quiet, Recorder};
 use crate::session::{OUTSIDE, STIMULI, Session, TARGET};
 use serde_json::{Value, json};
@@ -27,6 +28,7 @@ pub const PADS: Command = Command {
         TARGET,
         OUTSIDE,
         STIMULI,
+        LIVE,
         &[
             opt("all", "", "Show all pads of the package."),
             many("pad", "PAD[,PAD..]", "Show these pads in detail."),
@@ -64,6 +66,7 @@ pub fn pads(args: &Args) -> Result<Outcome> {
         rows.push(pad);
     }
     let stop = session.run(until, &mut recorder, &mut Quiet)?;
+    session.live.finish(&session.board);
     let detail = !rows.is_empty();
     let rows = if detail {
         let row = |pad: &String| {

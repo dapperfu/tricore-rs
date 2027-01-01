@@ -2,6 +2,7 @@
 
 use crate::args::{Args, Command, many, opt};
 use crate::exit::{Exit, Outcome, Result, say, simulation, usage};
+use crate::live::LIVE;
 use crate::pads;
 use crate::report::{Printer, Quiet, Recorder, Sink, can_text, led_text, trap_name};
 use crate::session::{OUTSIDE, STIMULI, SYNTAX, Session, TARGET};
@@ -22,6 +23,7 @@ pub const RUN: Command = Command {
         TARGET,
         OUTSIDE,
         STIMULI,
+        LIVE,
         &[
             many(
                 "watch",
@@ -84,6 +86,7 @@ pub fn run(args: &Args) -> Result<Outcome> {
         };
         let stop = session.run(until, &mut recorder, sink.as_mut())?;
         recorder.finish(&session, sink.as_mut());
+        session.live.finish(&session.board);
         stop
     };
     if let Some(file) = args.get("vcd") {
@@ -157,6 +160,7 @@ fn summary(session: &Session, recorder: &Recorder, stop: &Stop) -> String {
         let text = changes(wave.last(), wave.changes.len(), periods);
         let _ = writeln!(out, "{:<7} {text}", wave.name);
     }
+    out += &session.live.summary();
     for (what, count) in board.mcu().unsupported_counts() {
         let _ = writeln!(out, "not modeled: {what} ({count} times)");
     }
@@ -219,6 +223,8 @@ fn summary_json(session: &Session, recorder: &Recorder, stop: &Stop) -> Value {
         "watched": waves.collect::<Vec<_>>(),
         "uart": uart,
         "can": can.collect::<Vec<_>>(),
+        "live": session.live.json(),
+        "reproducible": !session.live.is_live(),
         "traps": traps.collect::<Vec<_>>(),
         "trap_count": recorder.trap_count,
         "resets": resets.collect::<Vec<_>>(),

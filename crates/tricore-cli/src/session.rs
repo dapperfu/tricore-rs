@@ -3,6 +3,7 @@
 use crate::args::{Args, Opt, many, opt, wrong};
 use crate::exit::{Exit, Failure, Result, load, simulation, usage};
 use crate::firmware;
+use crate::live::Live;
 use crate::report::{Recorder, Sink};
 use sim_board::quantity::{parse_hertz, parse_time, parse_volts};
 use sim_board::{Action, Board, BoardOptions, CAN_NETWORK, CanNode, CanPads, parse_frame};
@@ -106,11 +107,16 @@ pub const STIMULI: &[Opt] = &[
 
 pub const SYNTAX: &str = "\
 PAD is a pad (P00.5, AN0) or a name on the board (LED1, POT, X1.3, USB_UART.TX).
-T is a time such as 250ms, 10us or 1.5s. Without @T it is 0s.";
+T is a time such as 250ms, 10us or 1.5s. Without @T it is 0s.
+
+A network that --can links has 500 kbit/s, and 2 Mbit/s for CAN FD data, or what --can-rate says.
+The link is a node on the simulated bus. It acknowledges frames even if nobody listens on the host.
+Recorded host frames (--can-record) repeat the same run with --can-replay.";
 
 pub struct Session {
     pub board: Board,
     pub firmware: Firmware,
+    pub live: Live,
 }
 
 fn pair(name: &str, text: &str) -> Result<(String, String)> {
@@ -133,7 +139,7 @@ fn timed<'a>(name: &str, text: &'a str, default: SimTime) -> Result<(&'a str, Si
 }
 
 /// Splits `NETWORK=WHAT`.
-fn network(text: &str) -> (Option<&str>, &str) {
+pub fn network(text: &str) -> (Option<&str>, &str) {
     match text.split_once('=') {
         Some((network, what)) => (Some(network), what),
         None => (None, text),
@@ -196,7 +202,7 @@ fn actions(args: &Args) -> Result<Vec<(SimTime, Action)>> {
         let frame = parse_frame(frame).map_err(|e| usage(format!("--can-send {e}")))?;
         out.push((at, Action::Can(network.map(str::to_owned), frame)));
     }
-    if args.flag("can-send") && !args.flag("can-rate") {
+    if args.flag("can-send") && !args.flag("can-rate") && !args.flag("can-replay") {
         return Err(usage("--can-send needs --can-rate with the bit rate"));
     }
     Ok(out)
@@ -284,13 +290,7 @@ impl Session {
         };
         let mut session =
             Self::build(args.get("board"), args.get("device"), options, header, path)?;
-        for text in args.all("can-rate") {
-            let (network, rate) = network(text);
-            let node = can_node(rate);
-            let node = node.ok_or_else(|| wrong("can-rate", text, "a bit rate such as 500k"))?;
-            let joined = session.board.join_can(network, node);
-            joined.map_err(|e| usage(format!("--can-rate {text}: {e}")))?;
-        }
+        session.live = Live::open(args, &mut session.board)?;
         for text in args.all("wire") {
             let (a, b) = pair("wire", text)?;
             let wired = session.board.apply(&Action::Wire(a, b, true));
@@ -331,7 +331,11 @@ impl Session {
         board
             .reset()
             .map_err(|e| load(format!("{}: {e}", path.display())))?;
-        Ok(Session { board, firmware })
+        Ok(Session {
+            board,
+            firmware,
+            live: Live::default(),
+        })
     }
 
     pub fn time(args: &Args) -> Result<SimTime> {
@@ -346,9 +350,12 @@ impl Session {
         recorder: &mut Recorder,
         sink: &mut dyn Sink,
     ) -> Result<Stop> {
+        let slice = self.live.slice().unwrap_or(SLICE);
+        self.live.resume(&self.board);
         loop {
-            let next = SimTime(self.board.now().0.saturating_add(SLICE)).min(until);
+            let next = SimTime(self.board.now().0.saturating_add(slice)).min(until);
             let stop = self.board.run_until(next, recorder).map_err(simulation)?;
+            self.live.step(&mut self.board);
             recorder.deliver(self, sink);
             // An idle chip may be woken by a stimulus in the next stretch.
             let goes_on = matches!(stop, Stop::Limit | Stop::Idle) && self.board.now() < until;

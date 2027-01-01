@@ -2,6 +2,7 @@
 
 use crate::args::{Args, Command, opt, wrong};
 use crate::exit::{Outcome, Result, say, simulation, usage};
+use crate::live::LIVE;
 use crate::pads;
 use crate::report::led_text;
 use crate::session::{OUTSIDE, STIMULI, SYNTAX, Session, TARGET};
@@ -23,6 +24,7 @@ pub const GDB: Command = Command {
         TARGET,
         OUTSIDE,
         STIMULI,
+        LIVE,
         &[opt(
             "port",
             "N",
@@ -70,7 +72,9 @@ pub fn gdb(args: &Args) -> Result<Outcome> {
         session,
         breaks: BTreeSet::new(),
     };
-    serve(stream, &mut target).map_err(|e| simulation(format!("gdb: {e}")))?;
+    let served = serve(stream, &mut target);
+    target.session.live.finish(&target.session.board);
+    served.map_err(|e| simulation(format!("gdb: {e}")))?;
     Ok(String::new().into())
 }
 
@@ -261,7 +265,11 @@ impl Target for Debugged {
         first: bool,
     ) -> std::result::Result<Option<Stop>, TargetError> {
         let before = self.counts();
-        let board = &mut self.session.board;
+        let Session { board, live, .. } = &mut self.session;
+        if first {
+            // The time in front of the debugger does not count.
+            live.resume(board);
+        }
         let limit = board.now().after(SLICE);
         let limit = limit.map_err(|_| TargetError::invalid("the end of time is reached"))?;
         let halt = loop {
@@ -278,6 +286,10 @@ impl Target for Debugged {
             }
             break halt;
         };
+        match resume {
+            Resume::Continue => live.step(board),
+            Resume::Step(_) => live.exchange(board),
+        }
         Ok(Some(match halt {
             // An idle chip waits for the debugger or for a stimulus.
             Halt::Limit | Halt::Requested | Halt::Idle => match resume {
