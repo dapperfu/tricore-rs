@@ -41,9 +41,10 @@ Rust 1.90 or later is required. `make deb` and `make win` build packages, see [M
 | Device | CPUs | State |
 |---|---|---|
 | TC33x | 1 | runs |
+| TC36x | 2 | runs, no board |
 | TC37x | 3 | runs, tested most |
+| TC38x | 4 | runs, no board |
 | TC39x | 6 | runs |
-| TC36x, TC38x | 2, 4 | pins and memory are defined, cannot run |
 | TC35x, TC33x ED, TC37x ED | | no definition |
 
 Boards: `KIT_A2G_TC375_LITE` (default), `KIT_A2G_TC334_LITE`, `KIT_A2G_TC397_TFT` and `ShieldBuddy_TC375`. `--device TC37x --package LQFP176` takes a bare device instead.
