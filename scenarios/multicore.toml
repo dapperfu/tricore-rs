@@ -1,0 +1,19 @@
+# Each CPU changes its own pad. P02.0 belongs to CPU2.
+firmware = "../crates/tricore-firmware/elf/multicore.elf"
+time = "450ms"
+
+[[expect]]
+symbol = "core_cpu2"
+value = 2
+
+[[expect]]
+pad = "P02.0"
+frequency = "5Hz"
+
+[[expect]]
+pad = "P00.6"
+edges = 2
+
+[[expect]]
+pad = "P00.5"
+edges = 1
