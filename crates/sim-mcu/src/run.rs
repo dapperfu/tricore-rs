@@ -118,7 +118,8 @@ impl Mcu {
         if self.system.notices.is_empty() {
             return false;
         }
-        for (time, notice) in std::mem::take(&mut self.system.notices) {
+        let mut notices = std::mem::take(&mut self.system.notices);
+        for (time, notice) in notices.drain(..) {
             match notice {
                 Notice::Pad(pad, event) => {
                     let name = &self.system.wiring.names[pad.index()];
@@ -131,6 +132,7 @@ impl Mcu {
                 Notice::Reset(reason) => observer.reset(time, &reason),
             }
         }
+        self.system.notices = notices;
         true
     }
 
