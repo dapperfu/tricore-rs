@@ -1,0 +1,2741 @@
+00001f0f	sh %d0,%d15,%d1
+0000ef17	insert %d0,%d15,%d14,%e0
+0000ef77	dextr %d0,%d15,%d14,0
+0000ef97	insert %d0,%d15,14,%e0
+0006	sh %d0,0
+00101f0f	sha %d0,%d15,%d1
+00101f4b	bmerge %d0,%d15,%d1
+001e0f8f	sh %d0,%d15,-32
+001fef37	insert %d0,%d15,%d14,0,31
+001fefb7	insert %d0,%d15,14,0,31
+0020084b	parity %d0,%d8
+00200f4b	parity %d0,%d15
+00201f0f	shas %d0,%d15,%d1
+0020384b	-
+0030f14b	crc32 %d0,%d15,%d1
+003e0f8f	sha %d0,%d15,-32
+003ff037	imask %e0,%d15,0,31
+003ff0b7	imask %e0,15,0,31
+00400f17	extr %d0,%d15,%e0
+005e0f8f	shas %d0,%d15,-32
+005f0f37	extr %d0,%d15,0,31
+00600d0f	-
+00600f17	extr.u %d0,%d15,%e0
+0060f14b	crc32.b %d0,%d15,%d1
+0060fd0f	-
+0070f14b	crc32l.w %d0,%d15,%d1
+007865a1	-
+007f0f37	extr.u %d0,%d15,0,31
+00800f4b	unpack %e0,%d15
+0086	sha %d0,0
+00900f4b	bsplit %e0,%d15
+0099dd8f	-
+00a0ef4b	dvinit.u %e0,%d15,%d14
+00d00a0f	-
+00d01a0f	-
+00e07097	-
+00e08f6b	-
+00eb5e67	-
+00ee4f8f	shuffle %d0,%d15,228
+0101ef57	insert %d0,%d15,%d14,%d1,1
+0101efd7	insert %d0,%d15,14,%d1,1
+0106	sh %d1,0
+0119c567	ins.t %d0,%d5,25,%d12,2
+013ff057	imask %e0,%d15,%d1,31
+013ff0d7	imask %e0,15,%d1,31
+014b776b	-
+0170	-
+0180ef17	dextr %d0,%d15,%d14,%d1
+0182bbb7	insert %d0,%d11,11,3,2
+0186	sha %d1,0
+01a0ef4b	dvinit %e0,%d15,%d14
+01b00f0f	clz %d0,%d15
+01c00f0f	clo %d0,%d15
+01c030d7	-
+01d00f0f	cls %d0,%d15
+01f12d97	-
+0201ef4b	div %e0,%d15,%d14
+0211ef4b	div.u %e0,%d15,%d14
+02200f4b	popcnt.w %d0,%d15
+0220d957	-
+02a0ef4b	dvinit.hu %e0,%d15,%d14
+02f4	-
+03000b0f	-
+03005b0f	-
+0306	sh %d3,0
+0310ce45	-
+0334bf07	orn.t %d0,%d15,20,%d11,6
+0350030f	-
+0350d30f	-
+037fd18f	-
+0386	sha %d3,0
+03a0ef4b	dvinit.h %e0,%d15,%d14
+03bf8a3d	-
+03c0ba47	and.nor.t %d0,%d10,0,%d11,7
+03e0f017	-
+04001f0f	sh.h %d0,%d15,%d1
+04101f0f	sha.h %d0,%d15,%d1
+045cd58f	-
+04612923	-
+04a0ef4b	dvinit.bu %e0,%d15,%d14
+04e239d7	-
+0506	sh %d5,0
+054e940f	-
+05564317	-
+0560dfc7	or.andn.t %d0,%d15,0,%d13,10
+0586	sha %d5,0
+058a1e57	-
+058b2f49	-
+05921a75	-
+059adbc7	or.and.t %d0,%d11,26,%d13,11
+05a0ef4b	dvinit.b %e0,%d15,%d14
+06196acb	-
+0620064b	-
+0620b64b	-
+0638fbb1	-
+0640000f	-
+0640300f	-
+0644b9e5	-
+06564137	-
+066db097	-
+06b00b4b	-
+06b07b4b	-
+06d00a0f	-
+06d07a0f	-
+06da1137	-
+0700040f	-
+0700b40f	-
+07100e4b	-
+07105e4b	-
+0723d4f1	-
+073463fd	-
+076b4401	-
+07a2ec4b	-
+07b0906b	-
+07bc07d7	-
+07c00f0f	clz.h %d0,%d15
+07d00f0f	clo.h %d0,%d15
+07e00f0f	cls.h %d0,%d15
+081f0f8f	sh.h %d0,%d15,-16
+083f0f8f	sha.h %d0,%d15,-16
+0850090f	-
+0850590f	-
+088000b7	insert %d0,%d0,0,17,0
+08b74b81	-
+08c5840f	-
+08f608ad	-
+092af5c7	or.or.t %d0,%d5,10,%d15,18
+093af28f	-
+09b4	-
+09b96935	-
+09e0010f	-
+09e0710f	-
+0a06	sh %d10,0
+0a12	-
+0a18	-
+0a60094b	-
+0a60d94b	-
+0a700c4b	-
+0a70fc4b	-
+0a780c67	-
+0a84f48f	-
+0a86	sha %d10,0
+0acada6b	-
+0aef085d	-
+0b00ab17	insert %d0,%d11,%d10,%e11
+0b20	-
+0b2eda59	-
+0b58ba97	-
+0b90004b	-
+0b90d04b	-
+0bb00c0f	-
+0bb01c0f	-
+0be0fad7	-
+0c1bef57	insert %d0,%d15,%d14,%d12,27
+0c2000d7	imask %e0,0,%d12,0
+0cf0006b	dvstep %e0,%e12,%d0
+0cf0020f	-
+0cf0520f	-
+0d090f97	-
+0d20006b	-
+0d60030f	-
+0d60d30f	-
+0ddf7597	-
+0e000f6b	pack %d0,%e14,%d15
+0e03210d	-
+0e2004d7	-
+0e383e5b	-
+0e410f57	extr %d0,%d15,%d14,1
+0e50026b	-
+0e610f57	extr.u %d0,%d15,%d14,1
+0e8e0b73	-
+0ed0f06b	dvadj %e0,%e14,%d15
+0ee0f06b	dvstep.u %e0,%e14,%d15
+0ef0f06b	dvstep %e0,%e14,%d15
+0f06	sh %d15,0
+0f101e6b	crcn %d0,%d15,%d14,%d1
+0f313f8f	-
+0f6076d7	-
+0f81ef07	nand.t %d0,%d15,1,%d14,31
+0f81ef27	sh.and.t %d0,%d15,1,%d14,31
+0f81ef47	and.and.t %d0,%d15,1,%d14,31
+0f81ef67	ins.t %d0,%d15,1,%d14,31
+0f81ef87	and.t %d0,%d15,1,%d14,31
+0f81efa7	sh.nand.t %d0,%d15,1,%d14,31
+0f81efc7	or.and.t %d0,%d15,1,%d14,31
+0f86cecf	-
+0f86	sha %d15,0
+0fa1ef07	orn.t %d0,%d15,1,%d14,31
+0fa1ef27	sh.or.t %d0,%d15,1,%d14,31
+0fa1ef47	and.or.t %d0,%d15,1,%d14,31
+0fa1ef67	insn.t %d0,%d15,1,%d14,31
+0fa1ef87	or.t %d0,%d15,1,%d14,31
+0fa1efa7	sh.orn.t %d0,%d15,1,%d14,31
+0fa1efc7	or.or.t %d0,%d15,1,%d14,31
+0fb00b0f	-
+0fb01b0f	-
+0fc1ef07	xnor.t %d0,%d15,1,%d14,31
+0fc1ef27	sh.nor.t %d0,%d15,1,%d14,31
+0fc1ef47	and.nor.t %d0,%d15,1,%d14,31
+0fc1ef87	nor.t %d0,%d15,1,%d14,31
+0fc1efa7	sh.xnor.t %d0,%d15,1,%d14,31
+0fc1efc7	or.nor.t %d0,%d15,1,%d14,31
+0fd3df67	-
+0fd572ff	-
+0fe1ef07	xor.t %d0,%d15,1,%d14,31
+0fe1ef27	sh.andn.t %d0,%d15,1,%d14,31
+0fe1ef47	and.andn.t %d0,%d15,1,%d14,31
+0fe1ef87	andn.t %d0,%d15,1,%d14,31
+0fe1efa7	sh.xor.t %d0,%d15,1,%d14,31
+0fe1efc7	or.andn.t %d0,%d15,1,%d14,31
+0ff00f4b	-
+0ff0e58f	-
+0ff0ff4b	-
+1010074b	bmerge %d1,%d7,%d0
+1010374b	bmerge %d1,%d7,%d3
+102bba23	-
+102e0e57	-
+1040018f	shas %d1,%d1,0
+10950941	-
+109a1f4b	-
+10b6fb17	-
+10e0084b	-
+10e0d84b	-
+10f0018f	shuffle %d1,%d1,-256
+111a	-
+11275a91	-
+112fe037	imask %e1,%d14,2,15
+11377677	-
+1161a47d	-
+1168ff8f	-
+1170094b	-
+1170f94b	-
+11a0b06b	-
+11c0050f	clo %d1,%d5
+11c0b50f	-
+11ce7171	-
+11de	-
+121c	-
+12418dd7	-
+12500f4b	-
+1250ff4b	-
+1266896b	-
+12900d4b	-
+12907d4b	-
+12a6	-
+12b00a0f	-
+12b07a0f	-
+12d0f06b	dvadj %e1,%e2,%d15
+12e0	-
+1350456b	-
+13a2348f	-
+13ebf007	xor.t %d1,%d0,11,%d15,7
+13f9f18f	-
+1406	sh %d4,1
+1430b36b	-
+1486	sha %d4,1
+14b0054b	-
+14b0954b	-
+1500	-
+150c	-
+1520000f	-
+1520d00f	-
+158a	-
+15acf1ef	-
+15d0040f	-
+15d0140f	-
+15dc	-
+16000e0f	-
+16001827	sh.and.t %d1,%d8,0,%d1,12
+16005e0f	-
+1666e067	-
+1670f48f	-
+169e0337	insert %d1,%d3,%d0,13,30
+16f4b067	-
+16fa7a0f	-
+170400a7	sh.nand.t %d1,%d0,4,%d0,14
+172a	-
+1730010f	-
+1730d10f	-
+1769f567	-
+176d4a53	-
+1783e837	insert %d1,%d8,%d14,15,3
+1800018f	sh.h %d1,%d1,0
+1820018f	sha.h %d1,%d1,0
+183f9feb	-
+186a6f97	-
+186ac0d3	-
+188a81a7	sh.nand.t %d1,%d1,10,%d8,17
+188b6007	nand.t %d1,%d0,11,%d6,17
+189ef477	-
+18cc6537	-
+18d8ede7	-
+1906	sh %d9,1
+190e9a4b	-
+192df0bb	-
+195dd4b5	-
+1986	sha %d9,1
+1a46928f	-
+1a612c97	-
+1a800017	dextr %d1,%d0,%d0,%d10
+1aa0d697	-
+1ab60387	or.t %d1,%d3,22,%d0,21
+1ab71a77	-
+1ad4028f	-
+1b010a57	insert %d1,%d10,%d0,%d11,1
+1b0ff677	-
+1b1b9c6b	-
+1b400e0f	-
+1b407e0f	-
+1b49d1db	-
+1b595131	-
+1b70034b	-
+1b70f34b	-
+1b71459b	-
+1be920d7	-
+1c20030f	-
+1c20530f	-
+1c32c98f	-
+1c50f057	-
+1c706577	-
+1c809097	-
+1ca0014b	-
+1ca0714b	-
+1caee44b	-
+1cbe	-
+1ce703b7	-
+1d10a06b	crcn %d1,%d13,%d0,%d10
+1d30090f	-
+1d30990f	-
+1d50030f	-
+1d50330f	-
+1da4ee27	sh.or.t %d1,%d14,4,%d14,27
+1dae50bf	-
+1dc7e65d	-
+1de5dd77	-
+1df38337	-
+1df4afd7	-
+1e02a1d7	insert %d1,%d1,10,%d14,2
+1e06e65f	-
+1e06	sh %d14,1
+1e40080f	-
+1e40b80f	-
+1e86	sha %d14,1
+1eb36647	and.or.t %d1,%d6,19,%d6,29
+1edd0257	-
+1ee0004b	-
+1ee0504b	-
+1ee6	-
+1f0002d7	insert %d1,%d2,0,%d15,0
+1f200f0f	-
+1f20bf0f	-
+1f300a4b	-
+1f30da4b	-
+1f40006b	-
+1fa00a4b	-
+1fa03a4b	-
+1fe230d7	-
+20000d0f	sh %d2,%d13,%d0
+2000430f	sh %d2,%d3,%d4
+2000538f	sh %d2,%d3,5
+20009d0f	sh %d2,%d13,%d9
+2008613b	-
+2010430f	sha %d2,%d3,%d4
+2010434b	bmerge %d2,%d3,%d4
+2020034b	parity %d2,%d3
+2020430f	shas %d2,%d3,%d4
+2020538f	sha %d2,%d3,5
+202c758f	sha %d2,%d5,199
+2030344b	crc32 %d2,%d3,%d4
+2040538f	shas %d2,%d3,5
+2060344b	crc32.b %d2,%d3,%d4
+2070344b	crc32l.w %d2,%d3,%d4
+2080034b	unpack %e2,%d3
+2090034b	bsplit %e2,%d3
+20906acf	-
+209f7807	nand.t %d2,%d8,31,%d7,1
+20a0434b	dvinit.u %e2,%d3,%d4
+20e0038f	shuffle %d2,%d3,0
+20f35337	-
+21000c4b	-
+21009c4b	-
+2100a507	nand.t %d2,%d5,0,%d10,2
+2114f657	insert %d2,%d6,%d15,%d1,20
+21375e8f	-
+21426ad7	-
+214428f5	-
+21a00f0f	-
+21a0434b	dvinit %e2,%d3,%d4
+21a0bf0f	-
+21b0030f	clz %d2,%d3
+21bc49b1	-
+21c0030f	clo %d2,%d3
+21d0030f	cls %d2,%d3
+21feb757	-
+21ff5ca9	-
+22000b4b	-
+22009b4b	-
+2201434b	div %e2,%d3,%d4
+22056337	insert %d2,%d3,%d6,4,5
+220563b7	insert %d2,%d3,6,4,5
+220fb88f	-
+2211434b	div.u %e2,%d3,%d4
+2220034b	popcnt.w %d2,%d3
+22253037	imask %e2,%d3,4,5
+222530b7	imask %e2,3,4,5
+2231aa0f	-
+22450337	extr %d2,%d3,4,5
+22600c4b	-
+2260fc4b	-
+22650337	extr.u %d2,%d3,4,5
+227b796d	-
+2280080f	-
+22804377	dextr %d2,%d3,%d4,5
+2280580f	-
+22a0434b	dvinit.hu %e2,%d3,%d4
+22d00d0f	-
+22d09d0f	-
+22e8028f	-
+2300fed7	insert %d2,%d14,15,%d3,0
+23045307	nand.t %d2,%d3,4,%d5,6
+23045327	sh.and.t %d2,%d3,4,%d5,6
+23045347	and.and.t %d2,%d3,4,%d5,6
+23045367	ins.t %d2,%d3,4,%d5,6
+23045387	and.t %d2,%d3,4,%d5,6
+230453a7	sh.nand.t %d2,%d3,4,%d5,6
+230453c7	or.and.t %d2,%d3,4,%d5,6
+2306	sh %d3,2
+2310546b	crcn %d2,%d3,%d4,%d5
+2310b46b	crcn %d2,%d3,%d4,%d11
+2318350f	-
+23245307	orn.t %d2,%d3,4,%d5,6
+23245327	sh.or.t %d2,%d3,4,%d5,6
+23245347	and.or.t %d2,%d3,4,%d5,6
+23245367	insn.t %d2,%d3,4,%d5,6
+23245387	or.t %d2,%d3,4,%d5,6
+232453a7	sh.orn.t %d2,%d3,4,%d5,6
+232453c7	or.or.t %d2,%d3,4,%d5,6
+23445307	xnor.t %d2,%d3,4,%d5,6
+23445327	sh.nor.t %d2,%d3,4,%d5,6
+23445347	and.nor.t %d2,%d3,4,%d5,6
+23445387	nor.t %d2,%d3,4,%d5,6
+234453a7	sh.xnor.t %d2,%d3,4,%d5,6
+234453c7	or.nor.t %d2,%d3,4,%d5,6
+234b794b	-
+2351b433	-
+23630b17	-
+23645307	xor.t %d2,%d3,4,%d5,6
+23645327	sh.andn.t %d2,%d3,4,%d5,6
+23645347	and.andn.t %d2,%d3,4,%d5,6
+23645387	andn.t %d2,%d3,4,%d5,6
+236453a7	sh.xor.t %d2,%d3,4,%d5,6
+236453c7	or.andn.t %d2,%d3,4,%d5,6
+2377412f	-
+237b38a7	sh.xor.t %d2,%d8,27,%d3,6
+2386	sha %d3,2
+2392	-
+239530ed	-
+23999327	sh.and.t %d2,%d3,25,%d9,7
+23a0434b	dvinit.h %e2,%d3,%d4
+23b0034b	-
+23b0934b	-
+2400056b	pack %d2,%e4,%d5
+2400430f	sh.h %d2,%d3,%d4
+24006317	insert %d2,%d3,%d6,%e4
+24006397	insert %d2,%d3,6,%e4
+2410430f	sha.h %d2,%d3,%d4
+24253057	imask %e2,%d3,%d4,5
+242530d7	imask %e2,3,%d4,5
+242ddd8f	-
+243804cd	-
+24400317	extr %d2,%d3,%e4
+24600317	extr.u %d2,%d3,%e4
+24891b8f	-
+248c914b	-
+24a0434b	dvinit.bu %e2,%d3,%d4
+24c0090f	-
+24c0990f	-
+24d0010f	-
+24d0506b	dvadj %e2,%e4,%d5
+24d0d10f	-
+24e0506b	dvstep.u %e2,%e4,%d5
+24f0506b	dvstep %e2,%e4,%d5
+25076357	insert %d2,%d3,%d6,%d5,7
+250763d7	insert %d2,%d3,6,%d5,7
+25134617	-
+2544f0c7	or.nor.t %d2,%d0,4,%d15,10
+25460357	extr %d2,%d3,%d5,6
+25660357	extr.u %d2,%d3,%d5,6
+2580	-
+2580080f	-
+25804317	dextr %d2,%d3,%d4,%d5
+2580580f	-
+258d0f37	insert %d2,%d15,%d0,11,13
+25a0434b	dvinit.b %e2,%d3,%d4
+25d5a017	-
+25d88d25	-
+25e05227	sh.andn.t %d2,%d2,0,%d5,11
+25f1368b	-
+260b5147	and.and.t %d2,%d1,11,%d5,12
+2613c0d7	insert %d2,%d0,12,%d6,19
+26725d65	-
+26802017	dextr %d2,%d0,%d2,%d6
+268482d7	-
+26f0014b	-
+26f0d14b	-
+2710030f	-
+2710f30f	-
+272cfedd	-
+2770080f	-
+2770180f	-
+27894d07	nand.t %d2,%d13,9,%d4,15
+27a04a8f	-
+27ad6b97	-
+27c0030f	clz.h %d2,%d3
+27d0014b	-
+27d0030f	clo.h %d2,%d3
+27d0b14b	-
+27e0030f	cls.h %d2,%d3
+2800538f	sh.h %d2,%d3,5
+2806	sh %d8,2
+2820538f	sha.h %d2,%d3,5
+2886	sha %d8,2
+28b2	-
+28c00c4b	-
+28c07c4b	-
+2930020f	-
+2930320f	-
+29700767	-
+29724063	-
+2988	-
+29c0080f	-
+29c0980f	-
+2a10010f	-
+2a10510f	-
+2a400a17	extr %d2,%d10,%e10
+2a640a77	-
+2a94	-
+2afa	-
+2b10070f	-
+2b10170f	-
+2b20030f	-
+2b20b30f	-
+2b300d0f	-
+2b30bd0f	-
+2b3c	-
+2b6bed5b	-
+2bd30ec7	or.nor.t %d2,%d14,19,%d0,23
+2c0b0817	-
+2c1cea97	-
+2c40074b	-
+2c40174b	-
+2c70030f	-
+2c70930f	-
+2c7ef40f	-
+2c952a0f	-
+2cc0006b	-
+2ce00cd7	-
+2d06	sh %d13,2
+2d602177	-
+2d8311bf	-
+2d86	sha %d13,2
+2dcc4f8b	-
+2de00757	-
+2de06267	-
+2df0014b	-
+2df0f14b	-
+2e000e4b	-
+2e001e4b	-
+2e10020f	-
+2e10d20f	-
+2e70004b	-
+2e70904b	-
+2e9a27c7	or.and.t %d2,%d7,26,%d2,29
+2ebe7815	-
+2ee0060f	-
+2ee0560f	-
+2f08f68f	-
+2f200e57	-
+2f6d567d	-
+2f8c83c7	or.and.t %d2,%d3,12,%d8,31
+2fb2be8f	-
+301e6759	-
+3050070f	-
+3050170f	-
+307c646b	-
+308d00b7	insert %d3,%d0,0,1,13
+30d00e4b	-
+30d01e4b	-
+3100060f	-
+31006c87	and.t %d3,%d12,0,%d6,2
+3100f60f	-
+3120070f	-
+3120d70f	-
+3140030f	-
+3140530f	-
+32043c87	and.t %d3,%d12,4,%d3,4
+3206	sh %d2,3
+3210040f	-
+3210540f	-
+32156417	-
+3225fc77	-
+32600697	-
+32600c0f	-
+3260bc0f	-
+326f484b	-
+32750ac7	or.andn.t %d3,%d10,21,%d0,4
+3286	sha %d2,3
+334002d7	-
+33400b4b	-
+33407b4b	-
+33553363	-
+3360074b	-
+3360974b	-
+336e6bb9	-
+3390	-
+3390044b	-
+3390d44b	-
+3395ab3f	-
+3399dcd5	-
+33a0044b	dvinit.h %e3,%d4,%d0
+33a0344b	dvinit.h %e3,%d4,%d3
+34300e4b	-
+34309e4b	-
+3490e06b	-
+34b89417	-
+34c03057	-
+34c5716b	-
+34dc02b7	-
+353ec0d7	imask %e3,12,%d5,30
+3560004b	-
+3560904b	-
+35634ca7	sh.xor.t %d3,%d12,3,%d4,10
+35710b8f	-
+35839d4b	-
+35ef3877	-
+3610084b	-
+3610584b	-
+3620090f	-
+3620f90f	-
+3636f48f	-
+36900f4b	-
+3690bf4b	-
+36b0	-
+36c00a0f	-
+36c09a0f	-
+36fc317f	-
+3706	sh %d7,3
+37446047	and.nor.t %d3,%d0,4,%d6,14
+375a	-
+3786	sha %d7,3
+37a21467	insn.t %d3,%d4,2,%d1,15
+37b74795	-
+37b8	-
+37e30c17	-
+37f0010f	-
+37f0510f	-
+3800034b	-
+38000a0f	-
+3800934b	-
+38009a0f	-
+38092405	-
+3810054b	-
+3810f54b	-
+38142f95	-
+3820010f	-
+3820710f	-
+387ec321	-
+3880050f	-
+3880d50f	-
+38a00397	-
+38c8	-
+38dd0c17	-
+392ef027	sh.or.t %d3,%d0,14,%d15,18
+3950044b	-
+3950d44b	-
+39600a4b	-
+39601407	xor.t %d3,%d4,0,%d1,18
+39601a4b	-
+39809037	insert %d3,%d0,%d9,19,0
+39900f0f	-
+3990df0f	-
+39da878d	-
+39e00137	extr.u %d3,%d1,19,0
+39ef2a0f	-
+3a000b4b	-
+3a001b4b	-
+3a100a4b	-
+3a10ba4b	-
+3a20896b	-
+3a30054b	-
+3a30754b	-
+3a3c3557	-
+3a59c465	-
+3a7e	-
+3a80004b	-
+3a80b04b	-
+3abdcf8d	-
+3af0034b	-
+3af00c0f	-
+3af03c0f	-
+3af0734b	-
+3b116d57	insert %d3,%d13,%d6,%d11,17
+3b200d4b	-
+3b203d4b	-
+3b4a70b3	-
+3b4e	-
+3ba6d3fb	-
+3bd0024b	-
+3bd0724b	-
+3be4	-
+3c065367	ins.t %d3,%d3,6,%d5,24
+3c06	sh %d12,3
+3c2a2f0f	-
+3c344047	and.or.t %d3,%d0,20,%d4,24
+3c566157	-
+3c60b0d7	-
+3c86	sha %d12,3
+3cb0074b	-
+3cb0174b	-
+3ce8388f	-
+3cedae17	-
+3d20004b	-
+3d20304b	-
+3d5b0307	xnor.t %d3,%d3,27,%d0,26
+3d6e0817	-
+3d7e6017	-
+3d84	-
+3dab086b	-
+3db47f17	-
+3de627b7	-
+3e10064b	-
+3e10d64b	-
+3e138abd	-
+3e70080f	-
+3e70380f	-
+3eb4688f	-
+3ec0c017	-
+3ed50dd7	-
+3f02	-
+3f100c0f	-
+3f105c0f	-
+3f48	-
+3f52	-
+3f605f17	-
+3f60a097	-
+3f84ce71	-
+3f960667	ins.t %d3,%d6,22,%d0,31
+3fb3a1bb	-
+4020070f	shas %d4,%d7,%d0
+4020170f	shas %d4,%d7,%d1
+4066b907	xor.t %d4,%d9,6,%d11,0
+4076	-
+40ba9097	-
+40c00a4b	-
+40c0fa4b	-
+40c8f58f	-
+40f2f0b7	-
+4106	sh %d1,4
+41200b4b	-
+41205b4b	-
+4130084b	-
+4130d84b	-
+4186	sha %d1,4
+41a0034b	dvinit %e4,%d3,%d0
+41a0734b	dvinit %e4,%d3,%d7
+41f92395	-
+42285097	-
+4230014b	-
+4230b14b	-
+42400e4b	-
+4240be4b	-
+4240e06b	-
+42592829	-
+427b52e1	-
+428c	-
+42a07737	-
+4320006b	-
+4333b8a3	-
+43ae61d9	-
+43c0094b	-
+43c0594b	-
+43cd6573	-
+43d1afeb	-
+44120645	-
+44205097	-
+444e546d	-
+44583b6b	-
+44812a47	and.and.t %d4,%d10,1,%d2,9
+44867e8f	-
+4490006b	-
+44c42805	-
+44c7bf3f	-
+44d5760d	-
+45000d0f	-
+45001d0f	-
+45500c0f	-
+45501c0f	-
+4550806b	-
+4570020f	-
+4570120f	-
+457b86d5	-
+458fb097	-
+45a00b0f	-
+45a0bb0f	-
+45b00b0f	-
+45b07b0f	-
+4606	sh %d6,4
+460f60a7	sh.nand.t %d4,%d0,15,%d6,12
+462aa0a7	sh.orn.t %d4,%d0,10,%d10,12
+46405907	xnor.t %d4,%d9,0,%d5,12
+4686	sha %d6,4
+46d1cf57	-
+46da2b01	-
+47200b4b	-
+4720db4b	-
+47400f0f	-
+4740e557	-
+4740ff0f	-
+4744748f	-
+474ac397	-
+4750020f	-
+4750b20f	-
+47803b97	-
+47b1234b	-
+47d7248f	-
+47f0044b	-
+47f0944b	-
+4820014b	-
+4820114b	-
+482890b7	imask %e4,9,16,8
+4840070f	-
+4840970f	-
+48477379	-
+484b07d7	-
+4870020f	-
+48700b4b	-
+4870120f	-
+4870bb4b	-
+4886e243	-
+48ba31ed	-
+48d0094b	-
+48d0d94b	-
+48f0094b	-
+48f0f94b	-
+4931966f	-
+49445d8f	-
+4950050f	-
+4950d50f	-
+49642477	-
+4970050f	-
+4970550f	-
+49790d57	extr.u %d4,%d13,%d9,25
+49800c97	-
+49b840d7	-
+49c29057	-
+49c87837	-
+49f0064b	-
+49f028c7	or.andn.t %d4,%d8,16,%d2,19
+49f0d64b	-
+4a0a3577	-
+4a0fc137	insert %d4,%d1,%d12,20,15
+4a20014b	-
+4a20114b	-
+4a600e0f	-
+4a605e0f	-
+4a70080f	-
+4a70980f	-
+4a89dfa5	-
+4a941f87	and.t %d4,%d15,20,%d1,21
+4ab0090f	-
+4ab0190f	-
+4ac00b57	-
+4ace	-
+4ad0094b	-
+4ad00a6b	-
+4ad0194b	-
+4adfecd1	-
+4b06	sh %d11,4
+4b0e	-
+4b30084b	-
+4b30784b	-
+4b80070f	-
+4b80b70f	-
+4b86	sha %d11,4
+4bb33f13	-
+4bc5b48f	-
+4bc915b7	-
+4c002e27	sh.and.t %d4,%d14,0,%d2,24
+4c58df67	-
+4c6fe88f	-
+4c80030f	-
+4c80330f	-
+4ca00f0f	-
+4ca01f0f	-
+4cd00d4b	-
+4cd0bd4b	-
+4d100a4b	-
+4d10ba4b	-
+4d20050f	-
+4d20350f	-
+4d6c	-
+4d907b2f	-
+4dd4d56b	-
+4e14088f	-
+4e1b9f61	-
+4e24	-
+4e28	-
+4e600e0f	-
+4e603e0f	-
+4e62	-
+4e67eb8f	-
+4e6db721	-
+4e906637	insert %d4,%d6,%d6,29,16
+4eaffe67	insn.t %d4,%d14,15,%d15,29
+4ecae077	-
+4ed0054b	-
+4ed0d54b	-
+4f29fb8f	-
+4f2f2f2b	-
+4f40064b	-
+4f40164b	-
+4f4ff38f	-
+4f5c	-
+4f80000f	-
+4f80700f	-
+4fc4	-
+4fe00d0f	-
+4fe0fd0f	-
+4feb6aa1	-
+4ff0090f	-
+4ff0790f	-
+5006	sh %d0,5
+50300e4b	crc32 %d5,%d0,%d14
+50309e4b	crc32 %d5,%d9,%d14
+50606fa7	sh.xor.t %d5,%d15,0,%d6,0
+5062398f	-
+50700a4b	crc32l.w %d5,%d0,%d10
+50707a4b	crc32l.w %d5,%d7,%d10
+5086	sha %d0,5
+50a8	-
+50f0bb8f	shuffle %d5,%d11,-245
+5135c1b7	-
+5138d90f	-
+51400b4b	-
+51403b4b	-
+5140526b	-
+5152d58f	-
+51855a07	nand.t %d5,%d10,5,%d5,3
+5206	sh %d2,5
+521c6bd7	insert %d5,%d11,6,%d2,28
+522b8b15	-
+5256d409	-
+5266ac93	-
+5268	-
+527e854d	-
+5286	sha %d2,5
+5287bd97	-
+52bc5357	-
+52e0024b	-
+52e0724b	-
+52ec8127	sh.andn.t %d5,%d1,12,%d8,5
+5336	-
+534a	-
+53638b39	-
+536993db	-
+539ec007	nand.t %d5,%d0,30,%d12,7
+5410064b	-
+5410764b	-
+54200297	-
+54c00e6b	-
+54e0084b	-
+54e0d84b	-
+54f0014b	-
+54f0114b	-
+54f4788f	-
+5506	sh %d5,5
+5510084b	-
+5510584b	-
+557dbfbb	-
+5586	sha %d5,5
+55b0b007	orn.t %d5,%d0,16,%d11,11
+55c0070f	-
+55c0770f	-
+56405577	-
+56ba0857	-
+56da	-
+5700076b	pack %d5,%e7,%d7
+57828257	-
+57a00a4b	-
+57a01a4b	-
+57a038d7	-
+57defda7	sh.xnor.t %d5,%d13,30,%d15,15
+57ff7657	-
+5814	-
+58bbeb8f	-
+58c10787	nor.t %d5,%d7,1,%d0,17
+58e0034b	-
+58e00e0f	-
+58e0b34b	-
+58e0fe0f	-
+5904b68f	-
+593a0a4b	-
+59514d17	-
+59620c87	andn.t %d5,%d12,2,%d0,18
+596f2bd7	-
+5980040f	-
+5980140f	-
+5980c0b7	insert %d5,%d0,12,19,0
+599c59a7	sh.nand.t %d5,%d9,28,%d5,19
+5a06	sh %d10,5
+5a26	-
+5a406fd7	-
+5a408d67	-
+5a42	-
+5a569c69	-
+5a6001d7	-
+5a86	sha %d10,5
+5ac00d4b	-
+5ac0bd4b	-
+5ad30b87	nor.t %d5,%d11,19,%d0,21
+5adbb777	-
+5adfbc89	-
+5b1470c7	or.and.t %d5,%d0,20,%d7,22
+5b30096b	-
+5b32	-
+5b350b37	-
+5b477017	-
+5b54df8f	-
+5b60094b	-
+5b60794b	-
+5b90030f	-
+5b90130f	-
+5bc5ddc1	-
+5bcef50f	-
+5c0f5e29	-
+5c1b5777	-
+5c339c67	insn.t %d5,%d12,19,%d9,24
+5c4ab04b	-
+5c6109a7	sh.xor.t %d5,%d9,1,%d0,24
+5c900d0f	-
+5c901d0f	-
+5cab2087	or.t %d5,%d0,11,%d2,25
+5cd0030f	-
+5cd0f30f	-
+5d000d0f	-
+5d00dd0f	-
+5d32e4d7	-
+5d80064b	-
+5d80964b	-
+5d8c69d7	-
+5d93c291	-
+5da0f557	-
+5de0e457	-
+5df0080f	-
+5df0180f	-
+5e00006b	pack %d5,%e14,%d0
+5e384f17	-
+5e40a117	-
+5e8b5377	-
+5ee9b4e9	-
+5f06	sh %d15,5
+5f0cd83b	-
+5f181b17	-
+5f67b78f	-
+5f86	sha %d15,5
+5f98698f	-
+5fc0020f	-
+5fc0920f	-
+5fd5e857	-
+6000094b	-
+6000394b	-
+6040bcfd	-
+6070090f	-
+6070790f	-
+613eabb7	-
+616436f1	-
+616baaab	-
+6190024b	-
+6190324b	-
+61a5f99b	-
+61cb0ad7	-
+61d1f267	-
+61e04797	-
+61eef3af	-
+61f00d4b	-
+61f09d4b	-
+6235c54b	-
+62373937	-
+623a9317	-
+62700a0f	-
+62707a0f	-
+6280ac67	ins.t %d6,%d12,0,%d10,5
+62aa	-
+62b3678f	-
+62d00e4b	-
+62d03e4b	-
+62e0070f	-
+62e0570f	-
+6310084b	-
+6310984b	-
+6320014b	-
+6320f14b	-
+6353fb8f	-
+637d8fd1	-
+63d00d0f	-
+63d0dd0f	-
+6406	sh %d4,6
+6420000f	-
+6420f00f	-
+643073f7	-
+6440044b	-
+6440344b	-
+645c7467	-
+6470000f	-
+6470500f	-
+6486	sha %d4,6
+64c10cb7	-
+64c12197	-
+64d00a4b	-
+64d09a4b	-
+65200c4b	-
+65205c4b	-
+6520eb17	-
+656097d7	-
+65c005d7	-
+65d64417	-
+65e0060f	-
+65e0560f	-
+65f0406b	dvstep %e6,%e5,%d4
+65fff41f	-
+66300f0f	-
+6630df0f	-
+6637f6cb	-
+66400d4b	-
+66405d4b	-
+6650000f	-
+6650300f	-
+6678d68f	-
+667bf9c7	or.andn.t %d6,%d9,27,%d15,12
+668e	-
+66ba	-
+66c4cc4b	-
+66d0d76b	-
+67300a4b	-
+6730da4b	-
+67329a8f	-
+673ac397	-
+6760040f	-
+6760940f	-
+67e00b4b	-
+67e0bb4b	-
+67f0096b	-
+6805f8ef	-
+681177c7	or.and.t %d6,%d7,17,%d7,16
+68155e8f	sh.h %d6,%d14,-171
+68837017	-
+68b0040f	-
+68b0064b	-
+68b0340f	-
+68b0964b	-
+68d0080f	-
+68d0f80f	-
+68fdc0b7	-
+6906	sh %d9,6
+69196bff	-
+69300e4b	-
+69305e4b	-
+69400c4b	-
+6940fc4b	-
+694510b7	-
+69509917	-
+6986	sha %d9,6
+69ee0a1b	-
+69f00f0f	-
+69f0df0f	-
+6a106bc7	or.and.t %d6,%d11,16,%d6,20
+6a1f1987	and.t %d6,%d9,31,%d1,20
+6a2bbd57	-
+6a5aa957	-
+6ac5fb8f	-
+6ad00d0f	-
+6ad01d0f	-
+6b50006b	-
+6b810377	-
+6bf0010f	-
+6bf0110f	-
+6bfdf1c9	-
+6c02847b	-
+6c100e4b	-
+6c103e4b	-
+6c1a76d7	insert %d6,%d6,7,%d12,26
+6c4e5a8f	-
+6c5a5417	-
+6cd6fe8f	-
+6ce0040f	-
+6ce0f40f	-
+6cff3ccf	-
+6d1dfe8f	-
+6d500b4b	-
+6d509b4b	-
+6d70040f	-
+6d70140f	-
+6dd41d67	-
+6dedc685	-
+6e06	sh %d14,6
+6e17b1d3	-
+6e209f97	-
+6e568d37	-
+6e617a8f	-
+6e86d8a7	sh.nand.t %d6,%d8,6,%d13,29
+6e86	sha %d14,6
+6e88328f	-
+6e8cf767	ins.t %d6,%d7,12,%d15,29
+6e8efb77	-
+6ea01097	-
+6ee678c5	-
+6efe	-
+6f1eae67	ins.t %d6,%d14,30,%d10,30
+6f702e6b	-
+6fa0090f	-
+6fa0f90f	-
+6fa7d6b9	-
+6faab817	-
+6fbf937b	-
+6fcf12d7	-
+6fe0086b	-
+7006	sh %d0,7
+7017e977	-
+70195405	-
+701eae11	-
+7080034b	unpack %e7,%d3
+7080f34b	-
+7086	sha %d0,7
+70d73997	-
+70f723b7	-
+710ee10b	-
+7160040f	-
+7160f40f	-
+717500d7	-
+718bfe8f	-
+71d0064b	-
+71d0b64b	-
+7204c28f	-
+721ce935	-
+722027a7	sh.orn.t %d7,%d7,0,%d2,4
+72300f0f	-
+7230df0f	-
+724ad493	-
+72866a53	-
+72b6	-
+72d8	-
+7300d017	insert %d7,%d0,%d13,%e3
+7306	sh %d3,7
+7386	sha %d3,7
+73a0040f	-
+73a0f40f	-
+73bc09c7	or.or.t %d7,%d9,28,%d0,7
+740a	-
+7430050f	-
+7430d50f	-
+74452ae9	-
+74585557	-
+7460050f	-
+7460d50f	-
+74800dd7	-
+74829633	-
+749e8211	-
+74a0000f	-
+74a0900f	-
+74ee4a97	-
+7500074b	-
+7500b74b	-
+7501f8af	-
+75300c0f	-
+75301c0f	-
+75400a4b	-
+75401a4b	-
+7580cdc7	or.and.t %d7,%d13,0,%d12,11
+75848077	-
+75b3b68f	-
+75f2	-
+75fc	-
+76054097	-
+7637584b	-
+76437943	-
+7670080f	-
+7670b80f	-
+76800b4b	-
+7680fb4b	-
+768e4e27	sh.and.t %d7,%d14,14,%d4,13
+76ea	-
+770bd027	sh.and.t %d7,%d0,11,%d13,14
+7750044b	-
+7750d44b	-
+7760074b	-
+7760374b	-
+778e6227	sh.and.t %d7,%d2,14,%d6,15
+77b0024b	-
+77b00d0f	-
+77b0124b	-
+77b03d0f	-
+7806	sh %d8,7
+7808ce0f	-
+78200057	imask %e7,%d0,%d8,0
+782e	-
+783bd537	-
+78440837	extr %d7,%d8,16,4
+78500837	extr %d7,%d8,16,16
+7850084b	-
+7850984b	-
+78700837	extr.u %d7,%d8,16,16
+7886	sha %d8,7
+78994c8f	-
+78cce58f	-
+78dff0a1	-
+78e90b57	-
+78ece937	-
+78eff18f	-
+79000f0f	-
+7900df0f	-
+790b2947	and.and.t %d7,%d9,11,%d2,18
+79803579	-
+79a5164b	-
+79c35037	-
+7a372c1f	-
+7a40014b	-
+7a40f14b	-
+7a4364b7	-
+7a44119b	-
+7a4b320b	-
+7a740303	-
+7a90084b	-
+7a90b84b	-
+7a9187d7	-
+7a9b95f3	-
+7aa06c17	-
+7aa3ef8f	-
+7b00064b	-
+7b00764b	-
+7b50044b	-
+7b50b44b	-
+7b6a9747	and.andn.t %d7,%d7,10,%d9,22
+7b74	-
+7b920ad7	-
+7b9ffe8f	-
+7ba0266b	-
+7bab3c37	-
+7be0050f	-
+7be0750f	-
+7bf6cc8f	-
+7c000897	insert %d7,%d8,0,%e12
+7cd16867	-
+7cf0054b	-
+7cf0754b	-
+7d06	sh %d13,7
+7d1cf80f	-
+7d59ee8f	-
+7d86	sha %d13,7
+7d8b0887	and.t %d7,%d8,11,%d0,27
+7db8308f	-
+7dc00d0f	-
+7dc07d0f	-
+7ddeaabd	-
+7de05687	andn.t %d7,%d6,0,%d5,27
+7df153f9	-
+7e3cec8f	-
+7e4343b3	-
+7e59de25	-
+7e80024b	-
+7e800857	-
+7e80b24b	-
+7eab0427	sh.or.t %d7,%d4,11,%d0,29
+7eb00b4b	-
+7eb01b4b	-
+7f1882bf	-
+7f30060f	-
+7f30d60f	-
+7f3350d7	imask %e7,5,%d15,19
+7f38220f	-
+7f440297	-
+7f50080f	-
+7f50d80f	-
+7f60060f	-
+7f60160f	-
+7f943555	-
+804d518f	shas %d8,%d1,213
+8055ca37	-
+8078b131	-
+807c1747	and.andn.t %d8,%d7,28,%d1,0
+80a00e4b	dvinit.u %e8,%d14,%d0
+80a09e4b	dvinit.u %e8,%d14,%d9
+80b2d927	sh.or.t %d8,%d9,18,%d13,1
+80e00f0f	-
+80e01f0f	-
+80f2ee67	-
+8103e88f	-
+8130006b	-
+819de257	-
+8206	sh %d2,-8
+82098237	insert %d8,%d2,%d8,4,9
+823ba8d9	-
+8240090f	-
+8240790f	-
+82650407	xor.t %d8,%d4,5,%d0,4
+826765fb	-
+82800057	-
+8286	sha %d2,-8
+828d2315	-
+82c00c0f	-
+82c01c0f	-
+82c0f217	-
+82d0	-
+82fad289	-
+832837b7	-
+832aa567	insn.t %d8,%d5,10,%d10,6
+83400f0f	-
+83403f0f	-
+83500f4b	-
+83501f4b	-
+83600d0f	-
+8360fd0f	-
+8370060f	-
+8370360f	-
+83800f0f	-
+83805f0f	-
+83806f0f	-
+8390126b	-
+8396f48f	-
+840010d7	insert %d8,%d0,1,%d4,0
+8419f7b9	-
+8480090f	-
+84800f4b	-
+84805f4b	-
+8480990f	-
+8480e06b	-
+84c09097	-
+84db8b6b	-
+855d2599	-
+85a00f4b	dvinit.b %e8,%d15,%d0
+85a03f4b	dvinit.b %e8,%d15,%d3
+85d1938f	-
+85ede3d7	-
+85fa3fb7	-
+86002097	insert %d8,%d0,2,%e6
+8646	-
+8680796b	-
+86e8	-
+86fb8797	-
+86fe788f	-
+8706	sh %d7,-8
+8740024b	-
+8740524b	-
+8764798f	-
+876ef94b	-
+8770044b	-
+8770144b	-
+87800b4b	-
+87801b4b	-
+87825287	and.t %d8,%d2,2,%d5,15
+8786	sha %d7,-8
+879e6955	-
+879fe85f	-
+879fef8f	-
+87c00f4b	-
+87c0bf4b	-
+87e0060f	cls.h %d8,%d6
+87e0160f	-
+8840054b	-
+8840b54b	-
+886b8e0f	-
+88870663	-
+8890046b	-
+8890054b	-
+8890554b	-
+8893ee07	nand.t %d8,%d14,19,%d14,17
+889a0197	-
+88b53b0d	-
+88c043c7	or.nor.t %d8,%d3,0,%d4,17
+89096caf	-
+8910010f	-
+8910310f	-
+891600d7	insert %d8,%d0,0,%d9,22
+892c	-
+8966	-
+8980006b	-
+89a8e73d	-
+89ad7b8f	-
+89b327df	-
+89c0024b	-
+89c0324b	-
+89e730b7	-
+8a8cc62d	-
+8abfbd39	-
+8ac20c27	sh.nor.t %d8,%d12,2,%d0,21
+8b2db88f	-
+8b4a1e37	-
+8b5bb947	and.nor.t %d8,%d9,27,%d11,22
+8b7eacb7	-
+8b9ab68f	-
+8bfd5a87	andn.t %d8,%d10,29,%d5,23
+8c06	sh %d12,-8
+8c45a0b7	-
+8c70084b	-
+8c70184b	-
+8c86	sha %d12,-8
+8c8b2217	-
+8ca0006b	-
+8cd05d37	-
+8d406b97	-
+8d60084b	-
+8d60b847	and.andn.t %d8,%d8,0,%d11,26
+8d60b84b	-
+8d79f38f	-
+8d80010f	-
+8d80d10f	-
+8d900b4b	-
+8d903b4b	-
+8d98	-
+8dbb9ec7	or.or.t %d8,%d14,27,%d9,27
+8de00a17	-
+8de00c0f	-
+8de0dc0f	-
+8ded8097	-
+8e1aa35f	-
+8e50014b	-
+8e50514b	-
+8e7cd027	sh.andn.t %d8,%d0,28,%d13,28
+8ec0014b	-
+8ec0514b	-
+8ef0	-
+8ef0000f	-
+8ef0300f	-
+8ef0d98f	-
+8f004c17	insert %d8,%d12,%d4,%e15
+8f06	sh %d15,-8
+8f40080f	-
+8f40580f	-
+8f598a1d	-
+8f60054b	-
+8f60056b	-
+8f60354b	-
+8f617ff7	-
+8f7bc267	-
+8f86	sha %d15,-8
+8fabb4df	-
+8fc01fe5	-
+9000e00f	sh %d9,%d0,%d14
+9001f48f	sh %d9,%d4,31
+900dfb6b	-
+9010e00f	sha %d9,%d0,%d14
+9010e04b	bmerge %d9,%d0,%d14
+9020e00f	shas %d9,%d0,%d14
+9021f48f	sha %d9,%d4,31
+90300e4b	crc32 %d9,%d0,%d14
+9041f48f	shas %d9,%d4,31
+90600e4b	crc32.b %d9,%d0,%d14
+90700e4b	crc32l.w %d9,%d0,%d14
+90976d4b	-
+90b0010f	-
+90b0f10f	-
+90d12d49	-
+90f8e0a7	sh.xor.t %d9,%d0,24,%d14,1
+90fff48f	shuffle %d9,%d4,-1
+9106	sh %d1,-7
+91583e97	-
+91600d4b	-
+91601d4b	-
+9186	sha %d1,-7
+91ac2057	-
+91da0137	extr %d9,%d1,3,26
+92200e0f	-
+9220fe0f	-
+9228df8f	-
+92380d97	-
+92700f4b	-
+9270df4b	-
+92a04a47	and.or.t %d9,%d10,0,%d4,5
+92a4bc51	-
+92cf4167	-
+92f0074b	-
+92f0f74b	-
+9320060f	-
+9320960f	-
+932f65bd	-
+9370004b	-
+9370104b	-
+93a4628f	-
+93c00817	-
+93e6fc6f	-
+9400e00f	sh.h %d9,%d0,%d14
+9410e00f	sha.h %d9,%d0,%d14
+9440030f	-
+9440930f	-
+9470004b	-
+9470b04b	-
+949a0e17	-
+94bcfd8f	-
+94c0044b	-
+94c0d44b	-
+94f3a087	andn.t %d9,%d0,19,%d10,9
+9522	-
+952ca8f3	-
+9560050f	-
+9560350f	-
+95800e4b	-
+9580be4b	-
+95b14bd7	-
+95c05e57	-
+95cd9c13	-
+95eb608f	-
+9600084b	-
+9600b84b	-
+9606	sh %d6,-7
+96300f4b	-
+96307f4b	-
+96500f4b	-
+96509f4b	-
+966e	-
+9686	sha %d6,-7
+96c9f88f	-
+96ca4357	-
+96e0050f	-
+96e0a017	-
+96e0d50f	-
+96f18b37	-
+97041613	-
+97400897	-
+9743a377	-
+97825377	-
+9790014b	-
+9790030f	-
+9790714b	-
+9790d30f	-
+97aa8d0f	-
+97ed758f	-
+97f00d27	sh.andn.t %d9,%d13,16,%d0,15
+9800f48f	sh.h %d9,%d4,15
+98160f97	-
+9820f48f	sha.h %d9,%d4,15
+983c150f	-
+984158c3	-
+98615001	-
+986dc6d7	-
+98942173	-
+98a0034b	-
+98a0b34b	-
+98cc921d	-
+98e2a017	-
+992493d5	-
+99600d0f	-
+99601057	-
+99609d0f	-
+997ee48f	-
+99900e4b	-
+9990fe4b	-
+99a00f0f	-
+99a0df0f	-
+99c8baff	-
+99f6	-
+9a1e58b7	insert %d9,%d8,5,20,30
+9a200c0f	-
+9a209c0f	-
+9a40030f	-
+9a40930f	-
+9a4a3137	-
+9a4c	-
+9a500f0f	-
+9a501f0f	-
+9afe764d	-
+9b01ff8f	-
+9b06	sh %d11,-7
+9b15cb67	ins.t %d9,%d11,21,%d12,22
+9b40034b	-
+9b40734b	-
+9b86	sha %d11,-7
+9ba00057	-
+9bc00e4b	-
+9bc05e4b	-
+9c10	-
+9c10070f	-
+9c10f70f	-
+9c30044b	-
+9c30744b	-
+9c3ff057	imask %e9,%d15,%d12,31
+9c64b557	-
+9c652877	-
+9c66d977	-
+9c6aa555	-
+9c821067	ins.t %d9,%d0,2,%d1,25
+9ca7f59f	-
+9cd10437	extr %d9,%d4,25,17
+9d100e0f	-
+9d10fe0f	-
+9d300c4b	-
+9d30fc4b	-
+9d40054b	-
+9d40090f	-
+9d40354b	-
+9d40d90f	-
+9d519d6d	-
+9d55bd87	nor.t %d9,%d13,21,%d11,26
+9d7f9057	-
+9dc00cd7	-
+9dc2e3d1	-
+9dd00f4b	-
+9dd0bf4b	-
+9ddcc197	-
+9dfcba5b	-
+9e30	-
+9e4040d7	-
+9ea88b4f	-
+9ec1ff8f	-
+9ed41a03	-
+9f5cf141	-
+9fa4	-
+9fd0020f	-
+9fd0320f	-
+9fe8e7c5	-
+9ff425b7	-
+a006	sh %d0,-6
+a02ca7cb	-
+a040	-
+a040074b	-
+a0400c0f	-
+a0404637	-
+a0407c0f	-
+a040f74b	-
+a060506b	-
+a086	sha %d0,-6
+a0add58f	-
+a0c5be67	-
+a0e021b7	-
+a0f0054b	-
+a0f0f54b	-
+a1181377	-
+a1500c0f	-
+a1503c0f	-
+a15b6921	-
+a1608897	-
+a160b36b	-
+a18f0957	-
+a196e0a7	sh.nand.t %d10,%d0,22,%d14,3
+a1b0026b	-
+a2410817	-
+a254	-
+a26f38c3	-
+a2800b4b	-
+a280bb4b	-
+a2a0050f	-
+a2a0b50f	-
+a2bb83d7	-
+a2dae097	-
+a2f954ab	-
+a3015881	-
+a304798f	-
+a319d667	ins.t %d10,%d6,25,%d13,6
+a330020f	-
+a330044b	-
+a330320f	-
+a330544b	-
+a330c14f	-
+a34c1437	-
+a37692d3	-
+a380094b	-
+a380f94b	-
+a3b0090f	-
+a3b0990f	-
+a3b8d5d7	-
+a3cc	-
+a3d4988f	-
+a3e00c4b	-
+a3e07c4b	-
+a4900b4b	-
+a490db4b	-
+a4a691b7	-
+a4a75ac1	-
+a4fd788f	-
+a5053987	and.t %d10,%d9,5,%d3,10
+a506	sh %d5,-6
+a53b26b5	-
+a540006b	-
+a586	sha %d5,-6
+a5872d45	-
+a5a0086b	-
+a5e6a917	-
+a680080f	-
+a680780f	-
+a6a00a4b	-
+a6a05a4b	-
+a6c00a4b	-
+a6c03a4b	-
+a6c1030f	-
+a6d6	-
+a6e7278f	-
+a6f0060f	-
+a6f0b60f	-
+a779bf77	-
+a80d0dd7	insert %d10,%d13,0,%d8,13
+a872	-
+a87a	-
+a89b80d7	-
+a89fa717	-
+a8c00d0f	-
+a8c01d0f	-
+a910006b	crcn %d10,%d9,%d0,%d0
+a9100d4b	-
+a9101d4b	-
+a91f0757	insert %d10,%d7,%d0,%d9,31
+a939d7e5	-
+a9640997	-
+a97e0ad7	-
+a9a4a8ab	-
+aa06	sh %d10,-6
+aa4a80a7	sh.xnor.t %d10,%d0,10,%d8,20
+aa600c17	extr.u %d10,%d12,%e10
+aa86	sha %d10,-6
+aaa2d819	-
+aac0010f	-
+aac0110f	-
+aac4418f	-
+aafd2a97	-
+ab0c3337	insert %d10,%d3,%d3,22,12
+ab61d997	-
+ab70006b	-
+ab902c67	ins.t %d10,%d12,16,%d2,23
+aba0000f	-
+aba0500f	-
+abbff18f	-
+abf00c4b	-
+abf03c4b	-
+ac04	-
+ac1658e3	-
+ac20004b	-
+ac20904b	-
+ac3bb18f	-
+ac50044b	-
+ac50d44b	-
+ac60040f	-
+ac60540f	-
+ac8c71b7	insert %d10,%d1,7,25,12
+acc00a0f	-
+acc00b4b	-
+acc03b4b	-
+acc09a0f	-
+ad000f4b	-
+ad005f4b	-
+ad30a06b	-
+ad6794e3	-
+ad8204c7	or.and.t %d10,%d4,2,%d0,27
+ada0040f	-
+ada0140f	-
+ada98c17	-
+add0567f	-
+ade96e59	-
+ae200f17	-
+ae300e4b	-
+ae301e4b	-
+aeb0080f	-
+aeb0f80f	-
+af06	sh %d15,-6
+af2000d7	imask %e10,0,%d15,0
+af49b19d	-
+af6bec4d	-
+af6c501d	-
+af86	sha %d15,-6
+b0020db7	insert %d11,%d13,0,0,2
+b036b251	-
+b046f087	nor.t %d11,%d0,6,%d15,0
+b0512c57	-
+b060034b	crc32.b %d11,%d0,%d3
+b060334b	crc32.b %d11,%d3,%d3
+b06c0647	and.andn.t %d11,%d6,12,%d0,0
+b06e1d6b	-
+b08647a9	-
+b08cb377	-
+b090040f	-
+b090054b	bsplit %e11,%d5
+b090740f	-
+b090754b	-
+b0a0030f	-
+b0a06017	-
+b0a0d30f	-
+b0a71e69	-
+b0b00a4b	-
+b0b0fa4b	-
+b0c01627	sh.nor.t %d11,%d6,0,%d1,1
+b0e0fc97	-
+b1039249	-
+b110080f	-
+b110180f	-
+b14c061b	-
+b150074b	-
+b150b74b	-
+b16abe0f	-
+b1a0d467	insn.t %d11,%d4,0,%d13,3
+b1b0040f	clz %d11,%d4
+b1b0d40f	-
+b1e0054b	-
+b1e00e0f	-
+b1e09e0f	-
+b1e0b54b	-
+b1f8de57	-
+b210096b	crcn %d11,%d2,%d9,%d0
+b21bbe4f	-
+b27b4a6b	-
+b27ff58f	-
+b2993077	-
+b2f0070f	-
+b2f0170f	-
+b3004c77	dextr %d11,%d12,%d4,6
+b358	-
+b38701b7	insert %d11,%d1,0,7,7
+b38b56a5	-
+b3a00e17	-
+b3c0	-
+b3c01c97	-
+b406	sh %d4,-5
+b41e8f67	ins.t %d11,%d15,30,%d8,8
+b460b899	-
+b486	sha %d4,-5
+b489e0ef	-
+b4ae	-
+b4c5ff11	-
+b4f056b7	-
+b4f2eec1	-
+b50a70b7	insert %d11,%d0,7,10,10
+b530094b	-
+b530b94b	-
+b53afd8f	-
+b5751e4b	-
+b5900b4b	-
+b590db4b	-
+b5a00ed7	-
+b5c2628f	-
+b5e090d7	-
+b5f0074b	-
+b5f0374b	-
+b603af3b	-
+b6100f0f	-
+b6109f0f	-
+b651e08f	-
+b660020f	-
+b6600e4b	-
+b660be4b	-
+b660f20f	-
+b66a	-
+b6b0070f	-
+b6b0970f	-
+b6d5e6df	-
+b6ec	-
+b7607017	-
+b7f8218f	-
+b801e5f3	-
+b8101047	and.and.t %d11,%d0,16,%d1,16
+b816086b	-
+b8300e4b	-
+b830de4b	-
+b860024b	-
+b860124b	-
+b8800d4b	-
+b880fd4b	-
+b8ca	-
+b8d205a7	sh.xnor.t %d11,%d5,18,%d0,17
+b8f3b06b	-
+b8f63b17	-
+b9000d4b	-
+b9003d4b	-
+b906	sh %d9,-5
+b920010f	-
+b920110f	-
+b9290747	and.or.t %d11,%d7,9,%d0,18
+b9700d4b	-
+b9703d4b	-
+b986	sha %d9,-5
+b9910647	and.and.t %d11,%d6,17,%d0,19
+b9a0094b	-
+b9a0394b	-
+b9b0070f	-
+b9b08a6b	-
+b9b0f70f	-
+b9caf68f	-
+b9e0054b	-
+b9e0754b	-
+ba1ef78f	-
+ba403097	-
+bac9bc37	-
+bae0014b	-
+bae0314b	-
+bb209197	-
+bb75fc9d	-
+bbb595e7	-
+bbb674a7	sh.orn.t %d11,%d4,22,%d7,23
+bbc00497	-
+bbd0050f	-
+bbd0950f	-
+bbd8aab7	-
+bc002a6b	-
+bd81fc4b	-
+bd90000f	-
+bd90100f	-
+bdc00b4b	-
+bdc05b4b	-
+be06	sh %d14,-5
+be0e2927	sh.and.t %d11,%d9,14,%d2,28
+be3d03d7	-
+be86	sha %d14,-5
+bea00e4b	-
+bea0fe4b	-
+bec2cf0f	-
+bf00054b	-
+bf000a0f	-
+bf00554b	-
+bf00da0f	-
+bf10044b	-
+bf10344b	-
+bf5b4457	-
+bfc4f88f	-
+bfcc3d97	-
+bfe0084b	-
+bfe0984b	-
+bfffa037	-
+c00dc337	insert %d12,%d3,%d12,0,13
+c010010f	sha %d12,%d1,%d0
+c010d10f	sha %d12,%d1,%d13
+c011eceb	-
+c028d217	-
+c030070f	-
+c030770f	-
+c080000f	-
+c080d00f	-
+c083db1f	-
+c0c40861	-
+c0c90bd7	-
+c0e0b057	-
+c110034b	-
+c110f34b	-
+c1120017	-
+c1319317	-
+c13f69c9	-
+c1c0004b	-
+c1c0d04b	-
+c1e65a83	-
+c2527b8f	-
+c27f7e19	-
+c2af3087	or.t %d12,%d0,15,%d3,5
+c2c0064b	-
+c2c0f64b	-
+c300f06b	-
+c306	sh %d3,-4
+c386	sha %d3,-4
+c3d00d4b	-
+c3d05d4b	-
+c400080f	sh.h %d12,%d8,%d0
+c400380f	sh.h %d12,%d8,%d3
+c410030f	sha.h %d12,%d3,%d0
+c410930f	sha.h %d12,%d3,%d9
+c416	-
+c421acf5	-
+c43a	-
+c4500e4b	-
+c4501e4b	-
+c4516e77	-
+c460014b	-
+c460114b	-
+c465fcdb	-
+c48e8f7f	-
+c490050f	-
+c490950f	-
+c4a671ad	-
+c4b00a0f	-
+c4b03a0f	-
+c4e00c0f	-
+c4e09c0f	-
+c5063f3f	-
+c530ffe9	-
+c540030f	-
+c540530f	-
+c556	-
+c57fec8f	-
+c584e7fb	-
+c588b757	-
+c59c688f	-
+c5c6	-
+c5f0040f	-
+c5f0340f	-
+c6451e09	-
+c64d0267	-
+c660c557	-
+c66fb3f5	-
+c6ca72a3	-
+c6ce0577	-
+c6d0064b	-
+c6d0f64b	-
+c6dd3f17	-
+c6e00d4b	-
+c6e05d4b	-
+c769bd57	-
+c7779d0f	-
+c7c075a7	sh.xnor.t %d12,%d5,0,%d7,15
+c7d0090f	clo.h %d12,%d9
+c7d0b90f	-
+c806	sh %d8,-4
+c811a99f	-
+c837dae1	-
+c859bbdd	-
+c87c	-
+c886	sha %d8,-4
+c890090f	-
+c890f90f	-
+c8a0050f	-
+c8a0350f	-
+c8a869d7	-
+c8d4eb97	-
+c8de9a61	-
+c8f6d743	-
+c9253897	-
+c9460897	-
+c999fcad	-
+c9d0050f	-
+c9d00e4b	-
+c9d0150f	-
+c9d03e4b	-
+c9e6e78f	-
+ca000d0f	-
+ca003d0f	-
+ca08188d	-
+ca20892d	-
+caa00d0f	-
+caa01d0f	-
+cabc	-
+cac00697	-
+caf0696b	-
+cb03bea3	-
+cb100f4b	-
+cb103f4b	-
+cb2a0e17	-
+cb70ca6b	-
+cb9e	-
+cbd4	-
+cbe18c37	-
+cc10e96b	crcn %d12,%d12,%d9,%d14
+cc1adb6b	-
+cc300c0f	-
+cc309c0f	-
+cc584aa9	-
+cca08a07	orn.t %d12,%d10,0,%d8,25
+cca45097	-
+ccb0010f	-
+ccb0710f	-
+ccc010b7	-
+cd06	sh %d13,-4
+cd20c227	sh.or.t %d12,%d2,0,%d12,26
+cd349ff9	-
+cd86	sha %d13,-4
+cd96e6ed	-
+cd9b958f	-
+cda0a057	-
+cda0c2fd	-
+cda0fc6b	-
+cdb0050f	-
+cdb0d50f	-
+cde0044b	-
+cde0144b	-
+ce0ef3a7	sh.nand.t %d12,%d3,14,%d15,28
+ce2126d7	-
+ce6cf65d	-
+ce86ab17	-
+ce900d0f	-
+ce905d0f	-
+cf200c4b	-
+cf207c4b	-
+cf21537d	-
+cf4cad8f	-
+cf708341	-
+cf800f4b	-
+cf807f4b	-
+cf900e0f	-
+cf90be0f	-
+cfc5b067	-
+cfd0006b	dvadj %e12,%e15,%d0
+cfe6d057	-
+cff3466f	-
+d017f48f	sh %d13,%d4,-129
+d03c396b	-
+d06cab93	-
+d096	-
+d0a8cd97	-
+d0c8c0d7	-
+d1170027	sh.and.t %d13,%d0,23,%d0,2
+d12da077	-
+d170066b	-
+d180080f	-
+d180f80f	-
+d1a19f97	-
+d1c2ee8f	-
+d1d6e36b	-
+d2000a0f	-
+d200fa0f	-
+d206	sh %d2,-3
+d20bad97	-
+d2440827	sh.nor.t %d13,%d8,4,%d0,4
+d250070f	-
+d250170f	-
+d286	sha %d2,-3
+d2a304a7	sh.orn.t %d13,%d4,3,%d0,5
+d2b00f4b	-
+d2b07f4b	-
+d2dc4183	-
+d2e00297	-
+d2e2	-
+d310090f	-
+d310f90f	-
+d31e	-
+d390050f	-
+d390950f	-
+d3a2e067	insn.t %d13,%d0,2,%d14,7
+d3b87e29	-
+d3e00e0f	-
+d3e0fe0f	-
+d3ee	-
+d3f00d4b	-
+d3f0dd4b	-
+d41afa8f	-
+d4200c4b	-
+d4201c4b	-
+d44c0a57	extr %d13,%d10,%d4,12
+d464	-
+d4739ed9	-
+d479fb8f	-
+d4a00f17	-
+d4f00e0f	-
+d4f0de0f	-
+d520bfb7	-
+d55c0727	sh.nor.t %d13,%d7,28,%d0,10
+d5c0064b	-
+d5c0964b	-
+d600f78f	-
+d6260567	insn.t %d13,%d5,6,%d0,12
+d6407057	-
+d6519bc9	-
+d6900f0f	-
+d6903f0f	-
+d6a2	-
+d6bf092b	-
+d700094b	-
+d7006d57	insert %d13,%d13,%d6,%d7,0
+d700d94b	-
+d706	sh %d7,-3
+d710ff8f	-
+d7203187	or.t %d13,%d1,0,%d3,14
+d7229d6b	-
+d72bb87b	-
+d75859d7	-
+d7614af9	-
+d786	sha %d7,-3
+d7c00f0f	clz.h %d13,%d15
+d7c0df0f	-
+d7ecdf79	-
+d8005c97	insert %d13,%d12,5,%e8
+d8008057	insert %d13,%d0,%d8,%d8,0
+d8600e0f	-
+d8607e0f	-
+d868968f	-
+d86f2a2b	-
+d8ea0157	-
+d8f0080f	-
+d8f0b80f	-
+d910d087	and.t %d13,%d0,16,%d13,18
+d9196fb7	insert %d13,%d15,6,18,25
+d934	-
+d95d1985	-
+d98080d7	-
+d9d54835	-
+daa0	-
+daa00f4b	-
+daa0bf4b	-
+dabe1f97	-
+daeda18f	-
+db28c271	-
+db38	-
+db470f47	and.nor.t %d13,%d15,7,%d0,22
+db606dd7	-
+db65ad8f	-
+db6e8eb3	-
+db70080f	-
+db70580f	-
+dba0054b	-
+dba0754b	-
+dbe48077	-
+dc06dc8f	-
+dc06	sh %d12,-3
+dc1afe57	insert %d13,%d14,%d15,%d12,26
+dc50070f	-
+dc50b70f	-
+dc80004b	-
+dc80304b	-
+dc86	sha %d12,-3
+dca460d7	-
+dca4f18f	-
+dcc0c06b	-
+dce00a4b	-
+dce03a4b	-
+dd70a9b1	-
+dd890447	and.and.t %d13,%d4,9,%d0,27
+dd986765	-
+ddb31977	-
+ddd0010f	-
+ddd0310f	-
+ddf6888f	-
+de07e057	insert %d13,%d0,%d14,%d14,7
+de1f3591	-
+de20004b	-
+de20104b	-
+de30040f	-
+de30540f	-
+de40074b	-
+de40974b	-
+de50090f	-
+de50538f	-
+de50f90f	-
+de676bcd	-
+de70206b	-
+de872507	nand.t %d13,%d5,7,%d2,29
+dec00b0f	-
+dec0fb0f	-
+def0004b	-
+def0704b	-
+df50084b	-
+df50384b	-
+df70020f	-
+df70520f	-
+df78	-
+df855047	and.and.t %d13,%d0,5,%d5,31
+dfb00057	-
+dfb0084b	-
+dfb0784b	-
+dfd0094b	-
+dfd0d94b	-
+e044	-
+e0500a4b	-
+e050ba4b	-
+e080004b	unpack %e14,%d0
+e090004b	bsplit %e14,%d0
+e0a0104b	dvinit.u %e14,%d0,%d1
+e0c0000f	-
+e0c0500f	-
+e0d0106b	dvadj %e14,%e0,%d1
+e0e0006b	dvstep.u %e14,%e0,%d0
+e0e0106b	dvstep.u %e14,%e0,%d1
+e0f00a0f	-
+e0f0106b	dvstep %e14,%e0,%d1
+e0f07a0f	-
+e106	sh %d1,-2
+e1177c2f	-
+e11ab2b7	insert %d14,%d2,11,2,26
+e170060f	-
+e170160f	-
+e186	sha %d1,-2
+e190010f	-
+e190b10f	-
+e19b0e07	nand.t %d14,%d14,27,%d0,3
+e1a0104b	dvinit %e14,%d0,%d1
+e1acbf8f	-
+e1d00f0f	cls %d14,%d15
+e1d0bf0f	-
+e1e1dc8f	-
+e201104b	div %e14,%d0,%d1
+e20dc177	-
+e211104b	div.u %e14,%d0,%d1
+e2900c0f	-
+e290bc0f	-
+e2a00f4b	dvinit.hu %e14,%d15,%d0
+e2a0104b	dvinit.hu %e14,%d0,%d1
+e2a03f4b	dvinit.hu %e14,%d15,%d3
+e2a05e77	-
+e2d939b5	-
+e2e0d06b	dvstep.u %e14,%e2,%d13
+e2f28047	and.andn.t %d14,%d0,18,%d8,5
+e321204b	-
+e32b7253	-
+e32c02b7	-
+e338928f	-
+e33e	-
+e3a0104b	dvinit.h %e14,%d0,%d1
+e4328197	-
+e4800a6b	-
+e4889027	sh.and.t %d14,%d0,8,%d9,9
+e49dd067	ins.t %d14,%d0,29,%d13,9
+e4a0104b	dvinit.bu %e14,%d0,%d1
+e4c5c14b	-
+e4ce768f	-
+e4d1bcc5	-
+e5000a17	insert %d14,%d10,%d0,%e5
+e5085047	and.and.t %d14,%d0,8,%d5,10
+e520406b	-
+e550064b	-
+e550764b	-
+e5a0104b	dvinit.b %e14,%d0,%d1
+e5b0094b	-
+e5b0794b	-
+e5c00d87	nor.t %d14,%d13,0,%d0,11
+e5c2	-
+e5d00b4b	-
+e5d0bb4b	-
+e5d28c8f	-
+e5ef78a7	sh.xor.t %d14,%d8,15,%d7,11
+e5f0a169	-
+e5f90637	extr.u %d14,%d6,11,25
+e606	sh %d6,-2
+e607ca9d	-
+e608	-
+e6200017	-
+e686	sha %d6,-2
+e68afb8f	-
+e6ee6fe3	-
+e720040f	-
+e720140f	-
+e72090c7	or.or.t %d14,%d0,0,%d9,14
+e780000f	-
+e780d00f	-
+e780dcd7	-
+e7c0d36b	-
+e7e05357	-
+e8056477	-
+e810090f	-
+e810790f	-
+e820da8f	sha.h %d14,%d10,13
+e842fe8f	-
+e8815057	-
+e889c66b	-
+e8ac	-
+e8aef303	-
+e8c42c07	xnor.t %d14,%d12,4,%d2,17
+e91134e7	-
+e9163239	-
+e920094b	-
+e920d94b	-
+e92cac89	-
+e940030f	-
+e940930f	-
+e943ef67	-
+e96d2eb7	-
+e9acad77	-
+ea30010f	-
+ea30710f	-
+ea80070f	-
+ea80170f	-
+ea90010f	-
+ea90510f	-
+ea9c	-
+eab0006b	-
+eab0074b	-
+eab0974b	-
+eae0000f	-
+eae0d00f	-
+eb06	sh %d11,-2
+eb405017	-
+eb68eb57	-
+eb86	sha %d11,-2
+ebb00d4b	-
+ebb07d4b	-
+ebe00c4b	-
+ebe0dc4b	-
+ec00004b	-
+ec000f0f	-
+ec00104b	-
+ec005f0f	-
+ec30500f	-
+ec412017	-
+ec60004b	-
+ec60104b	-
+ec8dd887	and.t %d14,%d8,13,%d13,25
+ec900c4b	-
+ec905c4b	-
+ec93618f	-
+ed2f0d77	-
+ed80a157	-
+ed8a9751	-
+eda0064b	-
+eda0964b	-
+edb0014b	-
+edb0b14b	-
+edbb0507	orn.t %d14,%d5,27,%d0,27
+edf6ef8f	-
+ee020fb7	insert %d14,%d15,0,28,2
+ee031e9f	-
+ee306b8f	-
+ee55c381	-
+ee80000f	-
+ee80b00f	-
+ee900c4b	-
+ee907c4b	-
+eea00c0f	-
+eea09c0f	-
+eeb0b517	-
+eedf7775	-
+ef210057	imask %e14,%d0,%d15,1
+ef2100d7	imask %e14,0,%d15,1
+ef400857	extr %d14,%d8,%d15,0
+ef599007	xnor.t %d14,%d0,25,%d9,30
+ef70084b	-
+ef70584b	-
+ef90074b	-
+ef90974b	-
+efa003b7	-
+efa10037	imask %e14,%d0,31,1
+efa100b7	imask %e14,0,31,1
+efb02017	-
+f000016b	pack %d15,%e0,%d1
+f000ff0f	sh %d15,%d15,%d15
+f006	sh %d0,-1
+f010e16b	crcn %d15,%d0,%d1,%d14
+f010ff0f	sha %d15,%d15,%d15
+f010ff4b	bmerge %d15,%d15,%d15
+f01f1007	nand.t %d15,%d0,31,%d1,0
+f01f1027	sh.and.t %d15,%d0,31,%d1,0
+f01f1047	and.and.t %d15,%d0,31,%d1,0
+f01f1067	ins.t %d15,%d0,31,%d1,0
+f01f1087	and.t %d15,%d0,31,%d1,0
+f01f10a7	sh.nand.t %d15,%d0,31,%d1,0
+f01f10c7	or.and.t %d15,%d0,31,%d1,0
+f01ff08f	sh %d15,%d0,-1
+f020004b	parity %d15,%d0
+f020ff0f	shas %d15,%d15,%d15
+f030ff4b	crc32 %d15,%d15,%d15
+f03f1007	orn.t %d15,%d0,31,%d1,0
+f03f1027	sh.or.t %d15,%d0,31,%d1,0
+f03f1047	and.or.t %d15,%d0,31,%d1,0
+f03f1067	insn.t %d15,%d0,31,%d1,0
+f03f1087	or.t %d15,%d0,31,%d1,0
+f03f10a7	sh.orn.t %d15,%d0,31,%d1,0
+f03f10c7	or.or.t %d15,%d0,31,%d1,0
+f03ff08f	sha %d15,%d0,-1
+f05f1007	xnor.t %d15,%d0,31,%d1,0
+f05f1027	sh.nor.t %d15,%d0,31,%d1,0
+f05f1047	and.nor.t %d15,%d0,31,%d1,0
+f05f1087	nor.t %d15,%d0,31,%d1,0
+f05f10a7	sh.xnor.t %d15,%d0,31,%d1,0
+f05f10c7	or.nor.t %d15,%d0,31,%d1,0
+f05ff08f	shas %d15,%d0,-1
+f0600c57	extr.u %d15,%d12,%d0,0
+f060ff4b	crc32.b %d15,%d15,%d15
+f070ff4b	crc32l.w %d15,%d15,%d15
+f07f1007	xor.t %d15,%d0,31,%d1,0
+f07f1027	sh.andn.t %d15,%d0,31,%d1,0
+f07f1047	and.andn.t %d15,%d0,31,%d1,0
+f07f1087	andn.t %d15,%d0,31,%d1,0
+f07f10a7	sh.xor.t %d15,%d0,31,%d1,0
+f07f10c7	or.andn.t %d15,%d0,31,%d1,0
+f086	sha %d0,-1
+f0d3c087	nor.t %d15,%d0,19,%d12,1
+f0e1b08f	shuffle %d15,%d0,27
+f130080f	-
+f130780f	-
+f13ea58f	-
+f143a0c3	-
+f15f0057	extr %d15,%d0,%d1,31
+f17f0057	extr.u %d15,%d0,%d1,31
+f180094b	-
+f180994b	-
+f18404e1	-
+f1867add	-
+f1b0000f	clz %d15,%d0
+f1b00b4b	-
+f1b09b4b	-
+f1bbd7b7	-
+f1c0000f	clo %d15,%d0
+f1c04657	-
+f1d0000f	cls %d15,%d0
+f1f0080f	-
+f1f0780f	-
+f20271cd	-
+f210084b	-
+f210184b	-
+f220004b	popcnt.w %d15,%d0
+f2200c4b	popcnt.w %d15,%d12
+f2201c4b	-
+f2235017	-
+f28bda8f	-
+f2d0788f	-
+f2e53367	-
+f2fd010b	-
+f300014b	-
+f300314b	-
+f3424097	-
+f34e80d7	-
+f36a62d7	-
+f39635b7	insert %d15,%d5,3,7,22
+f3c0000f	-
+f3c0b00f	-
+f3cee027	sh.nor.t %d15,%d0,14,%d14,7
+f3f0080f	-
+f3f0b80f	-
+f3f8	-
+f400084b	-
+f400384b	-
+f400ff0f	sh.h %d15,%d15,%d15
+f40fc985	-
+f4104077	-
+f410ff0f	sha.h %d15,%d15,%d15
+f450060f	-
+f450960f	-
+f45e	-
+f4a0024b	dvinit.bu %e15,%d2,%d0
+f4a0b24b	dvinit.bu %e15,%d2,%d11
+f50058a7	sh.nand.t %d15,%d8,0,%d5,10
+f506	sh %d5,-1
+f50f7c8f	-
+f510010f	-
+f510b10f	-
+f54871c7	or.nor.t %d15,%d1,8,%d7,10
+f54df48f	-
+f5700a4b	-
+f5705a4b	-
+f586	sha %d5,-1
+f5900a0f	-
+f5903a0f	-
+f5e0044b	-
+f5e0f44b	-
+f5e709d7	-
+f6273647	and.or.t %d15,%d6,7,%d3,12
+f670014b	-
+f670b14b	-
+f6a00c0f	-
+f6a0a0d7	-
+f6a0bc0f	-
+f6b4e88f	-
+f6ff5567	-
+f7104777	-
+f73da417	-
+f77c9017	-
+f7905419	-
+f79a	-
+f7a0090f	-
+f7a0f90f	-
+f7c0000f	clz.h %d15,%d0
+f7d0000f	clo.h %d15,%d0
+f7d56b8f	-
+f7e0000f	cls.h %d15,%d0
+f8000957	insert %d15,%d9,%d0,%d8,0
+f81f1057	insert %d15,%d0,%d1,%d8,31
+f81f10d7	insert %d15,%d0,1,%d8,31
+f81ff08f	sh.h %d15,%d0,-1
+f830060f	-
+f830b60f	-
+f83ff08f	sha.h %d15,%d0,-1
+f872d5f7	-
+f882	-
+f88d3af1	-
+f8969609	-
+f8c8a7c7	or.nor.t %d15,%d7,8,%d10,17
+f9042825	-
+f906	sh %d9,-1
+f92fc0c7	or.or.t %d15,%d0,15,%d12,18
+f9366e17	-
+f94cdd57	-
+f980074b	-
+f980974b	-
+f986	sha %d9,-1
+f992ddd7	-
+f99e648f	-
+f9b0074b	-
+f9b0574b	-
+f9ecc63d	-
+fa06	sh %d10,-1
+fa2dfb8f	-
+fa4495a7	sh.xnor.t %d15,%d5,4,%d9,20
+fa50004b	-
+fa50304b	-
+fa77738f	-
+fa86	sha %d10,-1
+fac47099	-
+fac7b037	-
+faed0c97	-
+faf0a537	-
+fb00060f	-
+fb00960f	-
+fb26be83	-
+fb500c0f	-
+fb507c0f	-
+fb600e0f	-
+fb609e0f	-
+fb77e18f	-
+fb80004b	-
+fb80104b	-
+fb87cc77	-
+fbb1904b	-
+fbbc4037	imask %e15,%d4,23,28
+fbc0040f	-
+fbc0f40f	-
+fbd2	-
+fbf4f92d	-
+fc40080f	-
+fc40f80f	-
+fc50	-
+fc802017	dextr %d15,%d0,%d2,%d12
+fd19131b	-
+fd3bc48f	-
+fd700e4b	-
+fd701e4b	-
+fd7940c7	or.andn.t %d15,%d0,25,%d4,26
+fd8aaf8b	-
+fd9b7037	insert %d15,%d0,%d7,27,27
+fda30a97	-
+fdcbba8f	-
+fddd7675	-
+fe00020f	-
+fe001017	insert %d15,%d0,%d1,%e14
+fe001097	insert %d15,%d0,1,%e14
+fe00b20f	-
+fe200d0f	-
+fe203d0f	-
+fe3ef523	-
+fe400017	extr %d15,%d0,%e14
+fe60	-
+fe600017	extr.u %d15,%d0,%e14
+fe60004b	-
+fe60006b	-
+fe60504b	-
+fe7ad28f	-
+fe801017	dextr %d15,%d0,%d1,%d14
+fed0030f	-
+fed0b30f	-
+feec0707	xor.t %d15,%d7,12,%d0,29
+feed7d4b	-
+feff27a5	-
+ff007647	and.and.t %d15,%d6,0,%d7,30
+ff06	sh %d15,-1
+ff6f0431	-
+ff720bb7	-
+ff7e8067	-
+ff801077	dextr %d15,%d0,%d1,31
+ff811037	insert %d15,%d0,%d1,31,1
+ff8110b7	insert %d15,%d0,1,31,1
+ff86	sha %d15,-1
+ffafad33	-
+ffc00b4b	-
+ffc09b4b	-
+ffc10037	extr %d15,%d0,31,1
+ffc86007	xnor.t %d15,%d0,8,%d6,31
+ffe10037	extr.u %d15,%d0,31,1
