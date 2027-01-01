@@ -174,10 +174,17 @@ impl Ctx {
         Self::with_requester(now, Requester::OPEN)
     }
     pub fn with_requester(now: SimTime, requester: Requester) -> Self {
+        Self::with_buffer(now, requester, Vec::new())
+    }
+    /// Collects the effects in an empty list that was used before, to save its allocation.
+    ///
+    /// Plans: 35@plans/20270101_161436_faster-pins-and-wires.md
+    pub fn with_buffer(now: SimTime, requester: Requester, effects: Vec<Effect>) -> Self {
+        debug_assert!(effects.is_empty());
         Ctx {
             now,
             requester,
-            effects: Vec::new(),
+            effects,
         }
     }
     pub fn now(&self) -> SimTime {

@@ -87,7 +87,7 @@ impl Port<'_> {
             }
             None => self.system.now,
         };
-        Ctx::with_requester(now, requester)
+        Ctx::with_buffer(now, requester, std::mem::take(&mut self.system.spare))
     }
 
     fn read_module(

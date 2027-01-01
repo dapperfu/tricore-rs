@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use sim_kernel::{EventKey, Phase, Rate, Scheduler, SimTime, TickClock};
 use sim_nets::{Logic, NetId, NetState, Node};
 use sim_pads::{Fabric, FabricUpdate, PadEvent, PadId};
-use sim_periph::{Clock, Ctx, Effect, IrqLine, Port, ResetKind, Token};
+use sim_periph::{Clock, Ctx, Effect, IrqLine, Port, Requester, ResetKind, Token};
 use std::collections::{BTreeMap, VecDeque};
 use tricore_core::Core;
 use tricore_memory::{Access, Bus, BusErrorKind, Width};
@@ -84,6 +84,8 @@ pub(crate) struct System {
     pub scheduler: Scheduler<Event>,
     pub tokens: BTreeMap<(ModuleId, Token), EventKey>,
     pub queue: VecDeque<(ModuleId, Effect)>,
+    /// An empty list for the effects of the next call.
+    pub spare: Vec<Effect>,
     pub notices: Vec<(SimTime, Notice)>,
     pub clocks: BTreeMap<Clock, Option<Rate>>,
     pub protection: Protection,
@@ -122,6 +124,7 @@ impl System {
             scheduler: Scheduler::new(QUEUE_LIMIT, ZERO_TIME_LIMIT),
             tokens: BTreeMap::new(),
             queue: VecDeque::new(),
+            spare: Vec::new(),
             notices: Vec::new(),
             clocks: BTreeMap::new(),
             protection: Protection {
@@ -145,15 +148,17 @@ impl System {
         if Some(id) == self.ids.dmu {
             self.update_flash_state();
         }
-        if !ctx.effects().is_empty() {
-            let effects = ctx.into_effects();
-            self.queue.extend(effects.into_iter().map(|e| (id, e)));
+        let mut effects = ctx.into_effects();
+        if !effects.is_empty() {
+            self.queue.extend(effects.drain(..).map(|e| (id, e)));
         }
+        self.spare = effects;
     }
 
     /// Calls a model outside of a register access.
     pub fn call(&mut self, id: ModuleId, f: impl FnOnce(&mut Model, &mut Ctx)) {
-        let mut ctx = Ctx::new(self.now);
+        let spare = std::mem::take(&mut self.spare);
+        let mut ctx = Ctx::with_buffer(self.now, Requester::OPEN, spare);
         if let Some(module) = self.modules.get_mut(id) {
             f(&mut module.model, &mut ctx);
         }
