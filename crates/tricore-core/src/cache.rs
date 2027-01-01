@@ -90,6 +90,14 @@ impl DecodeCache {
         }
     }
 
+    /// Like `written`, for 64 bytes at a multiple of 64.
+    #[inline]
+    pub fn area_written(&mut self, addr: u32) {
+        if self.has_code(addr) {
+            self.forget(addr, 64);
+        }
+    }
+
     /// Like `written`, for a write of any length.
     pub fn forget(&mut self, addr: u32, len: u32) {
         if len as usize > LINES {

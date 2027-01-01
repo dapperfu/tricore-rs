@@ -35,7 +35,7 @@ A busy CPU runs at 35 to 46 million instructions per second. This plan makes it 
 - [x] Save and commit this plan
 - [x] Report a context trap only when a context was saved
 - [x] Cheaper flags, additions and multiplications of words
-- [ ] A short way to plain memory, for single accesses and for whole save areas
+- [x] A short way to plain memory, for single accesses and for whole save areas
 - [ ] A loop in the core for instructions that need no look at the device, and a test against `step`
 - [ ] Use the loop and the short way in the device
 - [ ] New speed in the README

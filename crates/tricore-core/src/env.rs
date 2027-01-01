@@ -183,6 +183,52 @@ impl<B: Bus + ?Sized> CoreEnv<'_, B> {
         done.map(|()| BusResponse::default()).map_err(fail)
     }
 
+    /// Purpose: Find the bus address of an access that no rule can refuse, in memory outside of
+    /// segment 0.
+    /// Requirements: None
+    /// Plans: 38@plans/20270101_152202_faster-cpu-execution.md
+    #[inline(always)]
+    fn plain(&self, regs: &Regs, addr: u32, width: Width) -> Option<u32> {
+        let odd = addr & 1 != 0 && width != Width::Byte;
+        if odd || self.sys.protected(regs) {
+            return None;
+        }
+        match addr >> 28 {
+            0xD => {
+                let dspr = self.sys.config.dspr();
+                let offset = addr & OFFSET;
+                dspr.holds(offset, width.bytes())
+                    .then(|| dspr.base + offset)
+            }
+            0 | 0xC.. => None,
+            _ => Some(addr),
+        }
+    }
+    /// Bus address of a whole context save area.
+    fn area(&self, addr: u32) -> Option<u32> {
+        let dspr = self.sys.config.dspr();
+        match addr >> 28 {
+            0xD if dspr.holds(addr & OFFSET, 64) => Some(dspr.base + (addr & OFFSET)),
+            0xC..=0xF => None,
+            _ => Some(addr),
+        }
+    }
+
+    #[inline(never)]
+    fn long_read(&mut self, regs: &Regs, addr: u32, width: Width) -> Result<u64, Trap> {
+        let alignment = alignment(addr, width);
+        let target = self.data(regs, addr, width.bytes(), Access::Read, alignment)?;
+        let attrs = self.attrs(regs, false);
+        self.load(addr, target, width, attrs)
+    }
+    #[inline(never)]
+    fn long_write(&mut self, regs: &Regs, addr: u32, width: Width, data: u64) -> Result<(), Trap> {
+        let alignment = alignment(addr, width);
+        let target = self.data(regs, addr, width.bytes(), Access::Write, alignment)?;
+        let attrs = self.attrs(regs, false);
+        self.store(addr, target, width, data, attrs)
+    }
+
     fn load(&mut self, addr: u32, target: u32, width: Width, attrs: Attrs) -> Result<u64, Trap> {
         let result = match self.own_register(target) {
             Some(offset) => self.read_own(offset, target, width),
@@ -305,18 +351,38 @@ fn register_trap(kind: BusErrorKind, offset: u16) -> Trap {
 impl<B: Bus + ?Sized> Env for CoreEnv<'_, B> {
     #[inline]
     fn read(&mut self, regs: &Regs, addr: u32, width: Width) -> Result<u64, Trap> {
-        let alignment = alignment(addr, width);
-        let target = self.data(regs, addr, width.bytes(), Access::Read, alignment)?;
-        let attrs = self.attrs(regs, false);
-        self.load(addr, target, width, attrs)
+        if let Some(target) = self.plain(regs, addr, width)
+            && let Some(data) = self.bus.ram_read(target, width)
+        {
+            return Ok(data);
+        }
+        self.long_read(regs, addr, width)
     }
 
     #[inline]
     fn write(&mut self, regs: &Regs, addr: u32, width: Width, data: u64) -> Result<(), Trap> {
-        let alignment = alignment(addr, width);
-        let target = self.data(regs, addr, width.bytes(), Access::Write, alignment)?;
-        let attrs = self.attrs(regs, false);
-        self.store(addr, target, width, data, attrs)
+        if let Some(target) = self.plain(regs, addr, width)
+            && self.bus.ram_write(target, width, data)
+        {
+            self.code.written(physical(target), width.bytes());
+            return Ok(());
+        }
+        self.long_write(regs, addr, width, data)
+    }
+
+    fn read_context_area(&mut self, addr: u32) -> Option<[u8; 64]> {
+        let target = self.area(addr)?;
+        self.bus.ram_read_area(target)
+    }
+    fn write_context_area(&mut self, addr: u32, data: &[u8; 64]) -> bool {
+        let Some(target) = self.area(addr) else {
+            return false;
+        };
+        let done = self.bus.ram_write_area(target, data);
+        if done {
+            self.code.area_written(physical(target));
+        }
+        done
     }
 
     fn modify(
