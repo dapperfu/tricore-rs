@@ -1,0 +1,22 @@
+# Two CAN nodes of the chip on one bus, each behind a transceiver. A silent third node listens.
+firmware = "../crates/tricore-firmware/elf/can_pads.elf"
+time = "5ms"
+unplug = ["USB_UART"]
+transceivers = [["P14.0", "P14.1"]]
+can = "500k,silent"
+
+[[expect]]
+can = "777#1AC0CAC011BA5EBA"
+
+[[expect]]
+symbol = "can_ok"
+value = 1
+
+# Only the acknowledge bit of the receiver.
+[[expect]]
+pad = "P14.0"
+edges = 2
+
+[[expect]]
+pad = "P20.6"
+level = "low"
