@@ -1,0 +1,64 @@
+ASAP2_VERSION 1 71
+/* Blink rates and waves of KIT_A2G_TC375_LITE
+ * The build replaces the addresses, which are 0 here, by those of the ELF file. */
+/begin PROJECT LED_Blink_XCP "Blink rates and waves of KIT_A2G_TC375_LITE"
+  /begin MODULE LED_Blink_XCP ""
+    /include "../../common/xcp/KitXcp.aml"
+    /begin MEASUREMENT sine "Sine wave" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "sine" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT square "Square wave" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "square" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT sawtooth "Sawtooth wave" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "sawtooth" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT potentiometer "Result of the converter, 4095 is 3.3 V" ULONG NO_COMPU_METHOD 0 0 0 4095
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "potentiometer" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT button1 "1 while BUTTON1 is pressed" UBYTE NO_COMPU_METHOD 0 0 0 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "button1" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT led1 "1 while LED1 is on" UBYTE NO_COMPU_METHOD 0 0 0 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "led1" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT led2 "1 while LED2 is on" UBYTE NO_COMPU_METHOD 0 0 0 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "led2" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin CHARACTERISTIC led1Rate "Blinks of LED1 per second" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 500
+      SYMBOL_LINK "led1Rate" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC led1Enabled "0 switches LED1 off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "led1Enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC led2Rate "Blinks of LED2 per second" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 500
+      SYMBOL_LINK "led2Rate" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC led2Enabled "0 switches LED2 off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "led2Enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC sineFrequency "Frequency of the sine wave in Hz" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 50
+      SYMBOL_LINK "sineFrequency" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC squareFrequency "Frequency of the square wave in Hz" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 50
+      SYMBOL_LINK "squareFrequency" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC sawtoothFrequency "Frequency of the sawtooth wave in Hz" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 50
+      SYMBOL_LINK "sawtoothFrequency" 0
+    /end CHARACTERISTIC
+  /end MODULE
+/end PROJECT
