@@ -1,0 +1,62 @@
+# Each press of BUTTON1 raises one alarm, and the interrupt of the SMU answers each. A press of
+# 5 ms is shorter than the filter of the button.
+firmware = "../../target/examples/gcc/SMU_Alarm.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "250ms"
+
+[[step]]
+at = "30ms"
+press = "BUTTON1"
+
+[[step]]
+at = "50ms"
+release = "BUTTON1"
+
+[[step]]
+at = "90ms"
+press = "BUTTON1"
+
+[[step]]
+at = "110ms"
+release = "BUTTON1"
+
+[[step]]
+at = "150ms"
+press = "BUTTON1"
+
+[[step]]
+at = "155ms"
+release = "BUTTON1"
+
+[[step]]
+at = "180ms"
+press = "BUTTON1"
+
+[[expect]]
+at = "60ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+at = "120ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+[[expect]]
+symbol = "raisedAlarms"
+value = 3
+
+[[expect]]
+symbol = "handledAlarms"
+value = 3
+
+[[expect]]
+pad = "P00.5"
+edges = 4
+
+[[expect]]
+traps = 0
