@@ -87,7 +87,9 @@ clock_init:
     ccu_modify SCU_CCUCON5, 0xFF, 0x40000032
     reg_modify SCU_CCUCON6, 0x3F, 0
     reg_modify SCU_CCUCON7, 0x3F, 0
+    .ifndef TC36X                       # it has no CPU2
     reg_modify SCU_CCUCON8, 0x3F, 0
+    .endif
     endinit_on SCU_WDTS
 # 150, 200 and 300 MHz. fSTM rises with it from 50 to 100 MHz, so the wait is 200 to 100 us.
     throttle 3
