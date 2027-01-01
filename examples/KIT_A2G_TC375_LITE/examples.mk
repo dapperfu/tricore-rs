@@ -28,9 +28,10 @@ $(eval $(call kit_example,communication/SPI_Loopback,board idle))
 $(eval $(call kit_example,system/DMA_CRC,board idle))
 $(eval $(call kit_example,safety/SMU_Alarm,board idle))
 $(eval $(call kit_example,safety/Watchdog_Reset,board idle uart))
+$(eval $(call kit_example,applications/Buttons_Pot_CAN,board idle pot pwm can xcp))
 
 # Examples with XCP have a DBC file, an A2L file and a test that speaks XCP.
-KIT_XCP :=
+KIT_XCP := Buttons_Pot_CAN
 $(foreach e,$(KIT_XCP),\
     $(eval $(e).dbc := $(KIT)/applications/$(e)/$(e).dbc)\
     $(eval $(e).a2l := $(KIT)/applications/$(e)/$(e).a2l)\
