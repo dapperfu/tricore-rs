@@ -88,7 +88,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "aurix-tc375-sil-web"
+name = "aurix-sil-web"
 version = "0.1.0"
 dependencies = [
  "aurix-kit",

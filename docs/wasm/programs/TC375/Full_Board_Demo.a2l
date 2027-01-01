@@ -1,8 +1,8 @@
 ASAP2_VERSION 1 71
-/* Blink rates and waves of KIT_A2G_TC375_LITE
+/* The whole board of an AURIX Lite Kit
  * The build replaces the addresses, which are 0 here, by those of the ELF file. */
-/begin PROJECT LED_Blink_XCP "Blink rates and waves of KIT_A2G_TC375_LITE"
-  /begin MODULE LED_Blink_XCP ""
+/begin PROJECT Full_Board_Demo "The whole board of an AURIX Lite Kit"
+  /begin MODULE Full_Board_Demo ""
     /* What the A2L files of all examples with XCP have in common. The A2ML block describes the layout
        of IF_DATA XCP and comes from DEVKIT-MPC5744P-Examples. */
     /begin A2ML
@@ -437,24 +437,24 @@ ASAP2_VERSION 1 71
     /begin RECORD_LAYOUT RL_UBYTE FNC_VALUES 1 UBYTE ROW_DIR DIRECT /end RECORD_LAYOUT
     /begin RECORD_LAYOUT RL_ULONG FNC_VALUES 1 ULONG ROW_DIR DIRECT /end RECORD_LAYOUT
     /begin RECORD_LAYOUT RL_FLOAT32_IEEE FNC_VALUES 1 FLOAT32_IEEE ROW_DIR DIRECT /end RECORD_LAYOUT
-    /begin MEASUREMENT sine "Sine wave" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
-      ECU_ADDRESS 0x70000124
-      SYMBOL_LINK "sine" 0
-      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
-    /end MEASUREMENT
-    /begin MEASUREMENT square "Square wave" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
-      ECU_ADDRESS 0x70000120
-      SYMBOL_LINK "square" 0
-      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
-    /end MEASUREMENT
-    /begin MEASUREMENT sawtooth "Sawtooth wave" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
-      ECU_ADDRESS 0x7000011C
-      SYMBOL_LINK "sawtooth" 0
-      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
-    /end MEASUREMENT
     /begin MEASUREMENT potentiometer "Result of the converter, 4095 is 3.3 V" ULONG NO_COMPU_METHOD 0 0 0 4095
-      ECU_ADDRESS 0x70000118
+      ECU_ADDRESS 0x7000011C
       SYMBOL_LINK "potentiometer" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT potentiometerSmooth "Potentiometer after the filter of CPU2" FLOAT32_IEEE NO_COMPU_METHOD 0 0 0 4095
+      ECU_ADDRESS 0x70000134
+      SYMBOL_LINK "potentiometerSmooth" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT led1Brightness "Share of the time in which LED1 is on, in 0.1 %" ULONG NO_COMPU_METHOD 0 0 0 1000
+      ECU_ADDRESS 0x70000118
+      SYMBOL_LINK "led1Brightness" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT led2 "1 while LED2 is on" UBYTE NO_COMPU_METHOD 0 0 0 1
+      ECU_ADDRESS 0x70000117
+      SYMBOL_LINK "led2" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
     /begin MEASUREMENT button1 "1 while BUTTON1 is pressed" UBYTE NO_COMPU_METHOD 0 0 0 1
@@ -462,36 +462,70 @@ ASAP2_VERSION 1 71
       SYMBOL_LINK "button1" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
-    /begin MEASUREMENT led1 "1 while LED1 is on" UBYTE NO_COMPU_METHOD 0 0 0 1
+    /begin MEASUREMENT buttonPresses "Number of times BUTTON1 was pressed" UBYTE NO_COMPU_METHOD 0 0 0 255
       ECU_ADDRESS 0x70000115
-      SYMBOL_LINK "led1" 0
+      SYMBOL_LINK "buttonPresses" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
-    /begin MEASUREMENT led2 "1 while LED2 is on" UBYTE NO_COMPU_METHOD 0 0 0 1
+    /begin MEASUREMENT commandCounter "Number of Command frames on CAN" UBYTE NO_COMPU_METHOD 0 0 0 255
       ECU_ADDRESS 0x70000114
-      SYMBOL_LINK "led2" 0
+      SYMBOL_LINK "commandCounter" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
-    /begin CHARACTERISTIC led1Rate "Blinks of LED1 per second" VALUE 0x70000014 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 500
-      SYMBOL_LINK "led1Rate" 0
+    /begin MEASUREMENT dieTemperature "Temperature of the chip in degrees Celsius" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -40 170
+      ECU_ADDRESS 0x70000110
+      SYMBOL_LINK "dieTemperature" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT wave "Sine wave of CPU1" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
+      ECU_ADDRESS 0x7000012C
+      SYMBOL_LINK "wave" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT eui48Vendor "Upper 24 bits of the EUI-48 address of the board" ULONG NO_COMPU_METHOD 0 0 0 16777215
+      ECU_ADDRESS 0x7000010C
+      SYMBOL_LINK "eui48Vendor" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT eui48Serial "Lower 24 bits of the EUI-48 address of the board" ULONG NO_COMPU_METHOD 0 0 0 16777215
+      ECU_ADDRESS 0x70000108
+      SYMBOL_LINK "eui48Serial" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT starts "Starts of the program since the EEPROM was new" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x70000104
+      SYMBOL_LINK "starts" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT eepromState "0 no EEPROM, 1 ready, 2 writing" UBYTE NO_COMPU_METHOD 0 0 0 2
+      ECU_ADDRESS 0x70000101
+      SYMBOL_LINK "eepromState" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT cpu1Cycles "Cycles of 10 ms that CPU1 has done" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x70000128
+      SYMBOL_LINK "cpu1Cycles" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT cpu2Cycles "Cycles of 10 ms that CPU2 has done" ULONG NO_COMPU_METHOD 0 0 0 4294967295
+      ECU_ADDRESS 0x70000130
+      SYMBOL_LINK "cpu2Cycles" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin CHARACTERISTIC waveFrequency "Frequency of the sine wave in Hz" VALUE 0x70000014 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 50
+      SYMBOL_LINK "waveFrequency" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC led1Enabled "0 switches LED1 off" VALUE 0x7000000D RL_UBYTE 0 NO_COMPU_METHOD 0 1
-      SYMBOL_LINK "led1Enabled" 0
+    /begin CHARACTERISTIC led1Manual "1: LED1 has the brightness led1Request, 0: it follows the potentiometer" VALUE 0x70000122 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "led1Manual" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC led2Rate "Blinks of LED2 per second" VALUE 0x70000010 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 500
-      SYMBOL_LINK "led2Rate" 0
+    /begin CHARACTERISTIC led1Request "Brightness of LED1 while led1Manual is 1, in 0.1 %" VALUE 0x70000010 RL_ULONG 0 NO_COMPU_METHOD 0 1000
+      SYMBOL_LINK "led1Request" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC led2Enabled "0 switches LED2 off" VALUE 0x7000000C RL_UBYTE 0 NO_COMPU_METHOD 0 1
-      SYMBOL_LINK "led2Enabled" 0
+    /begin CHARACTERISTIC led2Request "1 switches LED2 off, 2 on, 3 toggles it. The program sets it back to 0" VALUE 0x70000121 RL_UBYTE 0 NO_COMPU_METHOD 0 3
+      SYMBOL_LINK "led2Request" 0
     /end CHARACTERISTIC
-    /begin CHARACTERISTIC sineFrequency "Frequency of the sine wave in Hz" VALUE 0x70000008 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 50
-      SYMBOL_LINK "sineFrequency" 0
-    /end CHARACTERISTIC
-    /begin CHARACTERISTIC squareFrequency "Frequency of the square wave in Hz" VALUE 0x70000004 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 50
-      SYMBOL_LINK "squareFrequency" 0
-    /end CHARACTERISTIC
-    /begin CHARACTERISTIC sawtoothFrequency "Frequency of the sawtooth wave in Hz" VALUE 0x70000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 50
-      SYMBOL_LINK "sawtoothFrequency" 0
+    /begin CHARACTERISTIC storeRequest "1 stores waveFrequency, led1Manual and led1Request in the EEPROM. The program sets it back to 0" VALUE 0x70000120 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "storeRequest" 0
     /end CHARACTERISTIC
   /end MODULE
 /end PROJECT

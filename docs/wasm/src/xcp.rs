@@ -10,7 +10,7 @@ use xcp_a2l::Module;
 use xcp_client::session::{Command, Session};
 use xcp_proto::transport::{CanDriver, CanFrame, CanTransport};
 
-use crate::sim::{Machine, Program};
+use crate::sim::{Files, Machine};
 
 /// A connection from the client to `vcan0`. While it waits for an answer, the
 /// simulation runs, as nothing else in the page can do it.
@@ -85,9 +85,9 @@ pub fn describe(s: &mut Session, name: &str, module: Module) {
 
 /// The variables of a program in the page. Its ELF file has no debug information, so they are in
 /// its A2L file.
-pub fn module_of_program(p: &Program) -> (Module, Vec<String>) {
+pub fn module_of_program(files: &Files) -> (Module, Vec<String>) {
     let none = || xcp_a2l::module_from_symbols("none", &[]);
-    match p.a2l.map(|a| Module::parse(&String::from_utf8_lossy(a))) {
+    match files.a2l.map(|a| Module::parse(&String::from_utf8_lossy(a))) {
         Some(Ok(m)) => (m, vec![]),
         Some(Err(e)) => (none(), vec![e.to_string()]),
         None => (none(), vec![]),
@@ -106,18 +106,20 @@ pub fn module_of(name: &str, elf: &[u8]) -> (Module, Vec<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sim::PROGRAMS;
+    use crate::sim::{BOARDS, PROGRAMS};
+    use aurix_kit::{Kit, TC334, TC375};
     use xcp_client::session::ConnectOpts;
 
-    fn connect(program: &str) -> (Arc<Mutex<Machine>>, Session) {
+    fn connect(kit: &'static Kit, program: &str) -> (Arc<Mutex<Machine>>, Session) {
         let p = PROGRAMS.iter().find(|p| p.name == program).unwrap();
         let mut m = Machine::new();
-        m.load(p.name, p.elf.to_vec());
+        m.kit = kit;
+        m.load(p.name, p.files(kit).elf.to_vec());
         for _ in 0..50 {
             m.step();
         }
         let m = Arc::new(Mutex::new(m));
-        let (module, _) = module_of_program(p);
+        let (module, _) = module_of_program(p.files(kit));
         let mut s = session(&m, p.name, module.clone());
         let opts: ConnectOpts = s.opts().unwrap();
         let _ = s.tx.send(Command::Connect { kind: s.kind.clone(), target: String::new(), module: Box::new(module), opts });
@@ -142,16 +144,22 @@ mod tests {
     #[test]
     fn calibrations_of_the_programs_are_read() {
         for p in PROGRAMS.iter().filter(|p| p.xcp()) {
-            let (_, s) = connect(p.name);
-            let g = s.shared.lock().unwrap();
-            assert!(!g.cal_read.is_empty(), "{}", p.name);
-            assert!(g.cal_read.iter().all(Option::is_some), "{}: {:?}", p.name, g.log);
+            for kit in BOARDS {
+                let (_, s) = connect(kit, p.name);
+                let g = s.shared.lock().unwrap();
+                assert!(!g.cal_read.is_empty(), "{}", p.name);
+                assert!(g.cal_read.iter().all(Option::is_some), "{}: {:?}", p.name, g.log);
+            }
         }
     }
 
     #[test]
     fn a_calibration_changes_what_the_board_does() {
-        let (m, mut s) = connect("Full_Board_Demo");
+        BOARDS.into_iter().for_each(calibrate);
+    }
+
+    fn calibrate(kit: &'static Kit) {
+        let (m, mut s) = connect(kit, "Full_Board_Demo");
         m.lock().unwrap().set_pot(4095);
         run(&m, &mut s, 100);
         assert!(m.lock().unwrap().lights[0] > 0.95);
@@ -169,7 +177,7 @@ mod tests {
     /// What About Demo says of Full_Board_Demo: RESET keeps the EEPROM, Reset makes a new one.
     #[test]
     fn stored_settings_survive_the_reset_button() {
-        let (m, mut s) = connect("Full_Board_Demo");
+        let (m, mut s) = connect(&TC375, "Full_Board_Demo");
         m.lock().unwrap().set_pot(4095);
         for (name, text) in [("led1Request", "250"), ("led1Manual", "1"), ("storeRequest", "1")] {
             let _ = s.tx.send(Command::Write { index: calibration(&s, name).0, text: text.into() });
@@ -189,7 +197,7 @@ mod tests {
 
     #[test]
     fn measurements_arrive_with_virtual_time() {
-        let (m, mut s) = connect("Buttons_Pot_CAN");
+        let (m, mut s) = connect(&TC334, "Buttons_Pot_CAN");
         let _ = s.tx.send(Command::Start { selected: vec![0, 1, 2] });
         run(&m, &mut s, 1000);
         let g = s.shared.lock().unwrap();
@@ -202,7 +210,7 @@ mod tests {
 
     #[test]
     fn a_stopped_or_silent_board_gives_an_error_soon() {
-        let (m, mut s) = connect("LED_Blink_XCP");
+        let (m, mut s) = connect(&TC334, "LED_Blink_XCP");
         m.lock().unwrap().running = false;
         let _ = s.tx.send(Command::Status);
         s.step();

@@ -1,6 +1,8 @@
-//! Links to a program and what to show of it: `?view=Both&can=signals#Full_Board_Demo`.
+//! Links to a program and what to show of it: `?board=TC334&view=Both&can=signals#Full_Board_Demo`.
 
-use crate::sim::{Program, PROGRAMS};
+use aurix_kit::Kit;
+
+use crate::sim::{BOARDS, Program, PROGRAMS};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum View {
@@ -31,10 +33,11 @@ pub enum CanView {
 /// What a link asks for. Upper and lower case are the same.
 #[derive(Default)]
 pub struct Link {
+    pub board: Option<&'static Kit>,
     pub view: Option<View>,
     pub can: Option<CanView>,
     pub program: Option<&'static Program>,
-    /// A program, view or tab that the page does not have.
+    /// A program, board, view or tab that the page does not have.
     pub unknown: Option<String>,
 }
 
@@ -47,7 +50,12 @@ impl Link {
         let (name, late) = hash.split_once('?').unwrap_or((hash, ""));
         for pair in search.trim_start_matches('?').split('&').chain(late.split('&')) {
             let Some((key, value)) = pair.split_once('=') else { continue };
-            if key.eq_ignore_ascii_case("view") {
+            if key.eq_ignore_ascii_case("board") {
+                match BOARDS.into_iter().find(|b| b.id.eq_ignore_ascii_case(value)) {
+                    Some(b) => link.board = Some(b),
+                    None => link.unknown = Some(format!("there is no board \"{value}\", only TC375 and TC334")),
+                }
+            } else if key.eq_ignore_ascii_case("view") {
                 match View::ALL.iter().find(|v| v.1.eq_ignore_ascii_case(value)) {
                     Some(v) => link.view = Some(v.0),
                     None => link.unknown = Some(format!("there is no view \"{value}\", only Board, XCP and Both")),
@@ -70,11 +78,14 @@ impl Link {
     }
 }
 
-/// The query and the anchor that lead to `view`, `can` and the program `name`.
+/// The query and the anchor that lead to `board`, `view`, `can` and the program `name`.
 /// What the page starts with anyway is left out. A file
 /// of the user's own has no anchor: a link cannot bring it along.
-pub fn address(view: View, can: CanView, name: &str) -> (String, String) {
+pub fn address(board: &Kit, view: View, can: CanView, name: &str) -> (String, String) {
     let mut query = Vec::new();
+    if board != BOARDS[0] {
+        query.push(format!("board={}", board.id));
+    }
     if view != View::Board {
         query.push(format!("view={}", view.name()));
     }
@@ -113,25 +124,39 @@ mod tests {
         assert_eq!(can("", "#LED_Blink_XCP?view=both&can=signals"), Some(CanView::Signals));
         assert_eq!(can("?view=both", ""), None);
         assert!(Link::parse("?can=bits", "").unknown.is_some());
-        assert_eq!(address(View::Both, CanView::Signals, "ADC_Pot"), ("?view=Both&can=signals".into(), "#ADC_Pot".into()));
+        assert_eq!(address(BOARDS[0], View::Both, CanView::Signals, "ADC_Pot"), ("?view=Both&can=signals".into(), "#ADC_Pot".into()));
     }
 
     #[test]
     fn every_address_leads_back() {
-        for p in &PROGRAMS {
-            for (view, ..) in View::ALL {
-                for can in [CanView::Frames, CanView::Signals] {
-                    let (search, hash) = address(view, can, p.name);
-                    let l = Link::parse(&search, &hash);
-                    assert_eq!(l.view.unwrap_or(View::Board), view);
-                    assert_eq!(l.can.unwrap_or(CanView::Frames), can);
-                    assert_eq!(l.program.map(|p| p.name), Some(p.name));
-                    assert!(l.unknown.is_none());
-                    // The mark of the list is not in the address.
-                    assert_eq!(hash, format!("#{}", p.name));
+        for board in BOARDS {
+            for p in &PROGRAMS {
+                for (view, ..) in View::ALL {
+                    for can in [CanView::Frames, CanView::Signals] {
+                        let (search, hash) = address(board, view, can, p.name);
+                        let l = Link::parse(&search, &hash);
+                        assert_eq!(l.board.unwrap_or(BOARDS[0]), board);
+                        assert_eq!(l.view.unwrap_or(View::Board), view);
+                        assert_eq!(l.can.unwrap_or(CanView::Frames), can);
+                        assert_eq!(l.program.map(|p| p.name), Some(p.name));
+                        assert!(l.unknown.is_none());
+                        // The mark of the list is not in the address.
+                        assert_eq!(hash, format!("#{}", p.name));
+                    }
                 }
             }
         }
-        assert_eq!(address(View::Board, CanView::Frames, "mine.elf"), (String::new(), String::new()));
+        assert_eq!(address(BOARDS[0], View::Board, CanView::Frames, "mine.elf"), (String::new(), String::new()));
+    }
+
+    #[test]
+    fn boards() {
+        let board = |search, hash| Link::parse(search, hash).board.map(|b| b.id);
+        assert_eq!(board("", "#Hello_World"), None);
+        assert_eq!(board("?board=tc334", ""), Some("TC334"));
+        assert_eq!(board("", "#Hello_World?view=both&board=TC375"), Some("TC375"));
+        assert!(Link::parse("?board=TC397", "").unknown.is_some());
+        let (search, hash) = address(BOARDS[1], View::Both, CanView::Frames, "ADC_Pot");
+        assert_eq!((search.as_str(), hash.as_str()), ("?board=TC334&view=Both", "#ADC_Pot"));
     }
 }

@@ -13,8 +13,10 @@
 #   make web           build the page docs/sil/index.html. Needs Python 3,
 #                      rustup target add wasm32-unknown-unknown, and
 #                      cargo install wasm-bindgen-cli --version 0.2.129 --locked
-#   make web-programs  build the examples in that page again, with
+#   make web-programs  build the examples in that page again, for each board, with
 #                      TRICORE_GCC=/path/to/bin/tricore-elf-
+#   make sil-programs  the same for the programs of aurix-tc375-sil and aurix-tc334-sil
+#   make io-lists      write docs/io.md of each board window again
 #
 # PACKAGE_TAG=v1.0.0 selects a tag when several are on the commit.
 # PACKAGE_STEM=name replaces tricore-rs at the start of the file name.
@@ -29,7 +31,7 @@ export PACKAGE_MAINTAINER PACKAGE_STEM PACKAGE_TAG
 
 WIN_PACKAGES := git $(addprefix mingw-w64-ucrt-x86_64-,binutils gcc llvm-tools nsis rust)
 
-.PHONY: help guided deb win win-deps package-test package-clean web web-programs
+.PHONY: help guided deb win win-deps package-test package-clean io-lists sil-programs web web-programs
 
 help:
 	@sed -n 's/^#   //p' Makefile
@@ -53,24 +55,50 @@ package-clean:
 	rm -rf target/package
 
 TRICORE_GCC ?= tricore-elf-
+KITS := TC375 TC334
 WEB_PROGRAMS := Hello_World Multicore_Blink ADC_Pot GTM_PWM_Pot Buttons_Pot_CAN LED_Blink_XCP \
                 SMU_Alarm Watchdog_Reset Full_Board_Demo
-EXAMPLES_OUT := target/examples/gcc
+SIL_PROGRAMS := Hello_World Buttons_Pot_CAN LED_Blink_XCP
 
-# Without debug information, which is most of their size. The A2L files have the
-# addresses of the variables.
-web-programs:
-	$(MAKE) -C examples $(WEB_PROGRAMS) TRICORE_GCC=$(TRICORE_GCC)
-	mkdir -p docs/wasm/programs
-	for name in $(WEB_PROGRAMS); do \
-		$(TRICORE_GCC)objcopy --strip-debug $(EXAMPLES_OUT)/$$name.elf docs/wasm/programs/$$name.elf || exit 1; \
+# The goals in examples/ have the name of the kit at the end, except those of the TC375. The files
+# have it for both, in the folder of the example.
+SUFFIX_TC334 := _TC334
+example_folder = $(patsubst %/,%,$(wildcard examples/KIT_A2G_TC375_LITE/*/$(1)/))
+
+# $(call copy_programs,KIT,NAMES,FOLDER,COMMAND): with the DBC and A2L files. In the folder, a
+# program has the same name for each kit.
+define copy_programs
+	$(MAKE) -C examples $(2:%=%$(SUFFIX_$(1))) TRICORE_GCC=$(TRICORE_GCC)
+	mkdir -p $(3)
+	for folder in $(foreach n,$(2),$(call example_folder,$(n))); do \
+		name=$${folder##*/}; \
+		from=$$folder/$${name}_$(1); \
+		$(4) $$from.elf $(3)/$$name.elf || exit 1; \
 		for kind in dbc a2l; do \
-			if [ -f $(EXAMPLES_OUT)/$$name.$$kind ]; then \
-				cp $(EXAMPLES_OUT)/$$name.$$kind docs/wasm/programs/ || exit 1; \
-			fi; \
+			if [ -f $$from.$$kind ]; then cp $$from.$$kind $(3)/$$name.$$kind || exit 1; fi; \
 		done; \
 	done
-	chmod 644 docs/wasm/programs/*
+	chmod 644 $(3)/*
+
+endef
+
+# Purpose: Make the programs of the page and of the windows for each kit from the same examples.
+# Rationale: The page gets them without debug information, which is most of their size. The A2L files
+# have the addresses of the variables. The windows keep it for GDB.
+# Requirements: None
+# Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
+# Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
+web-programs:
+	$(foreach k,$(KITS),$(call copy_programs,$(k),$(WEB_PROGRAMS),docs/wasm/programs/$(k),$(TRICORE_GCC)objcopy --strip-debug))
+
+sil-programs:
+	$(foreach k,$(KITS),$(call copy_programs,$(k),$(SIL_PROGRAMS),aurix-$(shell echo $(k) | tr A-Z a-z)-sil/programs,cp))
+
+# A test compares these files with the board definitions. Here it writes them.
+# Requirements: None
+# Plans: 39@plans/20270101_180222_tc334-lite-kit-sil.md
+io-lists:
+	cd aurix-sil && AURIX_WRITE_IO_LISTS=1 cargo test --quiet -p aurix-kit the_pages_are_current
 
 # The same version as in docs/wasm/Cargo.toml.
 WASM_BINDGEN ?= $(or $(shell command -v wasm-bindgen),$(HOME)/.cargo/bin/wasm-bindgen)
@@ -79,5 +107,5 @@ WEB_TARGET := docs/wasm/target
 web:
 	cd docs/wasm && cargo build --release --locked --target wasm32-unknown-unknown --target-dir target
 	"$(WASM_BINDGEN)" --target no-modules --no-typescript --out-name sil --out-dir $(WEB_TARGET)/web \
-		$(WEB_TARGET)/wasm32-unknown-unknown/release/aurix-tc375-sil-web.wasm
+		$(WEB_TARGET)/wasm32-unknown-unknown/release/aurix-sil-web.wasm
 	python3 docs/wasm/pack.py docs/wasm/index.html $(WEB_TARGET)/web/sil.js $(WEB_TARGET)/web/sil_bg.wasm docs/sil/index.html

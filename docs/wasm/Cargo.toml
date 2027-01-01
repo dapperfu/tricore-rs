@@ -1,9 +1,9 @@
 [package]
-name = "aurix-tc375-sil-web"
+name = "aurix-sil-web"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
-description = "Board view of the AURIX TC375 Lite Kit in a web page, on the tricore-rs simulator."
+description = "Board view of the AURIX Lite Kits in a web page, on the tricore-rs simulator."
 license-file = "../../LICENSE"
 publish = false
 

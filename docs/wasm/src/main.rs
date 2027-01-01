@@ -1,4 +1,4 @@
-//! The AURIX TC375 Lite Kit as a web page. Everything runs in the page: the chip and board
+//! The AURIX Lite Kits as a web page. Everything runs in the page: the chip and board
 //! (tricore-rs), the programs and the CAN bus. It opens no connection; `make web` packs it into
 //! one HTML file that also works from disk.
 //!
@@ -6,6 +6,7 @@
 //!
 //! Requirements: None
 //! Plans: 34@plans/20270101_170748_web-sil.md
+//! Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod dbc;

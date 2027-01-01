@@ -6,6 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use aurix_kit::chip::{BUTTONS, POT_MAX};
+use aurix_kit::Kit;
+use aurix_kit::io::{Io, States};
 use aurix_kit::picture::Picture;
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use wasm_bindgen::prelude::Closure;
@@ -18,7 +20,7 @@ use xcp_client::ui::XcpApp;
 use crate::dbc::Dbc;
 use crate::fonts::{self, Font};
 use crate::link::{self, CanView, Link, View};
-use crate::sim::{has_xcp, label, Machine, Program, PROGRAMS};
+use crate::sim::{BOARDS, has_xcp, label, Machine, program, Program, PROGRAMS};
 use crate::xcp;
 
 /// What each program does, for About Demo.
@@ -27,6 +29,9 @@ const ABOUT: &str = include_str!("../about.md");
 const BUDGET: Duration = Duration::from_millis(13);
 /// Files that the user has picked, once they are read.
 type Picked = Rc<RefCell<Vec<(String, Vec<u8>)>>>;
+
+/// The board, the view, the tab of vcan0 and the program.
+type Shown = (&'static Kit, View, CanView, String);
 
 pub struct Web {
     /// Shared with the XCP client's connection. It is locked while the client
@@ -49,6 +54,9 @@ pub struct Web {
     /// What was wrong with the frame to send.
     refused: Option<String>,
     picture: Picture,
+    io: Io,
+    /// The IO list is open.
+    show_io: bool,
     /// The mouse holds BUTTON1 or RESET on the picture.
     pressed: [bool; BUTTONS.len()],
     /// About Demo is open.
@@ -58,14 +66,14 @@ pub struct Web {
     font: Option<Font>,
     /// The anchor of the page's address that was last followed or set.
     hash: String,
-    /// The view, the tab of vcan0 and the program in the page's address.
-    linked: (View, CanView, String),
+    /// What the page's address leads to.
+    linked: Shown,
 }
 
 impl Web {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let machine = Arc::new(Mutex::new(Machine::new()));
-        let (module, _) = xcp::module_of_program(&PROGRAMS[0]);
+        let (module, _) = xcp::module_of_program(PROGRAMS[0].files(BOARDS[0]));
         let session = xcp::session(&machine, PROGRAMS[0].name, module);
         let mut web = Self {
             machine,
@@ -82,25 +90,30 @@ impl Web {
             frame: "7E0#FF00".into(),
             period: 100,
             refused: None,
-            picture: Picture::new(&cc.egui_ctx, &aurix_kit::TC375),
+            picture: Picture::new(&cc.egui_ctx, BOARDS[0]),
+            io: Io::new(BOARDS[0]),
+            show_io: false,
             pressed: [false; BUTTONS.len()],
             about: false,
             markdown: CommonMarkCache::default(),
             font: None,
             hash: String::new(),
-            linked: (View::Board, CanView::Frames, String::new()),
+            linked: (BOARDS[0], View::Board, CanView::Frames, String::new()),
         };
         fonts::install(&cc.egui_ctx, None);
         let (search, hash) = location();
-        web.follow(Link::parse(&search, &hash));
+        web.follow(&cc.egui_ctx, Link::parse(&search, &hash));
         web.hash = hash;
         web.linked = web.shown();
         web
     }
 
     /// Opens what a link asks for.
-    fn follow(&mut self, link: Link) {
+    fn follow(&mut self, ctx: &egui::Context, link: Link) {
         self.notice = None;
+        if let Some(b) = link.board {
+            self.change_board(ctx, b);
+        }
         if let Some(v) = link.view {
             self.view = v;
         }
@@ -118,6 +131,29 @@ impl Web {
         }
     }
 
+    /// Purpose: Put another board behind the page.
+    /// Rationale: A program of the page goes on as the file of the same name for that board. A file
+    /// of the user's own is started there as it is: nobody knows which board it is for.
+    /// Requirements: None
+    /// Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
+    fn change_board(&mut self, ctx: &egui::Context, kit: &'static Kit) {
+        let mut m = self.machine.lock().unwrap();
+        if !m.change_board(kit) {
+            return;
+        }
+        let name = m.name.clone();
+        drop(m);
+        self.picture = Picture::new(ctx, kit);
+        self.io = Io::new(kit);
+        self.notice = None;
+        match program(&name) {
+            Some(p) => self.load_program(p),
+            None => {
+                let _ = self.client.sessions[0].tx.send(Command::Lost);
+            }
+        }
+    }
+
     /// Goes back to the board if the program has no XCP server. Returns whether it did.
     fn leave_xcp(&mut self) -> bool {
         let leave = self.view != View::Board && !has_xcp(&self.machine.lock().unwrap().name);
@@ -127,15 +163,16 @@ impl Web {
         leave
     }
 
-    fn shown(&self) -> (View, CanView, String) {
-        (self.view, self.can_view, self.machine.lock().unwrap().name.clone())
+    fn shown(&self) -> Shown {
+        let m = self.machine.lock().unwrap();
+        (m.kit, self.view, self.can_view, m.name.clone())
     }
 
     /// Follows a new anchor in the address.
-    fn read_address(&mut self) {
+    fn read_address(&mut self, ctx: &egui::Context) {
         let (_, hash) = location();
         if hash != self.hash {
-            self.follow(Link::parse("", &hash));
+            self.follow(ctx, Link::parse("", &hash));
             self.hash = hash;
         }
     }
@@ -144,7 +181,7 @@ impl Web {
     fn write_address(&mut self) {
         let shown = self.shown();
         if shown != self.linked {
-            let (search, hash) = link::address(shown.0, shown.1, &shown.2);
+            let (search, hash) = link::address(shown.0, shown.1, shown.2, &shown.3);
             set_location(&search, &hash);
             // As the browser has it: it may refuse the change.
             self.hash = location().1;
@@ -196,9 +233,10 @@ impl Web {
     }
 
     fn load_program(&mut self, p: &Program) {
-        self.start(p.name, p.elf.to_vec(), xcp::module_of_program(p));
-        if let Some((name, dbc)) = p.dbc {
-            self.load_dbc(name, dbc);
+        let files = p.files(self.machine.lock().unwrap().kit);
+        self.start(p.name, files.elf.to_vec(), xcp::module_of_program(files));
+        if let Some(dbc) = files.dbc {
+            self.load_dbc(&format!("{}.dbc", p.name), dbc);
         }
     }
 
@@ -255,6 +293,7 @@ impl Web {
     fn tool_bar(&mut self, ui: &mut egui::Ui) {
         egui::Panel::top("tools").show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
+                self.board_list(ui);
                 let name = self.machine.lock().unwrap().name.clone();
                 let xcp = has_xcp(&name);
                 for (view, title, about) in View::ALL {
@@ -268,6 +307,8 @@ impl Web {
                         self.view = view;
                     }
                 }
+                ui.toggle_value(&mut self.show_io, "IO")
+                    .on_hover_text("All LEDs, buttons, parts and connector pins of the board, with the state of each pad");
                 ui.separator();
                 let mut chosen = None;
                 egui::ComboBox::from_id_salt("program").width(190.0).selected_text(label(&name)).show_ui(ui, |ui| {
@@ -307,7 +348,7 @@ impl Web {
                 if step.on_hover_text("Run 1 ms").clicked() {
                     m.step();
                 }
-                if ui.add_enabled(ready, egui::Button::new("⟲ Reset")).on_hover_text("Load the program again. Calibrations go back to those in the program, and the EEPROM is new").clicked() {
+                if ui.add_enabled(ready, egui::Button::new("⟲ Reset")).on_hover_text("Load the program again. Calibrations go back to those in the program, and the EEPROM of the TC375 is new").clicked() {
                     m.reset();
                     let _ = self.client.sessions[0].tx.send(Command::Lost);
                 }
@@ -326,6 +367,23 @@ impl Web {
                 theme_button(ui);
             });
         });
+    }
+
+    /// The choice of the board, at the start of the toolbar.
+    fn board_list(&mut self, ui: &mut egui::Ui) {
+        let before = self.machine.lock().unwrap().kit;
+        let mut kit = before;
+        let list = egui::ComboBox::from_id_salt("board").width(170.0).selected_text(before.title).show_ui(ui, |ui| {
+            for b in BOARDS {
+                ui.selectable_value(&mut kit, b, b.title);
+            }
+        });
+        list.response.on_hover_text("The board that is simulated. The program starts again on another one");
+        if kit != before {
+            self.change_board(ui.ctx(), kit);
+            self.leave_xcp();
+        }
+        ui.separator();
     }
 
     fn font_list(&mut self, ui: &mut egui::Ui) {
@@ -582,7 +640,7 @@ fn pick(ctx: egui::Context, picked: Picked) {
 
 impl eframe::App for Web {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.read_address();
+        self.read_address(ui.ctx());
         self.take_files(ui.ctx());
         self.release_buttons(ui.ctx());
         self.simulate();
@@ -609,6 +667,11 @@ impl eframe::App for Web {
             _ => self.board(ui),
         });
         self.about_window(ui.ctx());
+        if self.show_io {
+            let m = self.machine.lock().unwrap();
+            let states: States = m.io(&self.io);
+            self.io.window(ui.ctx(), m.kit, &mut self.show_io, &states);
+        }
         self.write_address();
         if self.machine.lock().unwrap().running {
             ui.ctx().request_repaint();
