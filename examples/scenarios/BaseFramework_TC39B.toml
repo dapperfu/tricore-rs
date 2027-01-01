@@ -1,0 +1,12 @@
+# Every CPU starts, and all of them pass the synchronization: each sets its bit in cpuSyncEvent.
+# The core ID of CPU5 is 6, so its bit is bit 6, as in IFXCPU_CFG_ALLCORE_DONE of iLLD.
+firmware = "../../target/examples/gcc/BaseFramework_TC39B.elf"
+board = "KIT_A2G_TC397_TFT"
+time = "20ms"
+
+[[expect]]
+symbol = "cpuSyncEvent"
+value = 0x5F
+
+[[expect]]
+traps = 0
