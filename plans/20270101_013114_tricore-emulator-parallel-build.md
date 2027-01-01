@@ -65,7 +65,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Create the workspace and shared interfaces
 - [ ] Wave 1: isa-alu
 - [ ] Wave 1: isa-bits
-- [ ] Wave 1: isa-mac
+- [x] Wave 1: isa-mac
 - [ ] Wave 1: isa-mem
 - [ ] Wave 1: isa-flow
 - [ ] Wave 1: isa-fpu
