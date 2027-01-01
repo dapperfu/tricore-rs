@@ -21,7 +21,7 @@ A level change goes from a module through the pads and nets to the parts of the 
 | 4 | What about an endpoint without a net or with a broken wire? | It takes the general path |
 | 5 | What if a drive is set to the value that it has? | Nothing is resolved, because the nets already show it |
 | 6 | Which pads skip an update? | Those that select another signal than the changed one |
-| 7 | How is a wrong skip found? | Debug builds compare the short path with the general path, and check that a skipped pad would not change |
+| 7 | How is a wrong skip found? | Debug builds check that a skipped pad would not change, and random tests compare nets, pads and inputs with a full update |
 | 8 | Is the saved state still valid? | Yes, its format does not change |
 | 9 | Does the interface of observers change? | No |
 | 10 | Do time errors stay? | Yes. A change in the past is rejected before anything changes |
