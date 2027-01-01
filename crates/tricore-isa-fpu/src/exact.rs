@@ -47,8 +47,7 @@ pub(crate) const SINGLE: Format = Format {
     denormal: false,
 };
 
-/// Denormal results in half precision have no local source (architecture manual not available
-/// locally).
+/// Reference: TC1.6.2 architecture manual volume 2, pages 1-13 and 3-413, for denormal results
 pub(crate) const HALF: Format = Format {
     precision: 11,
     max_exp: 15,
@@ -200,10 +199,12 @@ impl Exact {
             };
             return Outcome::new(sign | (infinity - u32::from(!away)), FV | FX);
         }
-        let mut raised = if tiny { FU } else { 0 };
-        if inexact {
-            raised |= FX;
-        }
+        // An exact denormal is no underflow.
+        let raised = match (inexact, tiny) {
+            (false, _) => 0,
+            (true, false) => FX,
+            (true, true) => FU | FX,
+        };
         Outcome::new(sign | magnitude, raised)
     }
 }

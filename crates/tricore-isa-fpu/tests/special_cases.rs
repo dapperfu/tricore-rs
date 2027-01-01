@@ -279,7 +279,9 @@ fn half_precision() {
         (Op::Ftohp, 0, [INF | MINUS, 0, 0], 0xFC00, 0),
         // 2^-14, 2^-24, 2^-25
         (Op::Ftohp, 0, [0x3880_0000, 0, 0], 0x0400, 0),
-        (Op::Ftohp, 0, [0x3380_0000, 0, 0], 0x0001, FU),
+        // FU needs a tiny result that is inexact too: 2^-24 and -2^-15 are exact denormals.
+        (Op::Ftohp, 0, [0x3380_0000, 0, 0], 0x0001, 0),
+        (Op::Ftohp, 0, [0xB800_0000, 0, 0], 0x8200, 0),
         (Op::Ftohp, NEAREST, [0x3300_0000, 0, 0], 0, FU | FX),
         (Op::Ftohp, UP, [0x3300_0000, 0, 0], 1, FU | FX),
         (Op::Ftohp, UP, [MIN_NORMAL, 0, 0], 1, FU | FX),
