@@ -103,7 +103,7 @@ fn apply(b: &mut Bench<Gtm>, step: Step) -> Option<u32> {
 /// Rationale: Debug builds also compare the kept match and the inputs of the TIMs with a full
 /// search at each use, and the random steps reach these checks.
 /// Requirements: None
-/// Plans: 35@plans/20270101_154421_faster-gtm.md
+/// Plans: 31@plans/20270101_154421_faster-gtm.md
 #[test]
 fn a_model_in_use_equals_a_loaded_one() {
     let (mut services, mut events) = (0, 0);
