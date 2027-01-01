@@ -160,6 +160,8 @@ pub struct Panes {
     /// The board with its plot.
     pub board: bool,
     pub xcp: bool,
+    /// The list of all IO.
+    pub io: bool,
 }
 
 impl Default for Panes {
@@ -167,6 +169,7 @@ impl Default for Panes {
         Self {
             board: true,
             xcp: false,
+            io: false,
         }
     }
 }

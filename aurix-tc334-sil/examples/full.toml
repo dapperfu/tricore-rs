@@ -35,6 +35,7 @@ signals = [
 [panes]               # what is open at the start
 board = true          # the board with its plot
 xcp = false           # xcp-client, on the simulated CAN bus
+io = false            # the list of all IO, with the state of each pad
 
 # Images: [image] for one, [[image]] for several. time (s) or step (1 ms quanta).
 [[image]]

@@ -4,6 +4,7 @@
 use crate::{gdb, hostcan};
 use aurix_kit::Kit;
 use aurix_kit::chip::{Chip, Input, OUTSIDE, Seen, Traffic};
+use aurix_kit::io::{Io, States};
 use sim_board::{CAN_NETWORK, CanFrame};
 use sim_native::{CanBridge, SocketCan};
 use std::path::Path;
@@ -105,6 +106,10 @@ impl Machine {
         if let Err(e) = self.chip.send(frame) {
             self.note = Some(format!("CAN: {e}"));
         }
+    }
+
+    pub fn io(&self, io: &Io) -> States {
+        io.states(&self.chip.board)
     }
 
     /// Something the user should know, once.

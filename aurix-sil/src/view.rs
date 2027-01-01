@@ -12,7 +12,11 @@ use crate::record::Recording;
 use crate::session::{HIST_S, Session, Setup, set_status};
 use crate::{dbc, is_elf, plot, project, xcp};
 use aurix_kit::chip::Input;
-use aurix_kit::{Kit, picture::Picture};
+use aurix_kit::{
+    Kit,
+    io::{Io, States},
+    picture::Picture,
+};
 use can::CanView;
 use capture::{Clip, Shot, Tour};
 use std::path::{Path, PathBuf};
@@ -55,6 +59,8 @@ pub struct View {
     /// The board that is simulated.
     kit: &'static Kit,
     picture: Picture,
+    io: Io,
+    show_io: bool,
     show_can: bool,
     /// The CAN view floats in a window of its own instead of under the board.
     can_popped: bool,
@@ -157,6 +163,9 @@ impl View {
                 self.panes.close_xcp()
             }
         }
+        ui.toggle_value(&mut self.show_io, "IO").on_hover_text(
+            "All LEDs, buttons, parts and connector pins, with the state of each pad",
+        );
     }
 
     /// Start xcp-client with one server connection per A2L.
@@ -412,6 +421,8 @@ impl View {
             can_bind: can,
             kit,
             picture: Picture::new(&cc.egui_ctx, kit),
+            io: Io::new(kit),
+            show_io: cfg.panes.io,
             show_can: true,
             can_popped: false,
             decoder: None,
@@ -511,6 +522,9 @@ impl eframe::App for View {
         if !tool {
             self.can_window(&ctx);
         }
+        if alone.is_none() {
+            self.io_window(&ctx);
+        }
         let note = (!self.session.ctrl.running())
             .then_some("Stopped. ▶ Run lets the program go on, for XCP too.");
         let of = self
@@ -607,6 +621,22 @@ impl View {
             if pressed[n] != before[n] {
                 self.session.ctrl.input(Input::Button(n, pressed[n]));
             }
+        }
+    }
+
+    /// The list of all IO, if it is open. Without a simulation the pads have no state.
+    fn io_window(&mut self, ctx: &egui::Context) {
+        let states = {
+            let mut b = self.session.board.lock().expect("board lock");
+            b.io_open = self.show_io && !self.session.ctrl.quitting();
+            if b.io_open {
+                b.io.clone()
+            } else {
+                States::new()
+            }
+        };
+        if self.show_io {
+            self.io.window(ctx, self.kit, &mut self.show_io, &states);
         }
     }
 
@@ -795,6 +825,29 @@ mod tests {
         assert!(has(&t, "Channels") && has(&t, "Dock"), "{t}");
         v.panes.xcp_out = false;
         assert!(has(&draw(&mut v), "Undock") && v.panes.docked());
+    }
+
+    /// The IO list has the state of the pads once the board runs, and none after it.
+    #[test]
+    fn io_list() {
+        let ctx = egui::Context::default();
+        let mut cfg = Config::default();
+        cfg.sim.elf.push(program("Buttons_Pot_CAN"));
+        (cfg.sim.can, cfg.panes.io) = ("off".into(), true);
+        let cc = eframe::CreationContext::_new_kittest(ctx.clone());
+        let mut v = View::new(&cc, KIT, cfg, Vec::new());
+        let start = std::time::Instant::now();
+        while !texts(&mut v, &ctx).contains("input, pull-up") {
+            assert!(start.elapsed().as_secs() < 20);
+            thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let t = texts(&mut v, &ctx);
+        assert!(t.contains("LED1") && t.contains("P00.5"), "{t}");
+        v.session.end();
+        let t = texts(&mut v, &ctx);
+        assert!(t.contains("LED1") && !t.contains("pull-up"), "{t}");
+        v.show_io = false;
+        assert!(!texts(&mut v, &ctx).contains("BUTTON1\nP00.7"));
     }
 
     /// The CAN view is docked under the board and no wider; XCP beside them

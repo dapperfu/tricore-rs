@@ -7,6 +7,7 @@ use crate::record::{CalEvent, Recording, Sample};
 use crate::{bus, config, dbc, frames, xcp};
 use aurix_kit::Kit;
 use aurix_kit::chip::{Input, Traffic};
+use aurix_kit::io::{Io, States};
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex};
@@ -24,6 +25,9 @@ const CAN_LINES: usize = 5000;
 
 /// Samples over which the picture averages the brightness of an LED, as the eye does.
 const EYE: usize = 20;
+
+/// Time between two looks at all pads for the IO list, which take longer than the rest of a SYNC.
+const IO_EVERY: Duration = Duration::from_millis(100);
 
 /// The board as the window sees it.
 #[derive(Default)]
@@ -45,6 +49,10 @@ pub struct Board {
     pub cal: Vec<CalEvent>,
     /// Virtual time over wall time, measured over the last half second.
     pub speedup: f64,
+    /// The IO list is open, so `io` is kept current.
+    pub io_open: bool,
+    /// What each pad does, for the IO list.
+    pub io: States,
 }
 
 impl Board {
@@ -97,6 +105,25 @@ impl Board {
             self.frames.drain(..CAN_LINES / 10);
         }
         self.frames.push(frame);
+    }
+}
+
+/// Looks at the pads for the IO list, now and then while it is open.
+struct IoWatch {
+    io: Io,
+    last: Option<Instant>,
+}
+
+impl IoWatch {
+    fn look(&mut self, board: &Mutex<Board>, machine: &Machine) {
+        let open = board.lock().expect("board lock").io_open;
+        if !open {
+            self.last = None;
+        } else if self.last.is_none_or(|l| l.elapsed() >= IO_EVERY) {
+            let states = machine.io(&self.io);
+            board.lock().expect("board lock").io = states;
+            self.last = Some(Instant::now());
+        }
     }
 }
 
@@ -334,6 +361,10 @@ fn simulate_inner(
 ) -> Result<(), String> {
     let mut machine = machine(board, &setup)?;
     let mut snoop = setup.snoop.take();
+    let mut io = IoWatch {
+        io: Io::new(setup.kit),
+        last: None,
+    };
     let mut origin: Option<(u64, Instant)> = None;
     let mut paced = u64::MAX;
     // (virtual ns, wall) at the start of the speed measurement.
@@ -355,6 +386,7 @@ fn simulate_inner(
                 b.status = n;
             }
         }
+        io.look(board, &machine);
         let (speed, max, pace) = ctrl.pace();
         if pace != paced {
             paced = pace;
@@ -372,6 +404,7 @@ fn simulate_inner(
                 Turn::Hold => {
                     waited = true;
                     debugged = machine.idle()?;
+                    io.look(board, &machine);
                 }
             }
         }
