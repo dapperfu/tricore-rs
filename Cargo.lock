@@ -386,6 +386,7 @@ name = "sim-board"
 version = "0.1.0"
 dependencies = [
  "periph-can",
+ "periph-port",
  "periph-serial",
  "postcard",
  "serde",

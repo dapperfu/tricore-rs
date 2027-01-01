@@ -14,6 +14,7 @@ workspace = true
 serde.workspace = true
 postcard.workspace = true
 periph-can = { path = "../periph-can" }
+periph-port = { path = "../periph-port" }
 periph-serial = { path = "../periph-serial" }
 sim-definition = { path = "../sim-definition" }
 sim-kernel = { path = "../sim-kernel" }
