@@ -11,6 +11,7 @@
   <nav>
     <a class="brand" href="index.html" aria-current="page">tricore-rs</a>
     <a href="sil/index.html">Simulator</a>
+    <a href="benchmarks.html">Benchmarks</a>
     <a href="https://github.com/dapperfu/tricore-rs">Source</a>
   </nav>
 </header>
@@ -50,6 +51,12 @@ target/release/tricore-sim run crates/tricore-firmware/elf/blinky.elf --time 150
   <p><a href="https://github.com/dapperfu/tricore-rs/tree/main/aurix-tc375-sil">aurix-tc375-sil</a> shows the same board in a
   window, and adds SocketCAN, recordings and a GDB server. The
   <a href="https://github.com/dapperfu/tricore-rs#readme">README</a> describes both.</p>
+
+  <h2>How fast it runs</h2>
+  <p>The examples for the board run 9 to 2,000 times as fast as real time on a PC, because their CPUs mostly wait for
+  interrupts. Firmware that polls without a pause can be 16 times slower than real time. A busy CPU runs 50 to 250 million
+  instructions per second. QEMU is 2 to 14 times faster at plain computation, and 4 times slower at calls.
+  <a href="benchmarks.html">The benchmarks</a> have all numbers, also for a single step and for the read of one pad.</p>
 
   <h2>Limits</h2>
   <p>Nothing here was ever compared with real hardware. One instruction takes one clock cycle, so do not measure execution
