@@ -4,7 +4,7 @@
 
 Pads are a central part of it. Each pad has its driver, pull resistor, input buffer and package pin, and is part of a net together with the LEDs, buttons, transceivers and wires of the board. You can press a button, short a pad or break its driver, and see what the firmware reads.
 
-**[Run it in the browser](https://dapperfu.github.io/tricore-rs/sil/)**: the AURIX TC375 Lite Kit with nine programs in one HTML file. See [Web page](#web-page).
+**[Run it in the browser](https://dapperfu.github.io/tricore-rs/sil/)**: the AURIX TC375 Lite Kit with ten programs in one HTML file. See [Web page](#web-page).
 
 Nothing here was ever compared with real hardware. Read [Limits](#limits) before you rely on a result.
 
@@ -118,7 +118,7 @@ Breakpoints, watchpoints, single steps, registers and memory work in the tests o
 
 ## Examples
 
-[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework and BlinkyLed, with GCC 11.3.0 for TriCore. It has [sixteen examples for both AURIX Lite Kits](examples/shared/README.md), [three for the TC334 Lite Kit](examples/KIT_A2G_TC334_LITE/README.md) and [one for the TC375 Lite Kit](examples/KIT_A2G_TC375_LITE/README.md). In the folder of each, `make` and CMake write an ELF file for each of its boards. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. The two XCP examples have an A2L file, and the build adds the addresses. `make -C examples check` fails when an example with a bus has no description file. There is no LIN or FlexRay example yet, so there is no LDF or FIBEX file.
+[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework and BlinkyLed, with GCC 11.3.0 for TriCore. It has [seventeen examples for both AURIX Lite Kits](examples/shared/README.md), [three for the TC334 Lite Kit](examples/KIT_A2G_TC334_LITE/README.md) and [one for the TC375 Lite Kit](examples/KIT_A2G_TC375_LITE/README.md). In the folder of each, `make` and CMake write an ELF file for each of its boards. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. The two XCP examples have an A2L file, and the build adds the addresses. `make -C examples check` fails when an example with a bus has no description file. There is no LIN or FlexRay example yet, so there is no LDF or FIBEX file.
 
 ## Board window
 
@@ -131,10 +131,10 @@ cd aurix-tc334-sil && cargo run --release
 
 ## Web page
 
-[The web page](https://dapperfu.github.io/tricore-rs/sil/) is the whole simulator in one HTML file: the TC375 and the TC334 Lite Kit, tricore-rs as WebAssembly, nine of the [examples](examples/README.md) and a CAN bus of its own. It makes no network connection, so a saved copy of `docs/sil/index.html` also works from disk. [The start page](https://dapperfu.github.io/tricore-rs/) has a link to each program.
+[The web page](https://dapperfu.github.io/tricore-rs/sil/) is the whole simulator in one HTML file: the TC375 and the TC334 Lite Kit, tricore-rs as WebAssembly, ten of the [examples](examples/README.md) and a CAN bus of its own. It makes no network connection, so a saved copy of `docs/sil/index.html` also works from disk. [The start page](https://dapperfu.github.io/tricore-rs/) has a link to each program.
 
 - **Board**: the first list at the top. Each program is there for both boards, except `Multicore_Blink`, which is only for the TC375.
-- **Programs**: `Hello_World`, `Multicore_Blink`, `ADC_Pot`, `GTM_PWM_Pot`, `Buttons_Pot_CAN`, `LED_Blink_XCP`, `SMU_Alarm`, `Watchdog_Reset` and `Full_Board_Demo`. **About Demo** in the page says what to try with each. None is an example of Infineon, but all contain drivers of iLLD. **Load file…** runs your own ELF, with its DBC and A2L files.
+- **Programs**: `Hello_World`, `Blink6`, `Multicore_Blink`, `ADC_Pot`, `GTM_PWM_Pot`, `Buttons_Pot_CAN`, `LED_Blink_XCP`, `SMU_Alarm`, `Watchdog_Reset` and `Full_Board_Demo`. **About Demo** in the page says what to try with each. None is an example of Infineon, but all contain drivers of iLLD. **Load file…** runs your own ELF, with its DBC and A2L files.
 - **Controls**: POT, BUTTON1 and RESET, a CAN bus to watch and send on, an XCP client, and a list of all IO.
 - **Links**: [`sil/?view=Both&can=signals#Full_Board_Demo`](https://dapperfu.github.io/tricore-rs/sil/?view=Both&can=signals#Full_Board_Demo) opens a program, a view (`Board`, `XCP` or `Both`) and a tab of the CAN panel (`frames` or `signals`). `board=TC334` selects that board.
 - Programs that wait for interrupts, such as these, run at about real time. One whose CPUs poll without a pause is much slower.
