@@ -6,6 +6,7 @@ use tricore_base::{Env, Flow, Operands, Regs, Trap};
 ///
 /// An odd register for a pair is an invalid operand. A bit field whose result the architecture
 /// leaves undefined is reported as unsupported.
+#[inline(always)]
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,
