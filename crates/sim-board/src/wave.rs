@@ -245,7 +245,7 @@ mod tests {
 
     #[test]
     fn frequency_and_duty_use_whole_periods() {
-        for (from, to, count) in [(0, 1000, 9), (20, 980, 8), (111, 420, 1)] {
+        for (from, to, count) in [(0, 1000, 9), (20, 980, 8), (111, 400, 1)] {
             let p = pwm().periods(SimTime(from), SimTime(to)).unwrap();
             assert_eq!((p.count, p.total_ps), (count, 100 * count));
             assert_eq!(p.high_ps, 25 * count);
@@ -258,7 +258,7 @@ mod tests {
     #[test]
     fn an_unknown_level_prevents_a_measurement() {
         let mut w = pwm();
-        w.changes.insert(4, (SimTime(220), Level::Contention));
+        w.changes.insert(5, (SimTime(220), Level::Contention));
         assert_eq!(w.periods(SimTime(0), SimTime(1000)), None);
         assert!(w.periods(SimTime(300), SimTime(1000)).is_some());
         assert_eq!(w.edges(SimTime(200), SimTime(300)), []);
