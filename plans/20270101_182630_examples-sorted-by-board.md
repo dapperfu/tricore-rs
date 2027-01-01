@@ -36,4 +36,4 @@ A board can have examples of its own. The folder of an example says for which bo
 - [x] `Stack_Monitor` with its scenario
 - [x] `Flash_Settings` with its scenario
 - [x] READMEs
-- [ ] Build everything with make and CMake, and run all tests
+- [x] Build everything with make and CMake, and run all tests
