@@ -12,34 +12,53 @@ pub const NEVER: u64 = u64::MAX;
 /// Ticks of one clock input, continuous across frequency changes and stops, plus the single
 /// scheduled wake-up of the model.
 ///
-/// A frequency change drops the fraction of the tick in progress.
+/// A frequency change drops the fraction of the tick in progress. A module that only switches its
+/// own clock off and on stays on the edges of the source, so all modules of one clock count at the
+/// same times.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Timebase {
-    rate: Option<Rate>,
+    /// The clock in front of the gate of the module, and when it took this frequency.
+    source: Option<Rate>,
     epoch: SimTime,
+    running: bool,
+    /// Edges of the source up to the moment when the gate opened.
+    skip: u64,
     base: u64,
     wake: Option<SimTime>,
 }
 
 impl Timebase {
-    pub fn set_rate(&mut self, now: SimTime, rate: Option<Rate>) {
-        if rate != self.rate {
+    pub fn set_source(&mut self, now: SimTime, rate: Option<Rate>) {
+        if rate != self.source {
             self.base = self.tick(now);
-            self.epoch = now;
-            self.rate = rate;
+            (self.epoch, self.source, self.skip) = (now, rate, 0);
         }
     }
+    pub fn set_running(&mut self, now: SimTime, running: bool) {
+        if running != self.running {
+            self.base = self.tick(now);
+            (self.skip, self.running) = (self.edges(now), running);
+        }
+    }
+    fn clock(&self) -> Option<TickClock> {
+        self.source.map(|r| TickClock::new(self.epoch, r))
+    }
+    fn edges(&self, now: SimTime) -> u64 {
+        self.clock().map_or(0, |c| c.ticks_at(now))
+    }
     pub fn tick(&self, now: SimTime) -> u64 {
-        let since = self
-            .rate
-            .map_or(0, |r| TickClock::new(self.epoch, r).ticks_at(now));
-        self.base.saturating_add(since)
+        let open = if self.running {
+            self.edges(now)
+        } else {
+            self.skip
+        };
+        self.base.saturating_add(open.saturating_sub(self.skip))
     }
     /// `None` while the clock is stopped, or past the time range.
     fn time_of(&self, tick: u64) -> Option<SimTime> {
-        TickClock::new(self.epoch, self.rate?)
-            .edge(tick.saturating_sub(self.base))
-            .ok()
+        let clock = self.clock().filter(|_| self.running)?;
+        let edge = tick.saturating_sub(self.base).checked_add(self.skip)?;
+        clock.edge(edge).ok()
     }
     pub fn wake_consumed(&mut self) {
         self.wake = None;

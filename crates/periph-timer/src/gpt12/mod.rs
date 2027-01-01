@@ -377,8 +377,8 @@ impl Gpt12 {
     }
     fn gate(&mut self, ctx: &mut Ctx) {
         let s = &mut self.state;
-        let rate = s.rate.filter(|_| s.kernel.clocked());
-        s.time.set_rate(ctx.now(), rate);
+        s.time.set_source(ctx.now(), s.rate);
+        s.time.set_running(ctx.now(), s.kernel.clocked());
         s.refresh_inputs(ctx);
     }
     fn clear(&mut self, full: bool, ctx: &mut Ctx) {
