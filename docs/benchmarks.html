@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tricore-rs: how fast it runs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <nav>
+    <a class="brand" href="index.html">tricore-rs</a>
+    <a href="sil/index.html">Simulator</a>
+    <a href="benchmarks.html" aria-current="page">Benchmarks</a>
+    <a href="https://github.com/dapperfu/tricore-rs">Source</a>
+  </nav>
+</header>
+<main>
+  <h1>How fast it runs</h1>
+  <p class="lede">tricore-rs and QEMU with the same programs, whole boards against real time, and the time to step and to
+  read one pad.</p>
+
+  <h2>Against QEMU</h2>
+  <p>Million instructions per second, one busy CPU. More is better.</p>
+  <ul class="legend"><li class="s1">tricore-rs</li><li class="s2">QEMU</li></ul>
+  <div class="bars">
+<div>Integer arithmetic</div><div class="group"><div class="bar s1" style="--value:7.0" title="tricore-rs, Integer arithmetic: 255 million instructions per second">255</div><div class="bar s2" style="--value:100.0" title="QEMU, Integer arithmetic: 3,647 million instructions per second">3,647</div></div>
+<div>Branches</div><div class="group"><div class="bar s1" style="--value:5.2" title="tricore-rs, Branches: 189 million instructions per second">189</div><div class="bar s2" style="--value:22.1" title="QEMU, Branches: 805 million instructions per second">805</div></div>
+<div>Memory</div><div class="group"><div class="bar s1" style="--value:5.0" title="tricore-rs, Memory: 183 million instructions per second">183</div><div class="bar s2" style="--value:17.3" title="QEMU, Memory: 630 million instructions per second">630</div></div>
+<div>Calls</div><div class="group"><div class="bar s1" style="--value:2.5" title="tricore-rs, Calls: 91 million instructions per second">91</div><div class="bar s2" style="--value:0.6" title="QEMU, Calls: 21 million instructions per second">21</div></div>
+<div>Floating point</div><div class="group"><div class="bar s1" style="--value:1.4" title="tricore-rs, Floating point: 53 million instructions per second">53</div><div class="bar s2" style="--value:3.4" title="QEMU, Floating point: 123 million instructions per second">123</div></div>
+  </div>
+  <p>Both run the same ELF file and get the same result. QEMU translates TriCore code to code of the PC. tricore-rs
+  interprets each instruction, and keeps the time of the chip. QEMU models the CPU and its memory, but none of the ports,
+  timers, ADC or CAN of AURIX, so the programs in the next section run only on tricore-rs.</p>
+
+  <h3>Time for the same work</h3>
+  <div class="table"><table>
+    <tr><th>Work</th><th class="number">Instructions</th><th class="number">CPU at 300 MHz*</th><th class="number">tricore-rs</th><th class="number">QEMU</th><th class="number">Faster</th></tr>
+<tr><td>Integer arithmetic<br><span class="note">shifts, xor and multiply-add in registers</span></td><td class="number">160 M</td><td class="number">533 ms</td><td class="number">626 ms</td><td class="number">43.9 ms</td><td class="number">QEMU 14.3×</td></tr>
+<tr><td>Branches<br><span class="note">insertion sort of 64 words</span></td><td class="number">205 M</td><td class="number">683 ms</td><td class="number">1.09 s</td><td class="number">254 ms</td><td class="number">QEMU 4.27×</td></tr>
+<tr><td>Memory<br><span class="note">a load and a store for each of 1024 words</span></td><td class="number">246 M</td><td class="number">819 ms</td><td class="number">1.34 s</td><td class="number">390 ms</td><td class="number">QEMU 3.44×</td></tr>
+<tr><td>Calls<br><span class="note">recursive Fibonacci; each call saves 16 words</span></td><td class="number">31 M</td><td class="number">102 ms</td><td class="number">336 ms</td><td class="number">1.48 s</td><td class="number">tricore-rs 4.41×</td></tr>
+<tr><td>Floating point<br><span class="note">single precision multiply and add</span></td><td class="number">60 M</td><td class="number">200 ms</td><td class="number">1.14 s</td><td class="number">487 ms</td><td class="number">QEMU 2.34×</td></tr>
+  </table></div>
+  <p class="note">* Calculated with one instruction per clock, the time model of tricore-rs. It is not measured on a chip.
+  Times are without the start of the program: 8.80 ms for tricore-sim, 4.32 ms for QEMU.</p>
+
+  <h2>A board against real time</h2>
+  <p>Time on the PC for one second on the AURIX TC375 Lite Kit, with <code>tricore-sim run --pace fast</code>. A CPU that waits
+  for an interrupt costs nothing, so most firmware runs much faster than the board.</p>
+  <div class="table"><table>
+    <tr><th>Program</th><th class="number">Time for 1 s of the board</th><th class="number">Speed against real time</th></tr>
+<tr><td><a href="sil/index.html#Hello_World">Hello_World</a><br><span class="note">blinks from a timer and reads a button</span></td><td class="number">5.21 ms</td><td class="number">192×</td></tr>
+<tr><td><a href="sil/index.html#Multicore_Blink">Multicore_Blink</a><br><span class="note">three CPUs, a timer each</span></td><td class="number">490 µs</td><td class="number">2,042×</td></tr>
+<tr><td><a href="sil/index.html#ADC_Pot">ADC_Pot</a><br><span class="note">converts the potentiometer</span></td><td class="number">78.3 ms</td><td class="number">12.8×</td></tr>
+<tr><td><a href="sil/index.html#GTM_PWM_Pot">GTM_PWM_Pot</a><br><span class="note">PWM of 1 kHz</span></td><td class="number">91.2 ms</td><td class="number">11.0×</td></tr>
+<tr><td><a href="sil/index.html#Buttons_Pot_CAN">Buttons_Pot_CAN</a><br><span class="note">CAN frame every 10 ms, and XCP</span></td><td class="number">102 ms</td><td class="number">9.83×</td></tr>
+<tr><td><a href="sil/index.html#LED_Blink_XCP">LED_Blink_XCP</a><br><span class="note">CAN frames and XCP</span></td><td class="number">110 ms</td><td class="number">9.12×</td></tr>
+<tr><td><a href="sil/index.html#SMU_Alarm">SMU_Alarm</a><br><span class="note">blinks, alarm on a button</span></td><td class="number">4.72 ms</td><td class="number">212×</td></tr>
+<tr><td><a href="sil/index.html#Watchdog_Reset">Watchdog_Reset</a><br><span class="note">serves the watchdog</span></td><td class="number">5.37 ms</td><td class="number">186×</td></tr>
+<tr><td><a href="sil/index.html#Full_Board_Demo">Full_Board_Demo</a><br><span class="note">all three CPUs, ADC, PWM, I2C, CAN and XCP</span></td><td class="number">110 ms</td><td class="number">9.12×</td></tr>
+<tr><td>heartbeat<br><span class="note">CPUs that poll a timer and never wait</span></td><td class="number">16.0 s</td><td class="number">0.062×</td></tr>
+  </table></div>
+  <p class="note">Below 1× the simulator is slower than the board. The web simulator keeps to real time where it can, and is
+  slower than these numbers.</p>
+
+  <h2>Read one pad</h2>
+  <p>P00.7 is BUTTON1 of the board. QEMU has no pads, so there it is the register of its test device.</p>
+  <div class="table"><table>
+    <tr><th>One read</th><th class="number">tricore-rs</th><th class="number">QEMU</th></tr>
+<tr><td>The firmware polls it, for each turn of the loop (4 instructions)</td><td class="number">36.5 ns</td><td class="number">136 ns</td></tr>
+<tr><td>A Rust program asks the library for the state of the pad</td><td class="number">44.0 ns</td><td class="number">–</td></tr>
+<tr><td>GDB reads the register</td><td class="number">12.1 µs</td><td class="number">11.5 µs</td></tr>
+  </table></div>
+
+  <h2>Step one instruction</h2>
+  <div class="table"><table>
+    <tr><th>One step</th><th class="number">tricore-rs</th><th class="number">QEMU</th></tr>
+<tr><td>A Rust program steps with the library</td><td class="number">58.0 ns</td><td class="number">–</td></tr>
+<tr><td>GDB steps</td><td class="number">15.4 µs</td><td class="number">25.4 µs</td></tr>
+<tr><td>GDB steps, then reads the pad</td><td class="number">27.5 µs</td><td class="number">36.9 µs</td></tr>
+  </table></div>
+  <p class="note">With GDB, most of the time is the way of the packets between two programs, and a read takes
+  about as long with both. The client is the same. On a busy PC the times are often two to three times as long.</p>
+
+  <h2>How it was measured</h2>
+  <p>On 2027-01-01 with an Intel(R) Core(TM) Ultra 7 355, tricore-rs <code>81bdff85d5c5</code> and a development version of QEMU, 11.2.50 (<code>tricore_testboard</code>,
+  CPU <code>tc37x</code>). Each time is the fastest of several runs, 5 for the comparison with QEMU, in turns. Other
+  programs were running on the PC (load 5), so expect other numbers on yours. To measure again:</p>
+<pre><code>cargo build --release -p tricore-cli
+cargo build --release -p sim-mcu --example benchmark
+QEMU=/path/to/qemu-system-tricore benchmarks/run.py</code></pre>
+  <p>The programs, the script and all results are in
+  <a href="https://github.com/dapperfu/tricore-rs/tree/main/benchmarks">benchmarks</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>An independent project, not made or endorsed by Infineon Technologies. AURIX and TriCore are trademarks of Infineon.</p>
+</footer>
+</body>
+</html>

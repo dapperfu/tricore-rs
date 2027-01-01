@@ -1,0 +1,135 @@
+{
+  "date": "2027-01-01",
+  "cpu": "Intel(R) Core(TM) Ultra 7 355",
+  "load": 5.0322265625,
+  "commit": "81bdff85d5c5",
+  "qemu_version": "11.2.50",
+  "kernels": {
+    "integer": {
+      "instructions": 160000575,
+      "sim": {
+        "best": 0.626461,
+        "median": 0.631641
+      },
+      "qemu": {
+        "best": 0.04387725895503536,
+        "median": 0.054082229966297746
+      }
+    },
+    "branches": {
+      "instructions": 204803566,
+      "sim": {
+        "best": 1.085817,
+        "median": 1.111742
+      },
+      "qemu": {
+        "best": 0.25429757696110755,
+        "median": 0.258639735984616
+      }
+    },
+    "memory": {
+      "instructions": 245845699,
+      "sim": {
+        "best": 1.343391,
+        "median": 1.383693
+      },
+      "qemu": {
+        "best": 0.3903789530158974,
+        "median": 0.42424108495470136
+      }
+    },
+    "calls": {
+      "instructions": 30648373,
+      "sim": {
+        "best": 0.335859,
+        "median": 0.378308
+      },
+      "qemu": {
+        "best": 1.4820541290100664,
+        "median": 1.5793851650087163
+      }
+    },
+    "float": {
+      "instructions": 60000578,
+      "sim": {
+        "best": 1.14136,
+        "median": 1.162341
+      },
+      "qemu": {
+        "best": 0.48678252298850566,
+        "median": 0.49382685899036005
+      }
+    },
+    "pad": {
+      "instructions": 20000572,
+      "sim": {
+        "best": 0.182496,
+        "median": 0.192091
+      },
+      "qemu": {
+        "best": 0.6776205269852653,
+        "median": 0.7057634170050733
+      }
+    }
+  },
+  "start": {
+    "sim": 0.00880473101278767,
+    "qemu": 0.0043221460073255
+  },
+  "library": {
+    "step_ns": 58,
+    "pad_ns": 44
+  },
+  "gdb": {
+    "sim": {
+      "step_ns": 15388.613295120498,
+      "read_ns": 12142.633398373922
+    },
+    "qemu": {
+      "step_ns": 25406.63001127541,
+      "read_ns": 11512.943310663104
+    }
+  },
+  "programs": {
+    "Hello_World": {
+      "board_ms": 102400,
+      "seconds_per_second": 0.005206591122828286
+    },
+    "Multicore_Blink": {
+      "board_ms": 1638400,
+      "seconds_per_second": 0.0004896313433988553
+    },
+    "ADC_Pot": {
+      "board_ms": 6400,
+      "seconds_per_second": 0.07826510749509907
+    },
+    "GTM_PWM_Pot": {
+      "board_ms": 6400,
+      "seconds_per_second": 0.09117438406974543
+    },
+    "Buttons_Pot_CAN": {
+      "board_ms": 6400,
+      "seconds_per_second": 0.10177910922720912
+    },
+    "LED_Blink_XCP": {
+      "board_ms": 6400,
+      "seconds_per_second": 0.10966776891109475
+    },
+    "SMU_Alarm": {
+      "board_ms": 102400,
+      "seconds_per_second": 0.004719131113688491
+    },
+    "Watchdog_Reset": {
+      "board_ms": 102400,
+      "seconds_per_second": 0.0053683719630726046
+    },
+    "Full_Board_Demo": {
+      "board_ms": 6400,
+      "seconds_per_second": 0.10963359905872494
+    },
+    "heartbeat": {
+      "board_ms": 100,
+      "seconds_per_second": 16.041233650175855
+    }
+  }
+}
