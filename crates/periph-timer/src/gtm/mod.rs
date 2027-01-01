@@ -622,14 +622,9 @@ impl Peripheral for Gtm {
     }
     fn input(&mut self, port: Port, level: Logic, ctx: &mut Ctx) {
         let index = port.0.checked_sub(FIRST_INPUT).map(usize::from);
-        let Some(input) = index.and_then(|n| self.state.inputs.get_mut(n)) else {
+        let input = index.and_then(|n| self.state.inputs.get_mut(n));
+        let (Some(input), Some(high)) = (input, level.known()) else {
             return;
-        };
-        // A floating or conflicting pad keeps the level that the input had.
-        let high = match level {
-            Logic::High => true,
-            Logic::Low => false,
-            Logic::HighZ | Logic::Unknown => return,
         };
         if *input != high {
             *input = high;
@@ -637,6 +632,10 @@ impl Peripheral for Gtm {
             self.refresh_tims(ctx);
             self.arm(ctx);
         }
+    }
+    /// The sink numbers are the numbers of the input ports.
+    fn trigger(&mut self, sink: u16, level: bool, ctx: &mut Ctx) {
+        self.input(Port(sink), Logic::from_bool(level), ctx);
     }
     fn capabilities(&self) -> Vec<Capability> {
         CAPABILITIES

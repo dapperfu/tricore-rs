@@ -683,18 +683,16 @@ impl Peripheral for Ccu6 {
     }
     fn input(&mut self, port: Port, level: Logic, ctx: &mut Ctx) {
         let index = port.0.checked_sub(inputs::FIRST_INPUT);
-        let Some(index) = index.filter(|n| *n < INPUTS) else {
+        let (Some(index), Some(level)) = (index.filter(|n| *n < INPUTS), level.known()) else {
             return;
-        };
-        let level = match level {
-            Logic::High => true,
-            Logic::Low => false,
-            // A floating or conflicting pad keeps the level that the input had.
-            Logic::HighZ | Logic::Unknown => return,
         };
         self.catch_up(ctx);
         self.state.set_pin(index, level, ctx);
         self.finish(ctx);
+    }
+    /// The sink numbers are the numbers of the input ports.
+    fn trigger(&mut self, sink: u16, level: bool, ctx: &mut Ctx) {
+        self.input(Port(sink), Logic::from_bool(level), ctx);
     }
     fn capabilities(&self) -> Vec<Capability> {
         CAPABILITIES
