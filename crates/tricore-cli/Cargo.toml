@@ -11,11 +11,18 @@ description = "Command line of the emulator"
 workspace = true
 
 [dependencies]
+serde.workspace = true
 serde_json.workspace = true
-
-[dev-dependencies]
-postcard.workspace = true
-proptest.workspace = true
+toml.workspace = true
+sim-board = { path = "../sim-board" }
+sim-definition = { path = "../sim-definition" }
+sim-kernel = { path = "../sim-kernel" }
+sim-mcu = { path = "../sim-mcu" }
+sim-nets = { path = "../sim-nets" }
+sim-periph = { path = "../sim-periph" }
+tricore-core = { path = "../tricore-core" }
+tricore-debug = { path = "../tricore-debug" }
+tricore-isa = { path = "../tricore-isa" }
 
 [[bin]]
 name = "tricore-sim"
