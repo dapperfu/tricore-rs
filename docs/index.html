@@ -28,12 +28,13 @@
 
   <h2>Run it in the browser</h2>
   <p><a href="sil/index.html">Open the web simulator</a>. It is the whole simulator in one HTML file: the chip, the AURIX TC375
-  and TC334 Lite Kits, nine programs for the first and eight for the second, and a CAN bus of its own, <code>vcan0</code>. There is nothing to install, no server and no network
+  and TC334 Lite Kits, ten programs for the first and nine for the second, and a CAN bus of its own, <code>vcan0</code>. There is nothing to install, no server and no network
   connection. Save the file, and it also works from disk. Load your own ELF, DBC and A2L with <strong>Load file…</strong>, or
   drop them on the page. They stay in your browser.</p>
   <div class="table"><table>
     <tr><th>Program</th><th>Other board</th><th>What to see</th></tr>
     <tr><td><a href="sil/index.html#Hello_World">Hello_World</a></td><td><a href="sil/index.html?board=TC334#Hello_World">TC334</a></td><td>LED1 blinks, and LED2 is on while BUTTON1 is pressed</td></tr>
+    <tr><td><a href="sil/index.html?view=Both&amp;can=signals#Blink6">Blink6</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both&amp;can=signals#Blink6">TC334</a></td><td>Six LEDs at connector X2 count in binary, and you set each over XCP. The potentiometer is on CAN</td></tr>
     <tr><td><a href="sil/index.html#Multicore_Blink">Multicore_Blink</a></td><td></td><td>Two CPUs blink an LED each, from their own timers. Only for the TC375: the TC334 has one CPU</td></tr>
     <tr><td><a href="sil/index.html#ADC_Pot">ADC_Pot</a></td><td><a href="sil/index.html?board=TC334#ADC_Pot">TC334</a></td><td>The LEDs show the position of the potentiometer</td></tr>
     <tr><td><a href="sil/index.html#GTM_PWM_Pot">GTM_PWM_Pot</a></td><td><a href="sil/index.html?board=TC334#GTM_PWM_Pot">TC334</a></td><td>The potentiometer dims LED1</td></tr>
