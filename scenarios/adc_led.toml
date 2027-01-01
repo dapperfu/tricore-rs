@@ -1,0 +1,51 @@
+# The potentiometer selects the LED.
+firmware = "../crates/tricore-firmware/elf/adc_led.elf"
+time = "40ms"
+
+[[step]]
+set = "POT"
+to = "0V"
+
+[[step]]
+at = "15ms"
+set = "POT"
+to = "1.5V"
+
+[[step]]
+at = "25ms"
+set = "POT"
+to = "3V"
+
+[[expect]]
+at = "10ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+at = "10ms"
+led = "LED2"
+state = "off"
+
+# Between the thresholds both are on.
+[[expect]]
+at = "20ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+at = "20ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+led = "LED1"
+state = "off"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+[[expect]]
+pad = "POT"
+mode = "analog"
+level = "3V"
