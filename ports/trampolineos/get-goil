@@ -1,0 +1,26 @@
+#!/bin/sh
+# Fetches goil, the compiler for OIL files, for Linux with 64 bits.
+#
+# usage: get-goil FOLDER
+#
+# The link and the MD5 are those in third-party/trampoline/README.md. A new version of Trampoline can need
+# another goil, and then both change here.
+set -eu
+
+LINK=https://uncloud.univ-nantes.fr/index.php/s/n2bHana8SLo2CrG/download
+MD5=fe06a628abd5ea954048c26a3a2cbda7
+
+[ $# = 1 ] || { echo "usage: get-goil FOLDER" >&2; exit 2; }
+if [ "$(uname -sm)" != "Linux x86_64" ]; then
+    echo "get-goil: only for Linux with 64 bits. See third-party/trampoline/README.md for others, and use GOIL=/path/to/goil" >&2
+    exit 1
+fi
+
+mkdir -p "$1"
+archive=$1/goil-linux-64.zip
+trap 'rm -f "$archive"' EXIT
+curl --fail --location --silent --show-error --output "$archive" "$LINK"
+echo "$MD5  $archive" | md5sum --check --quiet
+unzip -q -o "$archive" goil -d "$1"
+chmod +x "$1/goil"
+"$1/goil" --version | head -n 1
