@@ -42,7 +42,7 @@ fn two() -> Two {
     }
 }
 
-/// Req: PAD-011, PAD-018
+/// Reference: e200-rs requirements PAD-011, PAD-018
 #[test]
 fn releasing_a_stimulus_uncovers_the_other_driver() {
     let mut g = NetGraph::new();
@@ -57,7 +57,7 @@ fn releasing_a_stimulus_uncovers_the_other_driver() {
     assert_eq!(level(&g, n), Logic::High);
 }
 
-/// Req: PAD-014, PAD-030
+/// Reference: e200-rs requirements PAD-014, PAD-030
 #[test]
 fn contention_is_reported_with_time_and_drivers() {
     let Two {
@@ -86,7 +86,7 @@ fn contention_is_reported_with_time_and_drivers() {
     assert_eq!(level(&g, a), Logic::High);
 }
 
-/// Req: PAD-019, PAD-020, PAD-027
+/// Reference: e200-rs requirements PAD-019, PAD-020, PAD-027
 #[test]
 fn links_join_and_separate_nets() {
     let Two {
@@ -116,7 +116,7 @@ fn links_join_and_separate_nets() {
     assert_eq!(level(&g, b), Logic::HighZ);
 }
 
-/// Req: PAD-027
+/// Reference: e200-rs requirements PAD-027
 #[test]
 fn a_disconnected_endpoint_sees_only_itself() {
     let mut g = NetGraph::new();
@@ -140,7 +140,29 @@ fn a_disconnected_endpoint_sees_only_itself() {
     assert_eq!(g.endpoint_state(pad), g.net_state(n));
 }
 
-/// Req: PAD-028, PAD-029
+/// A worn output still drives a free net, loses against a healthy output, and fights a resistor.
+#[test]
+fn a_weak_driver_drives_alone_but_loses_against_a_healthy_one() {
+    let mut g = NetGraph::new();
+    let n = g.add_net("n").unwrap();
+    let pad = g.add_endpoint("pad", Some(n)).unwrap();
+    let other = g.add_endpoint("other", Some(n)).unwrap();
+    g.set_drive(T0, pad, H).unwrap();
+    let (weak, _) = g.apply_fault(t(1), Fault::WeakEndpoint(pad)).unwrap();
+    assert_eq!(level(&g, n), Logic::High);
+    assert_eq!(g.drive(pad), Some(H));
+    g.set_drive(t(2), other, L).unwrap();
+    assert_eq!(level(&g, n), Logic::Low);
+    g.set_drive(t(3), other, Drive::resistor(false)).unwrap();
+    assert_eq!(level(&g, n), Logic::Unknown);
+    g.set_drive(t(4), other, Drive::weak(false)).unwrap();
+    assert_eq!(level(&g, n), Logic::High);
+    g.set_drive(t(5), other, L).unwrap();
+    g.remove_fault(t(6), weak).unwrap();
+    assert_eq!(level(&g, n), Logic::Unknown);
+}
+
+/// Reference: e200-rs requirements PAD-028, PAD-029
 #[test]
 fn stuck_faults_overlay_and_restore() {
     let mut g = NetGraph::new();
@@ -179,7 +201,7 @@ fn stuck_faults_overlay_and_restore() {
     );
 }
 
-/// Req: PAD-004
+/// Reference: e200-rs requirements PAD-004
 #[test]
 fn names_are_unique_and_aliases_resolve() {
     let Two { mut g, a, ea, .. } = two();
@@ -229,7 +251,7 @@ fn any_op() -> impl Strategy<Value = Op> {
         4 => (0..ENDS, any_drive()).prop_map(|(e, d)| Op::Drive(e, d)),
         2 => (0..LINKS, any::<bool>()).prop_map(|(l, c)| Op::Link(l, c)),
         1 => (0..ENDS, proptest::option::of(0..NETS)).prop_map(|(e, n)| Op::Attach(e, n)),
-        2 => (0..5u8, 0..ENDS, 0..NETS, any::<bool>())
+        2 => (0..6u8, 0..ENDS, 0..NETS, any::<bool>())
             .prop_map(|(k, a, b, h)| Op::Fault(k, a, b, h)),
         2 => (0..8usize).prop_map(Op::Unfault),
     ]
@@ -249,7 +271,21 @@ impl Model {
             Fault::StuckEndpoint { endpoint, high } if endpoint.index() == e => Some(*high),
             _ => None,
         });
-        stuck.map_or(self.drives[e], Drive::strong)
+        let weak = |f: &(FaultId, Fault)| matches!(f.1, Fault::WeakEndpoint(x) if x.index() == e);
+        match (stuck, self.drives[e]) {
+            (Some(high), _) => Drive::strong(high),
+            (
+                None,
+                Drive::Active {
+                    level,
+                    strength: Strength::Strong,
+                },
+            ) if self.faults.iter().any(weak) => Drive::Active {
+                level,
+                strength: Strength::Resistor,
+            },
+            (None, own) => own,
+        }
     }
     fn home(&self, e: usize) -> Option<usize> {
         let cut = |f: &(FaultId, Fault)| matches!(f.1, Fault::Disconnect(x) if x.index() == e);
@@ -299,7 +335,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(400))]
 
     /// Incremental resolution equals full resolution, and each update names exactly what changed.
-    /// Req: PAD-013, PAD-020, PAD-027, PAD-028, PAD-029, SNAP-001
+    /// Reference: e200-rs requirements PAD-013, PAD-020, PAD-027, PAD-028, PAD-029, SNAP-001
     #[test]
     fn incremental_equals_full(ops in proptest::collection::vec(any_op(), 1..60)) {
         let mut g = NetGraph::new();
@@ -334,6 +370,7 @@ proptest! {
                         1 => Fault::OpenLink(links[a % LINKS]),
                         2 => Fault::Short(nets[a % NETS], nets[b]),
                         3 => Fault::StuckEndpoint { endpoint: ends[a], high },
+                        4 => Fault::WeakEndpoint(ends[a]),
                         _ => Fault::StuckNet { net: nets[b], high },
                     };
                     let (id, u) = g.apply_fault(now, fault).unwrap();

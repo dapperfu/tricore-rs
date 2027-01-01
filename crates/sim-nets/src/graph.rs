@@ -1,4 +1,4 @@
-use crate::{Drive, NetState, resolve};
+use crate::{Drive, NetState, Strength, resolve};
 use serde::{Deserialize, Serialize};
 use sim_kernel::SimTime;
 use std::collections::{BTreeMap, BTreeSet};
@@ -64,6 +64,9 @@ pub enum Fault {
         endpoint: EndpointId,
         high: bool,
     },
+    /// A worn or current-limited output: a strong contribution of this endpoint only counts like
+    /// a resistor, so any healthy output wins against it. A stuck fault hides this one.
+    WeakEndpoint(EndpointId),
     /// Short to a supply: an additional strong driver. It contends with other strong drivers.
     StuckNet {
         net: NetId,
@@ -329,7 +332,12 @@ impl NetGraph {
             Fault::StuckEndpoint { endpoint, high } if *endpoint == id => Some(*high),
             _ => None,
         });
-        Some(stuck.map_or(own, Drive::strong))
+        let weak = |f: &Fault| matches!(f, Fault::WeakEndpoint(e) if *e == id);
+        Some(match stuck {
+            Some(high) => Drive::strong(high),
+            None if self.faults.values().any(weak) => own.limited(Strength::Resistor),
+            None => own,
+        })
     }
     /// The net an endpoint is attached to, regardless of faults.
     pub fn attached_net(&self, id: EndpointId) -> Option<NetId> {
@@ -447,7 +455,9 @@ impl NetGraph {
 
     fn fault_scope(&self, fault: Fault) -> Result<(Vec<EndpointId>, Vec<NetId>), NetError> {
         Ok(match fault {
-            Fault::Disconnect(endpoint) | Fault::StuckEndpoint { endpoint, .. } => {
+            Fault::Disconnect(endpoint)
+            | Fault::StuckEndpoint { endpoint, .. }
+            | Fault::WeakEndpoint(endpoint) => {
                 self.endpoint(endpoint)?;
                 (vec![endpoint], vec![])
             }
