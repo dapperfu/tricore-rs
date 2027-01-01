@@ -197,7 +197,7 @@ struct Header {
 /// Rationale: A small reader for one class, one byte order and one machine is easier to check
 /// than a general object file library.
 /// Requirements: None
-/// Plans: 55@plans/20270101_013114_tricore-emulator-parallel-build.md
+/// Plans: 82@plans/20270101_013114_tricore-emulator-parallel-build.md
 /// Reference: tricore-eabi-v2-3.pdf, 4.1 and 4.2
 pub(crate) fn parse(file: &[u8]) -> Load<Elf> {
     let reader = Reader(file);
@@ -393,7 +393,7 @@ fn program_segments(
 /// Purpose: Load a program whose linker wrote no usable program headers, as TASKING can do.
 /// Constraints: A section has one address, so initialized data is placed where the section says.
 /// Requirements: None
-/// Plans: 55@plans/20270101_013114_tricore-emulator-parallel-build.md
+/// Plans: 82@plans/20270101_013114_tricore-emulator-parallel-build.md
 fn section_segments(sections: &[Section]) -> Vec<Segment> {
     sections
         .iter()
