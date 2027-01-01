@@ -5,3 +5,12 @@
 [submodule "examples/illd_release_tc3x"]
 	path = examples/illd_release_tc3x
 	url = https://github.com/Infineon/illd_release_tc3x.git
+[submodule "third-party/FreeRTOS"]
+	path = third-party/FreeRTOS
+	url = https://github.com/FreeRTOS/FreeRTOS.git
+[submodule "third-party/ChibiOS"]
+	path = third-party/ChibiOS
+	url = https://github.com/ChibiOS/ChibiOS.git
+[submodule "third-party/trampoline"]
+	path = third-party/trampoline
+	url = https://github.com/TrampolineRTOS/trampoline.git
