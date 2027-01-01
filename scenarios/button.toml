@@ -1,0 +1,47 @@
+# LED2 follows BUTTON1, which pulls P00.7 low. Without it the pull-up of the pad decides.
+firmware = "../crates/tricore-firmware/elf/button.elf"
+time = "40ms"
+
+[[step]]
+at = "10ms"
+press = "BUTTON1"
+
+[[step]]
+at = "20ms"
+release = "BUTTON1"
+
+# An open bond wire: the chip does not see the button any more.
+[[step]]
+at = "25ms"
+fault = "P00.7"
+kind = "open"
+
+[[step]]
+at = "30ms"
+press = "BUTTON1"
+
+[[expect]]
+at = "5ms"
+pad = "P00.7"
+mode = "input"
+pull = "up"
+level = "high"
+
+[[expect]]
+at = "15ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+at = "22ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "35ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+pad = "P00.6"
+edges = 2
