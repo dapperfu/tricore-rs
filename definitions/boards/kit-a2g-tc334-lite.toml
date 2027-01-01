@@ -10,7 +10,6 @@ io_millivolts = 3300
 aref_millivolts = 3300
 missing = [
   "The external resistors of BUTTON1 are not described in the text of the manual.",
-  "The resistance of the potentiometer.",
   "X1 pin 15 is P22.4 in the manual. That is pin 78 of the TC234; on the TC334 pin 78 is VEXT and P22.4 is not bonded.",
   "The manual connects the optional flash and F-RAM to QSPI4. The device has no QSPI4; its pads have QSPI3 there.",
 ]
@@ -54,6 +53,7 @@ active = "low"
 [[potentiometer]]
 name = "POT"
 pad = "AN0"
+ohms = 10000
 
 [[component]]
 name = "USB_UART"
@@ -313,4 +313,20 @@ note = "CAN bus."
 pin = [
   { number = 1, net = ["CANH"] },
   { number = 2, net = ["CANL"] },
+]
+
+[[connector]]
+name = "DAP"
+note = "Debugger, 10 pins. The debug port of the device has no model."
+pin = [
+  { number = 1, label = "VREF", net = ["3V3"] },
+  { number = 2, label = "DAP1", net = ["TMS"] },
+  { number = 3, net = ["GND"] },
+  { number = 4, label = "DAP0", net = ["TCK"] },
+  { number = 5, net = ["GND"] },
+  { number = 6, label = "DAP2", net = ["P21.7"] },
+  { number = 7, label = "KEY", net = ["GND"] },
+  { number = 8, label = "DAP3", net = ["TRST"] },
+  { number = 9, net = ["GND"] },
+  { number = 10, label = "RESET", net = ["PORST"] },
 ]
