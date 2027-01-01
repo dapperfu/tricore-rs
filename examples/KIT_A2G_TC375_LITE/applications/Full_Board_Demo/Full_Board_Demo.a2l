@@ -1,7 +1,7 @@
 ASAP2_VERSION 1 71
-/* The whole board KIT_A2G_TC375_LITE
+/* The whole board of an AURIX Lite Kit
  * The build replaces the addresses, which are 0 here, by those of the ELF file. */
-/begin PROJECT Full_Board_Demo "The whole board KIT_A2G_TC375_LITE"
+/begin PROJECT Full_Board_Demo "The whole board of an AURIX Lite Kit"
   /begin MODULE Full_Board_Demo ""
     /include "../../common/xcp/KitXcp.aml"
     /begin MEASUREMENT potentiometer "Result of the converter, 4095 is 3.3 V" ULONG NO_COMPU_METHOD 0 0 0 4095
