@@ -246,6 +246,7 @@ mod linux {
     mod tests {
         use super::*;
         use nix::sys::socket::sockopt::RcvBuf;
+        use std::io::Write;
 
         fn raw(id: u32, len: u8, flags: u8, data: &[u8], size: usize) -> Vec<u8> {
             let mut out = id.to_ne_bytes().to_vec();
@@ -312,7 +313,8 @@ mod linux {
             match (open(), open()) {
                 (Ok(a), Ok(b)) => Some((a, b)),
                 (Err(e), _) | (_, Err(e)) => {
-                    eprintln!("NOT RUN: {e}");
+                    // The test harness would hide `eprintln!`.
+                    let _ = writeln!(io::stderr(), "NOT RUN: {e}");
                     None
                 }
             }
