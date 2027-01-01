@@ -76,7 +76,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [ ] Wave 1: serial
 - [ ] Wave 1: can
 - [ ] Wave 1: timer
-- [ ] Wave 1: analog
+- [x] Wave 1: analog
 - [x] Wave 1: flash
 - [x] Wave 1: definitions
 - [x] Wave 1: debug
