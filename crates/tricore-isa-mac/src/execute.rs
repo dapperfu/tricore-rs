@@ -53,6 +53,7 @@ impl Format {
 /// Plans: 37@plans/20270101_023010_examples-gcc-socketcan-dbc.md
 /// Reference: TC1.6.2 architecture manual, volume 2 (2020-01-15), pages 3-187 to 3-290, MADD to
 /// MULR.Q. Section 1.5: V and AV come from the result before saturation.
+#[inline(always)]
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,
@@ -82,6 +83,28 @@ pub fn execute<E: Env + ?Sized>(
                 Source::Immediate => o.imm as u32,
                 Source::Register | Source::Short => data(regs, o.b),
             };
+            if !wide && signed && !saturate {
+                /*
+                 * Purpose: Avoid `i128` for most of what compilers produce.
+                 * Assumptions: 32 x 32 + 32 bits fit in 64.
+                 * Requirements: None
+                 * Plans: 37@plans/20270101_152202_faster-cpu-execution.md
+                 */
+                let product = i64::from(a as i32) * i64::from(b as i32);
+                let base = i64::from(data(regs, o.d) as i32);
+                let exact = match acc {
+                    Acc::Load => product,
+                    Acc::Add | Acc::AddSub => base + product,
+                    Acc::Sub | Acc::SubAdd => base - product,
+                };
+                let lane = Lane {
+                    value: u64::from(exact as u32),
+                    v: exact != i64::from(exact as i32),
+                    av: (exact >> 31 ^ exact >> 30) & 1 != 0,
+                };
+                store(regs, o.c, false, lane);
+                return Ok(Flow::Next);
+            }
             let product = if signed {
                 i128::from(i64::from(a as i32) * i64::from(b as i32))
             } else {
