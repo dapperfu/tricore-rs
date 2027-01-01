@@ -25,10 +25,10 @@ variant = [
   { name = "TC387TP", package = "LFBGA292", chip_id = 0xCB008784, cpus = 3, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00800000 },
   { name = "TC387TP", package = "LFBGA292", chip_id = 0xFC008783, cpus = 3, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
   { name = "TC387TP", package = "LFBGA292", chip_id = 0xFC008784, cpus = 3, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
-  { name = "TC389QN", package = "FBGA516", chip_id = 0xAC008984, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
-  { name = "TC389QP", package = "FBGA516", chip_id = 0x8C008983, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
-  { name = "TC389QP", package = "FBGA516", chip_id = 0x8C008984, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
-  { name = "TC389QP", package = "FBGA516", chip_id = 0x8C008984, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 400000000, program_flash = 0x00A00000 },
+  { name = "TC389QN", package = "LFBGA516", chip_id = 0xAC008984, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
+  { name = "TC389QP", package = "LFBGA516", chip_id = 0x8C008983, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
+  { name = "TC389QP", package = "LFBGA516", chip_id = 0x8C008984, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 300000000, program_flash = 0x00A00000 },
+  { name = "TC389QP", package = "LFBGA516", chip_id = 0x8C008984, cpus = 4, lockstep_cpus = 2, max_cpu_hz = 400000000, program_flash = 0x00A00000 },
 ]
 
 memory = [

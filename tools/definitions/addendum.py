@@ -31,6 +31,8 @@ _ROWS = {
 
 def _variant(name: str, row: dict[str, str]) -> Variant:
     kind, pins = re.fullmatch(r"(\w+)-(\d+)", row["Package Type"]).groups()
+    if kind == "FBGA":  # the TC389 tables of the addendum drop the L
+        kind = "LFBGA"
     if kind == "QFP":
         kind = row["Pinout"]
     suffix = "-ADAS" if row["Pinout"] == "ADAS" else ""
