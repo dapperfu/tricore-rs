@@ -253,11 +253,12 @@ impl Core {
             bus,
             code: &mut self.code,
         };
+        let fcx = self.regs.fcx;
         match context::enter_interrupt(priority, return_pc, &mut self.regs, &mut env) {
             Ok(()) => {
                 self.acknowledged = Some(priority);
                 self.regs.icr.set_pipn(0);
-                match self.depleted(self.regs.pc) {
+                match self.depleted(self.regs.pc, fcx) {
                     Some(event) => Step::with(1, event),
                     None => Step::DONE,
                 }
@@ -270,11 +271,15 @@ impl Core {
     /// The FCD trap is entered inside the operation that saved a context. It shows as a jump to
     /// the vector of the context traps with SYSCON.FCDSF set and the TIN in D15. The TIN is the
     /// one of FCU when the trap itself found no save area.
-    fn depleted(&self, target: u32) -> Option<Event> {
+    /// Rationale: Each save moves FCX, so a branch to the vector, such as an endless loop there, is
+    /// no trap.
+    /// Requirements: None
+    /// Plans: 36@plans/20270101_152202_faster-cpu-execution.md
+    fn depleted(&self, target: u32, fcx: u32) -> Option<Event> {
         const FCDSF: u32 = 1;
         let class = TrapClass::Context;
         let vector = self.regs.btv & !1 | (class as u32) << 5;
-        if target != vector || self.regs.syscon & FCDSF == 0 {
+        if self.regs.fcx == fcx || target != vector || self.regs.syscon & FCDSF == 0 {
             return None;
         }
         [FCD, FCU]
@@ -316,11 +321,12 @@ impl Core {
     fn instruction<B: Bus + ?Sized>(&mut self, bus: &mut B) -> Step {
         let pc = self.regs.pc;
         let mut len = 0;
+        let fcx = self.regs.fcx;
         match self.run(bus, &mut len) {
             Ok(Flow::Next) => self.regs.pc = pc.wrapping_add(len),
             Ok(Flow::Jump(target)) => {
                 self.regs.pc = target;
-                if let Some(event) = self.depleted(target) {
+                if let Some(event) = self.depleted(target, fcx) {
                     return Step::with(1, event);
                 }
             }

@@ -341,3 +341,17 @@ fn an_unmodeled_register_stops_the_run_without_a_trap() {
         );
     }
 }
+
+/// Purpose: An endless loop at the vector of the context traps is one trap, not one in each round.
+/// Requirements: None
+/// Plans: 36@plans/20270101_152202_faster-cpu-execution.md
+#[test]
+fn loop_at_the_context_vector_is_no_new_trap() {
+    const J_SELF: u32 = 0x003C; // j 0
+    let rig = Rig::new(&[CALL_8]);
+    let first = rig.get("FCX");
+    let mut rig = rig.set("LCX", first);
+    rig.place(BTV + 32 * TrapClass::Context as u32, &[J_SELF]);
+    rig.expect_trap(TrapClass::Context, 1, CODE + 8);
+    rig.quiet(3);
+}
