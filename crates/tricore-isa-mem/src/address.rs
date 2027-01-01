@@ -59,13 +59,12 @@ pub fn even(register: u8) -> Result<(), Trap> {
 ///
 /// Purpose: Every memory operation of the group gets its address and pointer update here.
 /// Rationale: The access can trap after the address is known, so the update is only returned.
-/// Assumptions: The layout of the circular pair (base, index in the low half, length in the
-/// high half) is that of `Ifx_CircularBuffer`. The bit-reverse pair (index low, modifier high)
-/// and the index arithmetic are from knowledge of the architecture; its manual is not
-/// available locally.
+/// Constraints: A circular buffer of length zero is a division by zero in the manual, and its
+/// list of addressing modes does not have `[P+i]`. Both are unsupported.
 /// Requirements: None
 /// Plans: 42@plans/20270101_013114_tricore-emulator-parallel-build.md
-/// Reference: illd_release_tc3x, Ifx_CircularBuffer.h and Ifx_CircularBuffer.c
+/// Reference: TC1.6.2 architecture manual volume 2, table 17 on page 2-19, and for the index
+/// arithmetic pages 3-153, 3-154, 3-160 and 3-170
 pub fn resolve(mode: Mode, o: &Operands, regs: &Regs) -> Result<Target, Trap> {
     let base = regs.a[usize::from(o.b & 15)];
     let moved = base.wrapping_add_signed(o.imm);
@@ -91,7 +90,7 @@ pub fn resolve(mode: Mode, o: &Operands, regs: &Regs) -> Result<Target, Trap> {
         }
         Mode::Index => {
             return Err(Trap::Unsupported(
-                "index addressing mode [P+i]: the architecture manual is not available".into(),
+                "index addressing mode [P+i]: the architecture manual does not have it".into(),
             ));
         }
     };
