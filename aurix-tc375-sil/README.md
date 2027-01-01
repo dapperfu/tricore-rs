@@ -42,7 +42,7 @@ A click counts as at least 50 ms of virtual time, so that firmware with a filter
 | `programs/Buttons_Pot_CAN.elf` | The potentiometer dims LED1, BUTTON1 switches LED2, and all of it is on CAN |
 | `programs/LED_Blink_XCP.elf` | Waves to measure, and rates of the LEDs to calibrate over XCP |
 
-They are built from [the examples for this kit](../examples/KIT_A2G_TC375_LITE/README.md). **Select ELF…** loads any other program, with the DBC and A2L files in its folder.
+They are built from [the examples for both kits](../examples/shared/README.md). **Select ELF…** loads any other program, with the DBC and A2L files in its folder.
 
 ## More
 
