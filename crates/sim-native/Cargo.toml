@@ -1,0 +1,27 @@
+[package]
+name = "sim-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Links between the emulator and the host: SocketCAN and real time"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sim-board = { path = "../sim-board" }
+sim-kernel = { path = "../sim-kernel" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Only its receive call reports frames that the kernel dropped. socketcan has the same version.
+nix = { version = "0.31", default-features = false, features = ["net", "socket", "uio"] }
+socketcan = { version = "4", default-features = false }
+
+[dev-dependencies]
+sim-mcu = { path = "../sim-mcu" }
+tricore-debug = { path = "../tricore-debug" }
+tricore-firmware = { path = "../tricore-firmware" }
