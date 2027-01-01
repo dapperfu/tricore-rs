@@ -34,16 +34,16 @@ Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHA
 | `BaseFramework_TC33A` | TC33x | `KIT_A2G_TC334_LITE` | none needed |
 | `BaseFramework_TC33AED` | TC33x ED | no model | none needed |
 | `BaseFramework_TC35A` | TC35x | no model | none needed |
-| `BaseFramework_TC36A` | TC36x | no model | none needed |
+| `BaseFramework_TC36A` | TC36x | `--device TC36x`, no board | none needed |
 | `BaseFramework_TC37A` | TC37x | `KIT_A2G_TC375_LITE` | none needed |
 | `BaseFramework_TC37AED` | TC37x ED | no model | none needed |
-| `BaseFramework_TC38A` | TC38x | no model | none needed |
+| `BaseFramework_TC38A` | TC38x | `--device TC38x`, no board | none needed |
 | `BaseFramework_TC39B` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
 | `BlinkyLed_TC39x` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
 | `heartbeat` | TC37x | `KIT_A2G_TC375_LITE` | `can/heartbeat/heartbeat.dbc` |
 | `heartbeat_fd` | TC37x | `KIT_A2G_TC375_LITE` | `can/heartbeat_fd/heartbeat_fd.dbc` |
 
-tricore-sim has no model of TC33x ED, TC35x and TC37x ED. It has only the definition of TC36x and TC38x. Firmware for these five devices builds, but does not run.
+tricore-sim has no model of TC33x ED, TC35x and TC37x ED. Firmware for these three devices builds, but does not run. TC36x and TC38x have a model but no board definition, so `--device` selects them.
 
 ## Run
 
@@ -52,7 +52,9 @@ The commands start in the root of the project, with `tricore-sim` in the path.
 ```sh
 E=target/examples/gcc
 tricore-sim run $E/BaseFramework_TC33A.elf --board KIT_A2G_TC334_LITE --time 20ms
+tricore-sim run $E/BaseFramework_TC36A.elf --device TC36x --time 20ms
 tricore-sim run $E/BaseFramework_TC37A.elf --time 20ms
+tricore-sim run $E/BaseFramework_TC38A.elf --device TC38x --time 20ms
 tricore-sim run $E/BaseFramework_TC39B.elf --board KIT_A2G_TC397_TFT --time 20ms
 tricore-sim run $E/BlinkyLed_TC39x.elf --board KIT_A2G_TC397_TFT --time 3s --watch P33.4,P33.5,P33.6,P33.7,P20.11,P20.12
 ```
