@@ -1,0 +1,23 @@
+#include "tpl_machine.h"
+#include "tpl_os_kernel.h"
+#include "tpl_os_timeobj_kernel.h"
+
+%
+foreach isr in ISR do
+  error isr::NAME : "the TriCore port of tricore-rs has no ISR objects yet"
+end foreach
+%
+/* Called every millisecond, see tpl_machine_tricore.c. */
+FUNC(void, OS_CODE) tpl_count_counters(void)
+{
+%
+foreach counter in COUNTER do
+%  tpl_counter_tick(&% !counter::NAME %_counter_desc);
+%
+end foreach
+%
+  if (tpl_kern.need_schedule == TRUE)
+  {
+    tpl_schedule_from_running();
+  }
+}
