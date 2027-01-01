@@ -86,6 +86,7 @@ fn the_width_of_a_port_decides_about_its_registers() {
         }
     }
     assert_eq!(PortDef::new(Family::Tc33x, 1, 0xFFFF), None);
+    assert_eq!(PortDef::new(Family::Tc36x, 34, 0xFFFF), None);
 }
 
 #[test]
@@ -152,6 +153,11 @@ fn reset_values() {
     );
     check(Family::Tc33x, 21, &[(LPCR0 + 8, 0x80)]);
     check(Family::Tc39x, 15, &[(LPCR0 + 24, 0x5480)]);
+    check(Family::Tc36x, 21, &[(LPCR0 + 4, 0xC0), (LPCR0 + 8, 0x5480)]);
+    check(Family::Tc38x, 13, &[(LPCR0 + 12, 0x5480)]);
+    assert_eq!(read(&module(Family::Tc36x, 21), LPCR0), None);
+    assert_eq!(read(&module(Family::Tc36x, 22), LPCR0), None);
+    assert_eq!(read(&module(Family::Tc38x, 15), LPCR0 + 24), None);
     assert_eq!(read(&module(tc37x, 13), LPCR0 + 8), None);
     assert_eq!(read(&module(tc37x, 0), LPCR0), None);
 }
@@ -209,6 +215,13 @@ fn write_masks() {
         (tc37x, 40, PCSR, 0x1C2E),
         (tc37x, 2, PCSR, 0),
         (Family::Tc39x, 40, PCSR, 0x9C2E),
+        (Family::Tc36x, 11, PCSR, 0x005F),
+        (Family::Tc36x, 33, PCSR, 0x3FFF),
+        (Family::Tc36x, 40, PCSR, 0x002E),
+        (Family::Tc38x, 33, PCSR, 0xFFFF),
+        (Family::Tc38x, 34, PCSR, 0x0002),
+        (Family::Tc38x, 40, PCSR, 0x9C2E),
+        (Family::Tc38x, 41, PCSR, 0),
         (Family::Tc33x, 11, PCSR, 0),
         (tc37x, 13, LPCR0, 0xFF80),
         (tc37x, 14, LPCR0 + 20, 0x00FF),
