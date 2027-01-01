@@ -1,6 +1,6 @@
 /*
  * The whole board in one program: LEDs, button, potentiometer, serial port, temperature, EEPROM,
- * three CPUs, and CAN with a DBC file and XCP.
+ * all CPUs, and CAN with a DBC file and XCP.
  *
  * LED1  brightness from the potentiometer, or a fixed one from CAN or XCP
  * LED2  switched by BUTTON1, by the Command frame, over XCP, and by the key t on the serial port
@@ -10,13 +10,15 @@
  * CAN   Inputs every 10 ms, Health every 100 ms, Board every second, Command from outside, see Full_Board_Demo.dbc
  * XCP   values and parameters of all CPUs, see Full_Board_Demo.a2l
  *
- * CPU0 does all of this. CPU1 makes a wave and CPU2 smooths the potentiometer.
+ * CPU0 does all of this. CPU1 makes a wave and CPU2 smooths the potentiometer. A device with one CPU does
+ * both in the cycle of Inputs.
  *
  * Part of tricore-rs, see LICENSE.
  *
  * Requirements: None
  * Plans: 34@plans/20270101_150600_full-board-demo.md
  * Plans: 38@plans/20270101_151936_i2c-eeprom.md
+ * Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
  */
 #include <string.h>
 #include "Demo.h"
@@ -293,6 +295,10 @@ void core0_main(void)
         if (Kit_now() % INPUTS_CYCLE_MS == 0)
         {
             potentiometer = KitPot_read();
+#if !DEMO_HAS_WORKERS
+            Demo_makeWave();
+            Demo_smoothPotentiometer();
+#endif
             updateLed1();
             sendInputs();
             storeSettings();

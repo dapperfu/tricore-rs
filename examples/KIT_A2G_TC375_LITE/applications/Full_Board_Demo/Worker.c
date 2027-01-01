@@ -5,9 +5,12 @@
  *
  * Requirements: None
  * Plans: 34@plans/20270101_150600_full-board-demo.md
+ * Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
  */
 #include "Demo.h"
 #include "IfxScuWdt.h"
+
+#if DEMO_HAS_WORKERS
 
 static uint32 cycleTicks(Ifx_STM *stm)
 {
@@ -41,3 +44,5 @@ void Demo_runWorker(Ifx_STM *stm)
         __asm__ volatile("wait");
     }
 }
+
+#endif

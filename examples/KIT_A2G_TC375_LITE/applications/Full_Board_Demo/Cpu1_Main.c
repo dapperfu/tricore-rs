@@ -5,6 +5,7 @@
  *
  * Requirements: None
  * Plans: 34@plans/20270101_150600_full-board-demo.md
+ * Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
  */
 #include <math.h>
 #include "Demo.h"
@@ -14,12 +15,11 @@
 volatile float32 wave;
 volatile uint32  cpu1Cycles;
 
-IFX_INTERRUPT(onTimer1, 1, DEMO_TIMER_PRIORITY)
+void Demo_makeWave(void)
 {
     static float32 phase; /* 0 to 1 */
     float32        step = waveFrequency * (DEMO_CYCLE_MS / 1000.0f);
 
-    Demo_nextCycle(&MODULE_STM1);
     /* At most half a period fits in a step. Anything that is not a positive number counts as 0. */
     if (step > 0.0f)
     {
@@ -30,7 +30,17 @@ IFX_INTERRUPT(onTimer1, 1, DEMO_TIMER_PRIORITY)
     ++cpu1Cycles;
 }
 
+#if DEMO_HAS_WORKERS
+
+IFX_INTERRUPT(onTimer1, 1, DEMO_TIMER_PRIORITY)
+{
+    Demo_nextCycle(&MODULE_STM1);
+    Demo_makeWave();
+}
+
 void core1_main(void)
 {
     Demo_runWorker(&MODULE_STM1);
 }
+
+#endif

@@ -5,6 +5,7 @@
  *
  * Requirements: None
  * Plans: 34@plans/20270101_150600_full-board-demo.md
+ * Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
  */
 #include "Demo.h"
 
@@ -14,14 +15,23 @@
 volatile float32 potentiometerSmooth;
 volatile uint32  cpu2Cycles;
 
+void Demo_smoothPotentiometer(void)
+{
+    potentiometerSmooth += ((float32)potentiometer - potentiometerSmooth) * FILTER_GAIN;
+    ++cpu2Cycles;
+}
+
+#if DEMO_HAS_WORKERS
+
 IFX_INTERRUPT(onTimer2, 2, DEMO_TIMER_PRIORITY)
 {
     Demo_nextCycle(&MODULE_STM2);
-    potentiometerSmooth += ((float32)potentiometer - potentiometerSmooth) * FILTER_GAIN;
-    ++cpu2Cycles;
+    Demo_smoothPotentiometer();
 }
 
 void core2_main(void)
 {
     Demo_runWorker(&MODULE_STM2);
 }
+
+#endif
