@@ -1,0 +1,85 @@
+# The brightness of LED1 survives a reset, also after the setting moved to the other sector of the data flash.
+# A sector has 512 records: two from BUTTON1, and 510 from the key f. Erasing takes half a second.
+# Not tested: a reset while the flash writes. The simulator raises traps for damaged cells even when
+# HF_ECCC.TRAPDIS turns them off.
+firmware = "../KIT_A2G_TC334_LITE/system/Flash_Settings/Flash_Settings_TC334.elf"
+board = "KIT_A2G_TC334_LITE"
+time = "2100ms"
+
+[[step]]
+at = "50ms"
+press = "BUTTON1"
+
+[[step]]
+at = "70ms"
+release = "BUTTON1"
+
+[[step]]
+at = "100ms"
+press = "BUTTON1"
+
+[[step]]
+at = "120ms"
+release = "BUTTON1"
+
+[[step]]
+at = "150ms"
+press = "RESET"
+
+[[step]]
+at = "160ms"
+release = "RESET"
+
+[[step]]
+at = "200ms"
+uart = "f"
+
+[[step]]
+at = "1300ms"
+press = "BUTTON1"
+
+[[step]]
+at = "1320ms"
+release = "BUTTON1"
+
+[[step]]
+at = "2000ms"
+press = "RESET"
+
+[[step]]
+at = "2010ms"
+release = "RESET"
+
+[[expect]]
+at = "1250ms"
+symbol = "recordsStored"
+value = 510
+
+[[expect]]
+at = "1600ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+at = "1900ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+uart = "nothing stored\r\nstored 1\r\nstored 2\r\nlevel 2\r\nfull\r\nerase\r\nstored 3\r\nlevel 3\r\n"
+
+[[expect]]
+pad = "P00.5"
+from = "170ms"
+to = "1290ms"
+frequency = "1000Hz"
+
+[[expect]]
+pad = "P00.5"
+from = "170ms"
+to = "1290ms"
+duty = 60.0
+tolerance = 1.0
+
+[[expect]]
+traps = 0

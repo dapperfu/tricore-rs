@@ -5,3 +5,4 @@
 
 $(eval $(call kit_example,KIT_A2G_TC334_LITE/basics/Task_Scheduler,tc334,board uart pot))
 $(eval $(call kit_example,KIT_A2G_TC334_LITE/system/Stack_Monitor,tc334,board uart))
+$(eval $(call kit_example,KIT_A2G_TC334_LITE/system/Flash_Settings,tc334,board uart pwm))
