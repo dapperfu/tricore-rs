@@ -4,6 +4,7 @@
 mod boot;
 mod elf;
 mod firmware;
+pub mod gdb;
 mod image;
 mod lines;
 mod records;
