@@ -80,7 +80,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [ ] Wave 1: flash
 - [ ] Wave 1: definitions
 - [x] Wave 1: debug
-- [ ] Wave 1: firmware
+- [x] Wave 1: firmware
 - [ ] Wave 2: mcu and board
 - [ ] Wave 2: cli
 - [ ] Wave 2: verification
