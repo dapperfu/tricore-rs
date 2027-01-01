@@ -71,7 +71,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Wave 1: isa-fpu
 - [ ] Wave 1: core
 - [x] Wave 1: pads
-- [ ] Wave 1: system
+- [x] Wave 1: system
 - [x] Wave 1: irq
 - [ ] Wave 1: serial
 - [ ] Wave 1: can
