@@ -34,7 +34,7 @@ One program for both Lite Kits blinks six LEDs at X2.28 to X2.38. An XCP master 
 
 - [x] Save and commit this plan
 - [x] The example `shared/basics/Blink6` with its DBC and A2L file, for both boards
-- [ ] A scenario, and a test over XCP with every parameter, the frame 0x4F0, and the counter over two full periods of 32 s
+- [x] A scenario, and a test over XCP with every parameter, the frame 0x4F0, and the counter over two full periods of 32 s
 - [ ] The kits of the window measure and draw the six LEDs, and tests compare their pins with the board definitions
 - [ ] Blink6 is a program of both board windows
 - [ ] Blink6 is a program of the web page, and the page is built again
