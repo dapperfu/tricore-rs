@@ -110,7 +110,7 @@ impl Gtm {
     }
     /// Purpose: Find the TIMs that a change of an input can reach.
     /// Requirements: None
-    /// Plans: 35@plans/20270101_154421_faster-gtm.md
+    /// Plans: 31@plans/20270101_154421_faster-gtm.md
     pub(super) fn index_followers(&mut self) {
         let mut followers = vec![0; self.state.inputs.len()];
         for tim in 0..self.state.tims.len() {
