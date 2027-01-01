@@ -82,7 +82,7 @@ fn ok() -> Reply {
 /// Rationale: Cores are threads, because GDB expects threads to share one address space.
 /// Constraints: All cores stop together. A core cannot be held while another one runs.
 /// Requirements: None
-/// Plans: 55@plans/20270101_013114_tricore-emulator-parallel-build.md
+/// Plans: 82@plans/20270101_013114_tricore-emulator-parallel-build.md
 /// Reference: Debugging with GDB, appendix "GDB Remote Serial Protocol"
 #[derive(Debug, Default)]
 pub struct GdbStub {
