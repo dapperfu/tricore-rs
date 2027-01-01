@@ -73,10 +73,10 @@ impl State {
         parts.chain(self.schedule.first().map(|s| s.0)).min()
     }
 
-    /// Shows a settled net to the recording and to the parts on it.
-    pub fn net_changed(&mut self, now: SimTime, net: &str, state: NetState) {
+    /// Shows a settled net to the recording and to the parts on it. Returns whether one listens.
+    pub fn net_changed(&mut self, now: SimTime, net: &str, state: NetState) -> bool {
         let Some(tap) = self.taps.get_mut(net) else {
-            return;
+            return false;
         };
         tap.seen = state;
         if let Some(wave) = tap.wave {
@@ -89,6 +89,7 @@ impl State {
                 part.advance(now);
             }
         }
+        true
     }
 }
 
@@ -109,10 +110,7 @@ impl Observer for Listener<'_> {
         self.user.pad_event(t, pad, event);
     }
     fn net_change(&mut self, t: SimTime, net: &str, state: NetState) {
-        if self.state.taps.contains_key(net) {
-            self.state.net_changed(t, net, state);
-            self.touched = true;
-        }
+        self.touched |= self.state.net_changed(t, net, state);
         self.user.net_change(t, net, state);
     }
     fn trap(&mut self, t: SimTime, core: usize, pc: u32, class: u8, tin: u8) {
