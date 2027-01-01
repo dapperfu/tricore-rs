@@ -288,6 +288,14 @@ impl Bus for Port<'_> {
                 let mut result = self.system.map.memories[n].read(nominal, width, access);
                 if let Err(error) = &mut result {
                     error.addr = addr;
+                    if error.kind == BusErrorKind::DataError
+                        && let Some(data) = self.system.damaged_data(n, nominal, width)
+                    {
+                        return Ok(BusResponse {
+                            data,
+                            wait_states: 0,
+                        });
+                    }
                 }
                 return result;
             }
@@ -416,5 +424,86 @@ pub(crate) fn dma_attrs(partition: u8, supervisor: bool) -> Attrs {
         master: MasterId(DMA_MASTER + partition),
         supervisor,
         locked: false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::map::COMMANDS;
+    use crate::modules::Model;
+    use crate::{Boot, Mcu, McuOptions, Observer};
+    use sim_kernel::SimTime;
+    use sim_periph::{Ctx, Peripheral, Requester, ResetKind};
+    use tricore_memory::{MasterId, Width};
+
+    const PROGRAM: u32 = 0xA000_0000;
+    const DATA_FLASH_1: u32 = 0xAFC0_0000;
+    const HF_ECCS: u32 = 0xF804_0044;
+    const DATA: u32 = 0x1234_5678;
+
+    #[derive(Default)]
+    struct Traps(Vec<(u8, u8)>);
+    impl Observer for Traps {
+        fn trap(&mut self, _: SimTime, _: usize, _: u32, class: u8, tin: u8) {
+            self.0.push((class, tin));
+        }
+    }
+
+    /// CPU0 loads a damaged word. Gives its traps, the loaded word and HF_ECCS.
+    fn load_damaged(addr: u32, eccc: u32) -> (Vec<(u8, u8)>, u32, u32) {
+        let device = sim_definition::device("TC33x").unwrap();
+        let options = McuOptions {
+            boot: Boot::Entry(PROGRAM),
+            ..McuOptions::default()
+        };
+        let mut mcu = Mcu::new(device, options).unwrap();
+        // ld.w %d1,[%a2] and two times nop
+        mcu.load(PROGRAM, &[0x54, 0x21, 0, 0, 0, 0]).unwrap();
+        mcu.load(addr, &DATA.to_le_bytes()).unwrap();
+        mcu.reset(ResetKind::PowerOn).unwrap();
+
+        let memories = &mut mcu.system.map.memories;
+        let memory = memories.iter_mut().find(|m| m.contains(addr)).unwrap();
+        memory.inject_error(addr, 8).unwrap();
+        let Model::Dmu(dmu) = &mut mcu.system.modules[mcu.system.ids.dmu.unwrap()].model else {
+            unreachable!()
+        };
+        let software = Requester {
+            master: MasterId(0),
+            supervisor: true,
+            endinit_open: true,
+            safety_open: false,
+        };
+        let mut ctx = Ctx::with_buffer(SimTime::ZERO, software, Default::default());
+        dmu.write(0x48, Width::Word, eccc, &mut ctx).unwrap();
+
+        assert!(mcu.cores[0].write_register("a2", addr));
+        // A trap needs a free context save area, here at 0x70000040.
+        assert!(mcu.cores[0].write_register("FCX", 0x7_0001));
+        let mut traps = Traps::default();
+        mcu.step(0, &mut traps);
+        mcu.step(0, &mut traps);
+        let loaded = mcu.cores[0].read_register("d1").unwrap();
+        let mut eccs = [0; 4];
+        assert!(mcu.peek(0, HF_ECCS, &mut eccs));
+        (traps.0, loaded, u32::from_le_bytes(eccs))
+    }
+
+    #[test]
+    fn damaged_data_flash_traps_while_the_trap_is_on() {
+        assert_eq!(load_damaged(COMMANDS, 0), (vec![(4, 6)], DATA, 0x0088_0088));
+    }
+
+    #[test]
+    fn damaged_data_flash_gives_its_data_while_the_trap_is_off() {
+        assert_eq!(load_damaged(COMMANDS, 3 << 30), (vec![], DATA, 0x0088_0088));
+    }
+
+    /// HF_ECCC is the register of data flash 0.
+    #[test]
+    fn other_flash_keeps_its_trap() {
+        for addr in [DATA_FLASH_1, PROGRAM + 0x1000] {
+            assert_eq!(load_damaged(addr, 3 << 30), (vec![(4, 6)], DATA, 0));
+        }
     }
 }

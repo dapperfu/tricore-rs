@@ -1,11 +1,11 @@
 //! Everything of a device except its CPUs, and the effects that the models ask for.
 use crate::bus::{Port as Master, dma_attrs};
 use crate::cpu::{CpuTime, View};
-use crate::map::{Map, Region, Target};
+use crate::map::{COMMANDS, Map, Region, Target};
 use crate::modules::{Model, Module};
 use crate::routes::{Routes, Sink, Source};
 use crate::wiring::{ModuleId, Wiring, signal};
-use periph_flash::flash::{ARRAY_CHANNEL, ArrayRequest};
+use periph_flash::flash::{ARRAY_CHANNEL, ArrayRequest, DataError};
 use periph_flash::mtu::Mtu;
 use periph_irq::{Dma, Router};
 use periph_system::signal::{scu_sink, scu_source};
@@ -209,6 +209,28 @@ impl System {
             Some(Model::Dmu(dmu)) => dmu.readable(addr),
             _ => true,
         }
+    }
+
+    /// Purpose: Give the content of damaged cells when the software has turned off their trap.
+    /// Rationale: HF_ECCC.TRAPDIS = 3 turns it off and 0 turns it on, as in
+    /// iLLD_TC375_ADS_Flash_ECC_Error_Injection. HF_ECCS records the error in both cases.
+    /// Constraints: HF_ECCC is for data flash 0 alone. `None` means that the read fails.
+    /// Requirements: None
+    /// Plans: None
+    /// Reference: iLLD TC3xx, IfxDmu_regdef.h, Ifx_DMU_HF_ECCC_Bits
+    #[cold]
+    pub fn damaged_data(&mut self, memory: usize, addr: u32, width: Width) -> Option<u64> {
+        let memory = &self.map.memories[memory];
+        if memory.base() != COMMANDS {
+            return None;
+        }
+        let Model::Dmu(dmu) = &mut self.modules[self.ids.dmu?].model else {
+            return None;
+        };
+        if dmu.data_error(DataError::Multiple) {
+            return None;
+        }
+        memory.peek(addr, width)
     }
 
     pub fn peek(&self, addr: u32, width: Width) -> Option<u64> {
