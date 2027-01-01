@@ -10,6 +10,7 @@ except below a folder given with --skip, such as the sources of another project.
 """
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -62,10 +63,13 @@ def problems(name, folders):
 
 def unlisted(root, listed, skipped):
     """Folders with a main function that no example owns. Skipped folders may be missing."""
-    for source in files([root], {".c"}):
-        owned = any(folder.resolve() in source.resolve().parents for folder in listed + skipped)
-        if not owned and re.search(r"\bcore0_main\s*\([^)]*\)\s*\{", code(source)):
-            yield f"{source}: core0_main of an example that is not in the list"
+    done = {folder.resolve() for folder in listed + skipped}
+    for folder, below, names in os.walk(root.resolve()):
+        # Other folders are not even opened: a driver library or another project has many thousand files.
+        below[:] = sorted(name for name in below if Path(folder, name) not in done)
+        for source in (Path(folder, name) for name in sorted(names) if name.lower().endswith(".c")):
+            if re.search(r"\bcore0_main\s*\([^)]*\)\s*\{", code(source)):
+                yield f"{source.relative_to(root.resolve())}: core0_main of an example that is not in the list"
 
 
 def main():
