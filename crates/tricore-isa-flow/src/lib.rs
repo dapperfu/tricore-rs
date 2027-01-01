@@ -1,12 +1,16 @@
 //! Branches, calls, context save areas and system instructions.
 //!
-//! Capability: the complete group of TC1.6.2. The architecture manual is not available locally,
-//! so the semantics come from knowledge of the architecture. Encodings were checked against the
-//! GNU assembler and disassembler as a black box. Not confirmed by a local document:
-//! - WAIT is allowed at every privilege level.
+//! Capability: the complete group of TC1.6.2. Operations, privilege and encodings follow volume 2
+//! of its architecture manual, pages 1-17, 2-16 to 2-24 and the instruction pages in chapter 3.1.
+//! The encodings were also checked against the GNU assembler and disassembler as a black box.
+//! Entry to traps and interrupts and the core registers belong to volume 1, which is not
+//! available. These points wait for it:
 //! - DEBUG depends on DBGSR.DE only, and SWEVT is not evaluated.
-//! - In call trace mode (PSW.CDC = 1111110) RET does not raise CDU.
-//! - COMPAT.RM set means that RET restores PSW.RM.
+//! - In call trace mode (PSW.CDC = 1111110) RET does not raise CDU. Volume 2, page 1-9, exempts
+//!   only 1111111, but does not say how a count without bits underflows.
+//! - COMPAT.RM set means that RET restores PSW.RM. Volume 2 has only the other case.
+//! - TRAPV and TRAPSV return to themselves. Volume 2 gives a return address only for SYSCALL.
+//! - JLI with A11 jumps to the old value of A11. The operation on page 3-138 writes A11 first.
 #![forbid(unsafe_code)]
 
 pub mod context;
@@ -117,7 +121,7 @@ pub fn decode(word: u32) -> Option<(Op, Operands)> {
 /// Constraints: After a hardware trap no register has changed.
 /// Requirements: None
 /// Plans: 70@plans/20270101_013114_tricore-emulator-parallel-build.md
-/// Reference: architecture manual not available locally, see the capability note of this crate
+/// Reference: TC1.6.2 architecture manual volume 2, chapter 3.1, and the note of this crate
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,
