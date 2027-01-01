@@ -1,13 +1,16 @@
 //! Context save areas, and the entry to traps and interrupts.
 //!
-//! The architecture manual is not available locally. The order of the checks, the layout of the
-//! save areas and the entry state follow TC1.6.2 as known to the author of this module; the bit
-//! fields follow the device header.
+//! The order of the checks and the layout of the save areas follow volume 2 of the TC1.6.2
+//! architecture manual. The state at the entry to a handler and the trap numbers belong to
+//! volume 1, which is not available; they follow TC1.6.2 as known to the author of this module.
+//! The bit fields follow the device header.
 //!
 //! Every operation does its memory accesses first and changes registers only when all of them
 //! succeeded. A failed operation therefore leaves the registers and the lists as they were.
 //!
-//! Reference: iLLD Infra/Sfr/TC37x/IfxCpu_regdef.h, PCXI, PSW, ICR, SYSCON, FCX, LCX, BIV, BTV
+//! Reference: TC1.6.2 architecture manual volume 2, page 1-9 for the call depth, pages 3-43, 3-63,
+//! 3-317, 3-319, 3-321, 3-322 and 3-382; iLLD Infra/Sfr/TC37x/IfxCpu_regdef.h, PCXI, PSW, ICR,
+//! SYSCON, FCX, LCX, BIV, BTV
 use tricore_base::{Env, Icr, Psw, Regs, Trap, TrapClass};
 
 const FCD: u8 = 1;
