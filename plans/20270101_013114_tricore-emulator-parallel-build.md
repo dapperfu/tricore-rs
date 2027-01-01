@@ -72,7 +72,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [ ] Wave 1: core
 - [ ] Wave 1: pads
 - [ ] Wave 1: system
-- [ ] Wave 1: irq
+- [x] Wave 1: irq
 - [ ] Wave 1: serial
 - [ ] Wave 1: can
 - [ ] Wave 1: timer
