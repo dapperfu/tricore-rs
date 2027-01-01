@@ -43,8 +43,8 @@ fn ana(uv: i64, s: Strength) -> NetState {
     }
 }
 
-/// Req: PAD-012, PAD-013, PAD-014, PAD-015, PAD-016, PAD-024
-/// Verifies PAD-010.
+/// Reference: e200-rs requirements PAD-012, PAD-013, PAD-014, PAD-015, PAD-016, PAD-024
+/// Reference: e200-rs requirements PAD-010.
 #[test]
 fn truth_table() {
     use Logic::{High, Low, Unknown};
@@ -103,7 +103,7 @@ fn truth_table() {
     }
 }
 
-/// Req: PAD-017, PAD-025
+/// Reference: e200-rs requirements PAD-017, PAD-025
 #[test]
 fn thresholds_and_rails() {
     let t = Thresholds::new(1_000_000, 2_000_000).unwrap();
