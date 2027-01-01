@@ -553,6 +553,7 @@ dependencies = [
  "tricore-base",
  "tricore-isa",
  "tricore-isa-flow",
+ "tricore-isa-fpu",
  "tricore-memory",
 ]
 

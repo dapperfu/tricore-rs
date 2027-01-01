@@ -11,12 +11,13 @@ description = "One TriCore CPU: fetch, traps, interrupts, core registers and pro
 workspace = true
 
 [dependencies]
+postcard.workspace = true
 serde.workspace = true
 tricore-base = { path = "../tricore-base" }
 tricore-memory = { path = "../tricore-memory" }
 tricore-isa = { path = "../tricore-isa" }
 tricore-isa-flow = { path = "../tricore-isa-flow" }
+tricore-isa-fpu = { path = "../tricore-isa-fpu" }
 
 [dev-dependencies]
-postcard.workspace = true
 proptest.workspace = true
