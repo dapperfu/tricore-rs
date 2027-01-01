@@ -1,0 +1,83 @@
+VERSION "1"
+
+NS_ :
+	BA_
+	BA_DEF_
+	BA_DEF_DEF_
+	CM_
+	VAL_
+
+BS_:
+
+BU_: KIT_TC375 TESTER
+
+BO_ 336 Inputs: 7 KIT_TC375
+ SG_ Counter : 0|8@1+ (1,0) [0|255] "" TESTER
+ SG_ Button1 : 8|1@1+ (1,0) [0|1] "" TESTER
+ SG_ Led2 : 9|1@1+ (1,0) [0|1] "" TESTER
+ SG_ Led1Manual : 10|1@1+ (1,0) [0|1] "" TESTER
+ SG_ Potentiometer : 16|12@1+ (1,0) [0|4095] "" TESTER
+ SG_ Led1Brightness : 32|10@1+ (0.1,0) [0|100] "%" TESTER
+ SG_ ButtonPresses : 48|8@1+ (1,0) [0|255] "" TESTER
+
+BO_ 337 Health: 7 KIT_TC375
+ SG_ DieTemperature : 0|16@1- (0.1,0) [-40|170] "degC" TESTER
+ SG_ Wave : 16|16@1- (0.0001,0) [-1|1] "" TESTER
+ SG_ PotentiometerSmooth : 32|12@1+ (1,0) [0|4095] "" TESTER
+ SG_ CommandCounter : 48|8@1+ (1,0) [0|255] "" TESTER
+
+BO_ 338 Command: 4 TESTER
+ SG_ Led2Request : 0|2@1+ (1,0) [0|3] "" KIT_TC375
+ SG_ Led1Manual : 8|1@1+ (1,0) [0|1] "" KIT_TC375
+ SG_ Led1Request : 16|10@1+ (0.1,0) [0|100] "%" KIT_TC375
+
+BO_ 339 Board: 8 KIT_TC375
+ SG_ Eui48Vendor : 0|24@1+ (1,0) [0|16777215] "" TESTER
+ SG_ EepromState : 24|2@1+ (1,0) [0|2] "" TESTER
+ SG_ Eui48Serial : 32|24@1+ (1,0) [0|16777215] "" TESTER
+ SG_ Starts : 56|8@1+ (1,0) [0|255] "" TESTER
+
+BO_ 2016 XcpCommand: 8 TESTER
+ SG_ CommandData0 : 0|32@1+ (1,0) [0|4294967295] "" KIT_TC375
+ SG_ CommandData1 : 32|32@1+ (1,0) [0|4294967295] "" KIT_TC375
+
+BO_ 2017 XcpResponse: 8 KIT_TC375
+ SG_ ResponseData0 : 0|32@1+ (1,0) [0|4294967295] "" TESTER
+ SG_ ResponseData1 : 32|32@1+ (1,0) [0|4294967295] "" TESTER
+
+CM_ BU_ KIT_TC375 "The board, CAN node 0 at P20.8 and P20.7.";
+CM_ BU_ TESTER "Whatever is on the other side: a SIL test, an XCP master, a CAN tool or a second board.";
+CM_ "Full_Board_Demo on KIT_A2G_TC375_LITE. Classic CAN, 500 kbit/s.";
+CM_ BO_ 336 "The button, the potentiometer and the LEDs.";
+CM_ BO_ 337 "The temperature of the chip and the results of CPU1 and CPU2.";
+CM_ BO_ 338 "Sets both LEDs. Sent once for each change. There is no timeout.";
+CM_ BO_ 339 "The EEPROM: the address of the board and the number of starts.";
+CM_ SG_ 336 Counter "Counts the cycles of this message. A gap is a cycle whose frame was left out.";
+CM_ SG_ 336 Led1Manual "1 while LED1 has the brightness of the Command frame or of XCP, 0 while it follows the potentiometer.";
+CM_ SG_ 336 Potentiometer "Result of the converter: 4095 is 3.3 V.";
+CM_ SG_ 336 Led1Brightness "Share of the time in which LED1 is on.";
+CM_ SG_ 337 Wave "Sine wave that CPU1 makes. An XCP master sets its frequency.";
+CM_ SG_ 337 PotentiometerSmooth "The potentiometer after the filter of CPU2.";
+CM_ SG_ 337 CommandCounter "Counts the received Command messages.";
+CM_ SG_ 339 Eui48Vendor "Upper 24 bits of the EUI-48 address. They belong to the maker of the EEPROM.";
+CM_ SG_ 339 Eui48Serial "Lower 24 bits of the EUI-48 address.";
+CM_ SG_ 339 Starts "Starts of the program since the EEPROM was new, modulo 256.";
+CM_ BO_ 2016 "XCP command. The meaning of the bytes is in the XCP standard.";
+CM_ BO_ 2017 "XCP response or measurement, often shorter than 8 bytes. The A2L file describes the values.";
+
+BA_DEF_ "BusType" STRING ;
+BA_DEF_ "Baudrate" INT 0 1000000;
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "BusType" "CAN";
+BA_DEF_DEF_ "Baudrate" 500000;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "BusType" "CAN";
+BA_ "Baudrate" 500000;
+BA_ "GenMsgCycleTime" BO_ 336 10;
+BA_ "GenMsgCycleTime" BO_ 337 100;
+BA_ "GenMsgCycleTime" BO_ 339 1000;
+
+VAL_ 336 Button1 0 "Released" 1 "Pressed" ;
+VAL_ 336 Led2 0 "Off" 1 "On" ;
+VAL_ 338 Led2Request 0 "None" 1 "Off" 2 "On" 3 "Toggle" ;
+VAL_ 339 EepromState 0 "Absent" 1 "Ready" 2 "Writing" ;
