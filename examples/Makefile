@@ -6,7 +6,8 @@
 #   make illd          build every iLLD module for each device as a library
 #   make examples      build all ELF files, and their A2L and DBC files
 #   make NAME          build one example, such as BaseFramework_TC37A
-#   make check         check the description files. Needs no compiler for TriCore
+#   make check         check the description files and Makefiles. Needs no
+#                      compiler for TriCore
 #   make test -j4      run the ELF files on tricore-sim, see scenarios/, and test
 #                      those with XCP over XCP
 #   make clean         remove target/examples
@@ -67,7 +68,7 @@ space := $(empty) $(empty)
 
 # AURIX_code_examples has programs of Infineon, which are not built here.
 check:
-	@$(PYTHON) check --root . --skip AURIX_code_examples $(foreach e,$(EXAMPLES),$(e)=$(subst $(space),:,$(strip $($(e).folders))))
+	@$(PYTHON) check --root . --skip AURIX_code_examples --vendor $(ILLD) $(foreach e,$(EXAMPLES),$(e)=$(subst $(space),:,$(strip $($(e).folders))))
 	@$(PYTHON) -B -m unittest discover -s tools
 
 # One target for each scenario, so that -j runs them at the same time.

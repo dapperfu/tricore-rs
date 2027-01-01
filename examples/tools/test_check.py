@@ -1,4 +1,4 @@
-"""Tests of the check for description files: what it must accept, and what it must reject."""
+"""Tests of the check for description files and Makefiles: what it must accept, and what it must reject."""
 
 import subprocess
 import sys
@@ -14,6 +14,7 @@ XCP = '#include "Xcp.h"\nvoid f(void) { Xcp_Event(1); }\n'
 MAIN = "void core0_main(void)\n{\n}\n"
 DBC = 'VERSION ""\n\nBU_: A B\n\nBO_ 256 Status: 8 A\n'
 LDF = 'LIN_description_file;\nLIN_protocol_version = "2.1";\n'
+MAKE = "include example.mk\n"
 A2L = "ASAP2_VERSION 1 71\n/begin PROJECT P \"\"\n/end PROJECT\n"
 
 
@@ -72,16 +73,26 @@ class Check(unittest.TestCase):
         self.accepts({**files, "x/net.dbc": DBC}, "x=x:common")
 
     def test_example_outside_the_list(self):
-        files = {"x/main.c": MAIN, "new/main.c": MAIN}
+        files = {"x/main.c": MAIN, "x/Makefile": MAKE, "new/main.c": MAIN, "new/Makefile": MAKE}
         self.rejects(files, "new/main.c", "--root", ".", "x=x")
         self.accepts(files, "--root", ".", "x=x", "new=new")
 
     def test_skipped_folder(self):
-        files = {"x/main.c": MAIN, "theirs/a/main.c": MAIN}
+        files = {"x/main.c": MAIN, "x/Makefile": MAKE, "theirs/a/main.c": MAIN}
         self.accepts(files, "--root", ".", "--skip", "theirs", "x=x")
-        self.accepts({"x/main.c": MAIN}, "--root", ".", "--skip", "theirs", "x=x")
+        self.accepts({"x/main.c": MAIN, "x/Makefile": MAKE}, "--root", ".", "--skip", "theirs", "x=x")
         self.rejects({**files, "theirs2/main.c": MAIN}, "theirs2/main.c", "--root", ".", "--skip", "theirs", "x=x")
         self.rejects({"x/main.c": CAN}, "no .dbc", "--root", ".", "--skip", "x", "x=x")
+
+    def test_missing_makefile(self):
+        files = {"x/main.c": MAIN, "common/Makefile": MAKE, "common/bus.c": "int bus;\n"}
+        self.rejects(files, "x: no Makefile in x", "--root", ".", "x=x:common")
+        self.accepts({**files, "x/Makefile": MAKE}, "--root", ".", "x=x:common")
+
+    def test_makefile_of_a_vendor(self):
+        files = {"theirs/x/main.c": MAIN}
+        self.accepts(files, "--root", ".", "--vendor", "theirs", "x=theirs/x")
+        self.rejects(files, "no Makefile", "--root", ".", "--vendor", "their", "x=theirs/x")
 
     def test_nothing_to_check(self):
         self.rejects({"y/main.c": MAIN}, "no folder x")
