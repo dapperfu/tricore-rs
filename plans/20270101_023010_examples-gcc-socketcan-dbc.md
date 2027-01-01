@@ -34,6 +34,6 @@ Builds every example in `examples/` with the GCC from the reference folder, link
 - [ ] Examples: CAN and CAN FD examples with DBC files, and the check for description files
 - [ ] SocketCAN: host adapter crate
 - [ ] SocketCAN: command line options, pacing, record and replay
-- [ ] Semantics: check integer, bit and MAC instructions against volume 2
+- [x] Semantics: check integer, bit and MAC instructions against volume 2
 - [ ] Semantics: check memory, flow and FPU instructions against volume 2
 - [ ] Run the examples on the emulator and the CAN examples on vcan0
