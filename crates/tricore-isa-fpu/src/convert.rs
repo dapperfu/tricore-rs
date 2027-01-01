@@ -45,6 +45,14 @@ pub(crate) fn to_unsigned(x: Single, rm: Rounding) -> Outcome {
     to_integer(x, 0, 0, u32::MAX.into(), rm)
 }
 
+/// Flags of FTOIZ, FTOUZ and FTOQ31Z. These report an invalid operation as inexact, too, because
+/// the saturated result differs from the operand. FTOI, FTOU and FTOQ31 do not.
+/// Reference: TC1.6.2 architecture manual volume 2, pages 3-407 to 3-412
+pub(crate) fn truncated(outcome: Outcome) -> Outcome {
+    let inexact = if outcome.raised & FI != 0 { FX } else { 0 };
+    Outcome::new(outcome.value, outcome.raised | inexact)
+}
+
 /// The signed exponent adjustment of the Q31 conversions, D[b][8:0].
 const fn adjustment(scale: u32) -> i32 {
     sext(scale & 0x1FF, 9)

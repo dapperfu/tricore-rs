@@ -227,16 +227,18 @@ fn float_to_integers() {
         (Op::Ftoi, 0, [0xCF00_0000, 0, 0], 0x8000_0000, 0),
         (Op::Ftoi, 0, [0xCF00_0001, 0, 0], 0x8000_0000, FI),
         (Op::Ftoi, 0, [INF, 0, 0], 0x7FFF_FFFF, FI),
-        (Op::Ftoiz, 0, [INF | MINUS, 0, 0], 0x8000_0000, FI),
+        // With PSW.RM for the rounding, FI hides FX. The versions that truncate set both.
+        (Op::Ftoi, ZERO, [INF | MINUS, 0, 0], 0x8000_0000, FI),
+        (Op::Ftoiz, 0, [INF | MINUS, 0, 0], 0x8000_0000, FI | FX),
         (Op::Ftoi, 0, [QNAN, 0, 0], 0, FI),
         (Op::Ftou, NEAREST, [x1_5, 0, 0], 2, FX),
         (Op::Ftouz, UP, [x1_5, 0, 0], 1, FX),
         (Op::Ftou, 0, [0x4F7F_FFFF, 0, 0], 0xFFFF_FF00, 0),
         (Op::Ftou, 0, [0x4F80_0000, 0, 0], u32::MAX, FI),
         (Op::Ftou, 0, [ONE | MINUS, 0, 0], 0, FI),
-        (Op::Ftouz, 0, [0xBE80_0000, 0, 0], 0, FI),
+        (Op::Ftouz, 0, [0xBE80_0000, 0, 0], 0, FI | FX),
         (Op::Ftou, 0, [MINUS, 0, 0], 0, 0),
-        (Op::Ftouz, 0, [QNAN, 0, 0], 0, FI),
+        (Op::Ftouz, 0, [QNAN, 0, 0], 0, FI | FX),
     ]);
 }
 
@@ -258,6 +260,8 @@ fn q31_conversions() {
         (Op::Ftoq31, 0, [ONE | MINUS, 0, 0], 0x8000_0000, 0),
         (Op::Ftoq31, 0, [0xBF80_0001, 0, 0], 0x8000_0000, FI),
         (Op::Ftoq31, 0, [QNAN, 0, 0], 0, FI),
+        (Op::Ftoq31z, 0, [ONE, 0, 0], 0x7FFF_FFFF, FI | FX),
+        (Op::Ftoq31z, 0, [ONE | MINUS, 0, 0], 0x8000_0000, 0),
         // 1.5 units of 2^-31
         (Op::Ftoq31, NEAREST, [0x3040_0000, 0, 0], 2, FX),
         (Op::Ftoq31z, UP, [0x3040_0000, 0, 0], 1, FX),
