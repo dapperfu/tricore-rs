@@ -517,6 +517,10 @@ fn symbols(reader: Reader, sections: &[Section], names: &mut Names) -> Load<Symb
             }
             let address = r.word(4);
             let home = sections.get(usize::from(place));
+            // The GNU assembler leaves labels in .debug_str. Their values are offsets.
+            if home.is_some_and(|s| !s.is_allocated()) {
+                continue;
+            }
             out.push(Symbol {
                 name: names.get(strings, r.word(0), || format!("symbol {i}"))?,
                 address,
