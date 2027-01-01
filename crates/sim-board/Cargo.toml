@@ -12,7 +12,16 @@ workspace = true
 
 [dependencies]
 serde.workspace = true
+postcard.workspace = true
+periph-can = { path = "../periph-can" }
+periph-serial = { path = "../periph-serial" }
+sim-definition = { path = "../sim-definition" }
+sim-kernel = { path = "../sim-kernel" }
+sim-mcu = { path = "../sim-mcu" }
+sim-nets = { path = "../sim-nets" }
+sim-pads = { path = "../sim-pads" }
+sim-periph = { path = "../sim-periph" }
 
 [dev-dependencies]
-postcard.workspace = true
-proptest.workspace = true
+tricore-debug = { path = "../tricore-debug" }
+tricore-firmware = { path = "../tricore-firmware" }

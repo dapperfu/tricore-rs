@@ -385,9 +385,18 @@ dependencies = [
 name = "sim-board"
 version = "0.1.0"
 dependencies = [
+ "periph-can",
+ "periph-serial",
  "postcard",
- "proptest",
  "serde",
+ "sim-definition",
+ "sim-kernel",
+ "sim-mcu",
+ "sim-nets",
+ "sim-pads",
+ "sim-periph",
+ "tricore-debug",
+ "tricore-firmware",
 ]
 
 [[package]]
