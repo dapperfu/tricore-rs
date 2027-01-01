@@ -3,12 +3,13 @@
 //! Purpose: TC1.6.2 instruction group for everything that moves, tests or divides bits.
 //! Rationale: Decoding gives an operation with its operand sources, so one implementation
 //! serves all formats of an instruction.
-//! Constraints: The architecture manual, volume 2, is not available locally. Semantics, status
-//! flags and undefined cases are from knowledge of the architecture, not from a local source.
-//! Local sources confirm only the low 5 bits of the DEXTR position, the results of CRC32B.W
-//! (checksums of boot mode headers) and the parameter word of CRCN.
+//! Constraints: Some results are undefined in the manual. A bit field that leaves the word and
+//! EXTR of width 0 are unsupported. EXTR.U of width 0 gives 0, DEXTR takes the low 5 bits of a
+//! position above 31, and DVADJ calculates on after a division that did overflow.
 //! Requirements: None
 //! Plans: 67@plans/20270101_013114_tricore-emulator-parallel-build.md
+//! Plans: 37@plans/20270101_023010_examples-gcc-socketcan-dbc.md
+//! Reference: TC1.6.2 architecture manual, volume 2 (2020-01-15), section 3.1, pages by name
 //! Reference: reference/llvm-tricore/lib/Target/TriCore/TriCoreInstrFormats.td, formats
 //! Reference: reference/llvm-tricore/lib/Target/TriCore/TriCoreInstrInfo.td, operation codes
 //! Reference: iLLD TC4xx 2.5.0, IfxCpu_IntrinsicsGnuc.h, Ifx__ror, Ifx__calculateCrcN
