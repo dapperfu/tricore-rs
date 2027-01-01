@@ -8,9 +8,9 @@ use serde::Deserialize;
 use crate::device::normal_pad_name;
 
 /// Nets of a board that are no port pads.
-const OTHER_NETS: [&str; 16] = [
+const OTHER_NETS: [&str; 19] = [
     "3V3", "5V", "AREF", "CANH", "CANL", "ESR0", "ESR1", "GND", "IOREF", "NC", "PORST", "RESET",
-    "VAREF", "VAREF1", "VDD_USB", "VIN",
+    "TCK", "TMS", "TRST", "VAREF", "VAREF1", "VDD_USB", "VIN",
 ];
 
 /// What a board pin is connected to.
