@@ -1,11 +1,13 @@
 /*
- * The whole board in one program: LEDs, button, potentiometer, serial port, temperature, three CPUs,
- * and CAN with a DBC file and XCP.
+ * The whole board in one program: LEDs, button, potentiometer, serial port, temperature, EEPROM,
+ * three CPUs, and CAN with a DBC file and XCP.
  *
  * LED1  brightness from the potentiometer, or a fixed one from CAN or XCP
  * LED2  switched by BUTTON1, by the Command frame, over XCP, and by the key t on the serial port
  * UART  a line with all values every second
- * CAN   Inputs every 10 ms, Health every 100 ms, Command from outside, see Full_Board_Demo.dbc
+ * EEPROM  the address of the board, the number of starts, and the settings of LED1 and of the wave. The
+ *       key s or XCP stores them, and the next start has them again
+ * CAN   Inputs every 10 ms, Health every 100 ms, Board every second, Command from outside, see Full_Board_Demo.dbc
  * XCP   values and parameters of all CPUs, see Full_Board_Demo.a2l
  *
  * CPU0 does all of this. CPU1 makes a wave and CPU2 smooths the potentiometer.
@@ -14,6 +16,7 @@
  *
  * Requirements: None
  * Plans: 34@plans/20270101_150600_full-board-demo.md
+ * Plans: 38@plans/20270101_151936_i2c-eeprom.md
  */
 #include <string.h>
 #include "Demo.h"
@@ -21,20 +24,26 @@
 #include "IfxDts_Dts.h"
 #include "Kit.h"
 #include "KitCan.h"
+#include "KitEeprom.h"
 #include "KitPot.h"
 #include "KitPwm.h"
 #include "KitUart.h"
 #include "KitXcp.h"
 #include "Signal.h"
+#include "Storage.h"
 
 #define REPORT_MS       1000
 #define FULL_BRIGHTNESS 1000 /* 0.1 % */
+#define MAX_FREQUENCY   50   /* Hz */
+#define STORED_PER_HZ   100
 
-/* Parameters. An XCP master may change them at any time, and a reset restores these values. */
+/* Parameters. An XCP master may change them at any time. A reset restores these values, or those in the
+ * EEPROM. */
 volatile float32 waveFrequency = 1.0f;
 volatile uint8   led1Manual    = 0;   /* 1: LED1 has the brightness led1Request */
 volatile uint32  led1Request   = 500; /* 0.1 % */
 volatile uint8   led2Request   = COMMAND_LED2_REQUEST_NONE; /* as in the Command frame, done once */
+volatile uint8   storeRequest  = 0;   /* 1: store waveFrequency, led1Manual and led1Request, done once */
 
 /* Values for the XCP master. */
 volatile uint32  potentiometer;
@@ -44,6 +53,10 @@ volatile uint8   button1;
 volatile uint8   buttonPresses;
 volatile uint8   commandCounter;
 volatile float32 dieTemperature; /* degrees Celsius */
+volatile uint32  eui48Vendor;    /* upper 24 bits of the address of the board */
+volatile uint32  eui48Serial;    /* lower 24 bits */
+volatile uint32  starts;
+volatile uint8   eepromState;    /* Storage_State */
 
 static void initTemperature(void)
 {
@@ -79,6 +92,10 @@ static void readKeys(void)
         if (key == 't')
         {
             led2Request = COMMAND_LED2_REQUEST_TOGGLE;
+        }
+        else if (key == 's')
+        {
+            storeRequest = 1;
         }
     }
 }
@@ -121,6 +138,41 @@ static void updateLed1(void)
     KitPwm_setBrightness(led1Brightness);
 }
 
+static void storeSettings(void)
+{
+    Storage_Settings settings;
+    float32          frequency = waveFrequency;
+
+    if (storeRequest != 0)
+    {
+        /* What an XCP master wrote may be anything. */
+        frequency              = frequency > 0 ? frequency : 0;
+        frequency              = frequency < MAX_FREQUENCY ? frequency : MAX_FREQUENCY;
+        settings.led1Manual    = led1Manual != 0;
+        settings.led1Request   = (uint16)(led1Request < FULL_BRIGHTNESS ? led1Request : FULL_BRIGHTNESS);
+        settings.waveFrequency = (uint16)(frequency * STORED_PER_HZ + 0.5f);
+        Storage_save(&settings);
+        storeRequest = 0;
+    }
+    if (Storage_poll())
+    {
+        KitUart_write("stored\r\n");
+    }
+    eepromState = Storage_getState();
+}
+
+static void loadSettings(void)
+{
+    Storage_Settings settings;
+
+    if (Storage_load(&settings))
+    {
+        led1Manual    = settings.led1Manual;
+        led1Request   = settings.led1Request;
+        waveFrequency = (float32)settings.waveFrequency / STORED_PER_HZ;
+    }
+}
+
 /* Nearest whole number of the units of the DBC file. */
 static uint32 scaled(float32 value, uint32 perUnit)
 {
@@ -157,6 +209,17 @@ static void sendHealth(void)
     (void)KitCan_send(HEALTH_ID, data, HEALTH_DLC);
 }
 
+static void sendBoard(void)
+{
+    uint32 data[BOARD_WORDS] = {0};
+
+    Signal_set(data, BOARD_EUI48_VENDOR, eui48Vendor);
+    Signal_set(data, BOARD_EEPROM_STATE, eepromState);
+    Signal_set(data, BOARD_EUI48_SERIAL, eui48Serial);
+    Signal_set(data, BOARD_STARTS, starts);
+    (void)KitCan_send(BOARD_ID, data, BOARD_DLC);
+}
+
 static void write(const char *name, uint32 value)
 {
     char number[12];
@@ -178,6 +241,37 @@ static void report(void)
     KitUart_write("\r\n");
 }
 
+static void initEeprom(void)
+{
+    static const char digits[] = "0123456789ABCDEF";
+    uint8             eui48[KIT_EEPROM_EUI48_SIZE];
+    char              text[3 * KIT_EEPROM_EUI48_SIZE];
+    uint32            i;
+
+    Storage_init(eui48);
+    loadSettings();
+    starts      = Storage_getStarts();
+    eepromState = Storage_getState();
+    eui48Vendor = (uint32)eui48[0] << 16 | (uint32)eui48[1] << 8 | eui48[2];
+    eui48Serial = (uint32)eui48[3] << 16 | (uint32)eui48[4] << 8 | eui48[5];
+    if (eepromState == Storage_State_absent)
+    {
+        KitUart_write("no EEPROM\r\n");
+        return;
+    }
+    for (i = 0; i < KIT_EEPROM_EUI48_SIZE; ++i)
+    {
+        text[3 * i]     = digits[eui48[i] >> 4];
+        text[3 * i + 1] = digits[eui48[i] & 15];
+        text[3 * i + 2] = '-';
+    }
+    text[sizeof(text) - 1] = 0;
+    KitUart_write("EUI-48 ");
+    KitUart_write(text);
+    write(", start ", starts);
+    KitUart_write("\r\n");
+}
+
 void core0_main(void)
 {
     Kit_init();
@@ -186,7 +280,8 @@ void core0_main(void)
     KitPwm_init();
     initTemperature();
     KitXcp_initShared(COMMAND_ID, onCommand);
-    KitUart_write("Full_Board_Demo, t toggles LED2\r\n");
+    KitUart_write("Full_Board_Demo, t toggles LED2, s stores the settings\r\n");
+    initEeprom();
 
     while (1)
     {
@@ -200,6 +295,7 @@ void core0_main(void)
             potentiometer = KitPot_read();
             updateLed1();
             sendInputs();
+            storeSettings();
             KitXcp_event10ms();
         }
         if (Kit_now() % HEALTH_CYCLE_MS == 0)
@@ -210,6 +306,7 @@ void core0_main(void)
         if (Kit_now() % REPORT_MS == 0)
         {
             report();
+            sendBoard();
         }
     }
 }

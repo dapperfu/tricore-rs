@@ -1,8 +1,9 @@
 """SIL test of Full_Board_Demo over XCP, run by `make test`: the values of all three CPUs, both LEDs
-from the master, and the Health frame.
+from the master, the Health frame, and settings that the EEPROM keeps over a reset.
 
 Requirements: None
 Plans: 34@plans/20270101_150600_full-board-demo.md
+Plans: 38@plans/20270101_151936_i2c-eeprom.md
 """
 
 import math
@@ -44,6 +45,19 @@ master.wait(250)
 master.stop_measuring()
 temperature = master.read("dieTemperature")
 presses = master.read("buttonPresses")
+
+eui48 = [master.read(name) for name in ("eui48Vendor", "eui48Serial")]
+starts = master.read("starts")
+stored = master.write("storeRequest", 1)
+master.wait(30)
+store_done = master.read("storeRequest")
+state = master.read("eepromState")
+master.write("waveFrequency", 7.0)
+master.press("RESET", 2)
+master.wait(20)
+master.connect()
+restored = master.read("waveFrequency")
+starts_later = master.read("starts")
 master.run()
 
 check("first temperature is not there before 100 ms", temperature_early.value, 0.0)
@@ -57,6 +71,12 @@ check("brightness from the potentiometer", automatic.value, 500)
 check("LED2 off", led2_off.value, 0)
 check("temperature", temperature.value, 25.0, 0.5)
 check("presses of BUTTON1", presses.value, 1)
+
+check("address of the board", [half.value for half in eui48], [0x0004A3, 0x123456])
+check("starts before and after the reset", (starts.value, starts_later.value), (1, 2))
+check("request to store is done once", (stored.status, store_done.value), (OK, 0))
+check("state of the EEPROM", state.value, 1)
+check("stored frequency after the reset", restored.value, 5.0)
 
 samples = [sample for _, sample in daq.samples]
 first, last = samples[0], samples[-1]

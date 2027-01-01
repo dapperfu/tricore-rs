@@ -31,7 +31,7 @@ $(eval $(call kit_example,safety/SMU_Alarm,board idle))
 $(eval $(call kit_example,safety/Watchdog_Reset,board idle uart))
 $(eval $(call kit_example,applications/Buttons_Pot_CAN,board idle pot pwm can xcp))
 $(eval $(call kit_example,applications/LED_Blink_XCP,board idle pot can xcp))
-$(eval $(call kit_example,applications/Full_Board_Demo,board uart pot pwm can xcp))
+$(eval $(call kit_example,applications/Full_Board_Demo,board uart pot pwm can xcp eeprom))
 
 # Examples with XCP have a DBC file, an A2L file and a test that speaks XCP.
 KIT_XCP := Buttons_Pot_CAN LED_Blink_XCP Full_Board_Demo

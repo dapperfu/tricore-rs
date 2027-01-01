@@ -1,10 +1,11 @@
-# The whole board: potentiometer, button, both LEDs, serial port, temperature, and CAN in both directions.
+# The whole board: potentiometer, button, both LEDs, serial port, temperature, CAN in both directions, and the
+# EEPROM over a reset.
 # Bytes of Inputs (0x150): Counter, flags (1 Button1, 2 Led2, 4 Led1Manual), Potentiometer in two bytes,
 # Led1Brightness in two bytes, ButtonPresses. Lowest byte first.
 # sil_test.py in the folder of the example tests it over XCP, with the values of CPU1 and CPU2.
 firmware = "../../target/examples/gcc/Full_Board_Demo.elf"
 board = "KIT_A2G_TC375_LITE"
-time = "1010ms"
+time = "1120ms"
 can = "500k"
 
 [[step]]
@@ -33,6 +34,23 @@ uart = "t"
 at = "245ms"
 can = "152#00000000"
 
+# LED1 fixed at 25.0 %, stored, and then back to the potentiometer.
+[[step]]
+at = "295ms"
+can = "152#0001FA00"
+
+[[step]]
+at = "315ms"
+uart = "s"
+
+[[step]]
+at = "345ms"
+can = "152#00000000"
+
+[[step]]
+at = "1020ms"
+reset = true
+
 # 2048 of 4095, and 50.0 %.
 [[expect]]
 can = "150#00000008F40100"
@@ -56,6 +74,22 @@ can = "150#14060008FA0001"
 
 [[expect]]
 can = "150#18020008F40101"
+
+# Board (0x153): the address 00-04-A3-12-34-56, EEPROM ready, first start.
+[[expect]]
+can = "153#A304000156341201"
+
+# After the reset, LED1 has the stored brightness, and the counter begins again.
+[[expect]]
+can = "150#04040008FA0000"
+
+[[expect]]
+pad = "P00.5"
+from = "1040ms"
+to = "1115ms"
+frequency = "1kHz"
+duty = 75.0
+tolerance = 0.2
 
 [[expect]]
 pad = "P00.5"
@@ -90,11 +124,15 @@ led = "LED2"
 state = "off"
 
 [[expect]]
+at = "1010ms"
 led = "LED2"
 state = "on"
 
 [[expect]]
-uart = "Full_Board_Demo, t toggles LED2\r\npot=2048 led1=500 led2=1 button=0 die=25\r\n"
+uart = "Full_Board_Demo, t toggles LED2, s stores the settings\r\nEUI-48 00-04-A3-12-34-56, start 1\r\nstored\r\npot=2048 led1=500 led2=1 button=0 die=25\r\n"
+
+[[expect]]
+uart = "s stores the settings\r\nEUI-48 00-04-A3-12-34-56, start 2\r\n"
 
 # The transceiver is awake.
 [[expect]]
