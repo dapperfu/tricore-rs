@@ -2,5 +2,6 @@
 #![forbid(unsafe_code)]
 
 pub mod fce;
+pub mod flash;
 pub mod registers;
 mod support;
