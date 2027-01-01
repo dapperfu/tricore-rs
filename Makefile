@@ -1,9 +1,9 @@
 # Packages of tricore-sim. Both are written to target/package and named after
-# the Git commit, see packaging/package-name.sh. The packages have the normal
-# build.
+# the Git commit, see packaging/package-name.sh. Both have the guided
+# build. Outside of MSYS2 it needs: rustup component add llvm-tools
 #
 #   make guided        build a faster target/guided/tricore-sim with a profile of
-#                      its own runs. Needs: rustup component add llvm-tools
+#                      its own runs
 #   make deb           build tricore-rs[-TAG]~gitDATE.COMMIT[.dirty].deb
 #   make win           build the same name as a self-extracting .exe, in an
 #                      MSYS2 UCRT64 shell. It extracts to C:\tricore_toolchain
@@ -27,7 +27,7 @@
 
 export PACKAGE_MAINTAINER PACKAGE_STEM PACKAGE_TAG
 
-WIN_PACKAGES := git $(addprefix mingw-w64-ucrt-x86_64-,binutils gcc nsis rust)
+WIN_PACKAGES := git $(addprefix mingw-w64-ucrt-x86_64-,binutils gcc llvm-tools nsis rust)
 
 .PHONY: help guided deb win win-deps package-test package-clean web web-programs
 
