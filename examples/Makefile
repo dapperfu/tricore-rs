@@ -4,8 +4,8 @@
 #
 #   make               the same as make all
 #   make all           build everything below and run the checks
-#   make tc334         build the examples for the TC334 Lite Kit
-#   make tc375         build the examples for the TC375 Lite Kit
+#   make tc334         build the examples for the TC334 Lite Kit, shared and its own
+#   make tc375         the same for the TC375 Lite Kit
 #   make cmake-tc334   the same as make tc334 with CMake, also cmake-tc375 and
 #                      cmake-NAME
 #   make illd          build every iLLD module for each device as a library
@@ -84,10 +84,10 @@ check:
 	@$(PYTHON) check --root . --skip AURIX_code_examples --vendor $(ILLD) $(foreach e,$(EXAMPLES),$(e)=$(subst $(space),:,$(strip $($(e).folders))))
 	@$(PYTHON) -B -m unittest discover -s tools
 
-# One target for each scenario, so that -j runs them at the same time.
-TESTS := $(patsubst scenarios/%.toml,test-%,$(sort $(wildcard scenarios/*.toml)))
+# One target for each scenario of an example, so that -j runs them at the same time.
+TESTS := $(patsubst scenarios/%.toml,test-%,$(wildcard $(EXAMPLES:%=scenarios/%.toml)))
 
-# The kits have the same parts, so the examples of the TC334 do the same as those of the TC375. Only what
+# The kits have the same parts, so the shared examples do the same on the TC334 as on the TC375. Only what
 # differs has a scenario of its own.
 # Requirements: None
 # Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md

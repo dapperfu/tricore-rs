@@ -12,6 +12,7 @@
 #
 # Requirements: None
 # Plans: 36@plans/20270101_181748_examples-per-board-build.md
+# Plans: 33@plans/20270101_182630_examples-sorted-by-board.md
 
 set(EXAMPLES_DIR ${CMAKE_CURRENT_LIST_DIR}/..)
 cmake_path(NORMAL_PATH EXAMPLES_DIR)
@@ -27,6 +28,11 @@ endif()
 set(BOARD "${BOARD}" CACHE STRING "Board: TC334 or TC375")
 if(NOT BOARD MATCHES "^TC(334|375)$")
     message(FATAL_ERROR "No board. Use the build folder build_tc334 or build_tc375, or set -DBOARD=TC334 or -DBOARD=TC375")
+endif()
+
+# The folder of a kit has examples for this kit alone.
+if(CMAKE_SOURCE_DIR MATCHES "/KIT_A2G_(TC[0-9]+)_LITE/" AND NOT BOARD STREQUAL CMAKE_MATCH_1)
+    message(FATAL_ERROR "This example is only for the ${CMAKE_MATCH_1}")
 endif()
 
 # Adds the program of the folder, which has the name of the project.

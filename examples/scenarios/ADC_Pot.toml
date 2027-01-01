@@ -1,5 +1,5 @@
 # The LEDs and the text follow the potentiometer. A change of less than 1 % is not reported.
-firmware = "../KIT_A2G_TC375_LITE/analog/ADC_Pot/ADC_Pot_TC375.elf"
+firmware = "../shared/analog/ADC_Pot/ADC_Pot_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "450ms"
 

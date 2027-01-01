@@ -108,7 +108,7 @@ def kernels():
 # Plans: 38@plans/20270101_181748_examples-per-board-build.md
 def program(name):
     found = [*TOP.glob(f"docs/wasm/programs/TC375/{name}.elf"),
-             *TOP.glob(f"examples/can/{name}/{name}_TC375.elf"),
+             *TOP.glob(f"examples/shared/*/{name}/{name}_TC375.elf"),
              *TOP.glob(f"examples/KIT_A2G_TC375_LITE/*/{name}/{name}_TC375.elf")]
     if not found:
         sys.exit(f"{name}_TC375.elf is missing: build it with make -C examples {name}")

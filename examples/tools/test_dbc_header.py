@@ -14,7 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dbc_header  # noqa: E402
 
-CAN = Path(__file__).resolve().parent.parent / "can"
+SHARED = Path(__file__).resolve().parent.parent / "shared"
+CAN = SHARED / "can"
 
 STATUS = {"COUNTER": 0xA5, "LED1": 1, "LED2": 0, "BUTTON1": 1, "COMMAND_COUNTER": 0x3C, "UPTIME": 0x12345678}
 STATUS_FD = STATUS | {
@@ -68,7 +69,7 @@ class Header(unittest.TestCase):
                 )  # fmt: skip
                 (folder / "main.c").write_text(program)
                 subprocess.run(
-                    ["cc", "-std=c99", "-Wall", "-Werror", "-I", folder, "-I", CAN / "common",
+                    ["cc", "-std=c99", "-Wall", "-Werror", "-I", folder, "-I", SHARED / "common/signal",
                      folder / "main.c", "-o", folder / "main"], check=True,
                 )  # fmt: skip
                 done = subprocess.run([folder / "main"], capture_output=True, text=True)

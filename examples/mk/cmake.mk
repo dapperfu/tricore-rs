@@ -23,7 +23,7 @@ CMAKE_EXAMPLES := $(foreach b,$(BOARDS),$(EXAMPLES_$(b)))
 $(CMAKE_EXAMPLES:%=describe-%): describe-%:
 	$(call set,EXAMPLE_OUTPUT,$(notdir $($*.stem)))
 	$(call set_list,EXAMPLE_SOURCES,$(abspath $($*.sources)))
-	$(call set,EXAMPLE_FLAGS,$(call absolute,$(CFLAGS) -I$($($*.library).config) $(addprefix -I,$($*.folders)) $($($*.library).flags)))
+	$(call set,EXAMPLE_FLAGS,$(call absolute,$(CFLAGS) $(addprefix -I,$($*.folders)) $($($*.library).flags)))
 	$(call set,EXAMPLE_LINK_FLAGS,$(LDFLAGS))
 	$(call set,EXAMPLE_LINK_LIBRARIES,$(LDLIBS))
 	$(call set,EXAMPLE_LINKER_SCRIPT,$(abspath $(call linker_script,$($*.device))))

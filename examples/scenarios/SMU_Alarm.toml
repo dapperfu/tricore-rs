@@ -1,6 +1,6 @@
 # Each press of BUTTON1 raises one alarm, and the interrupt of the SMU answers each. A press of
 # 5 ms is shorter than the filter of the button.
-firmware = "../KIT_A2G_TC375_LITE/safety/SMU_Alarm/SMU_Alarm_TC375.elf"
+firmware = "../shared/safety/SMU_Alarm/SMU_Alarm_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "250ms"
 

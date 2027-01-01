@@ -1,6 +1,6 @@
 # The program runs for two time-outs of the watchdog, then hangs. The watchdog resets the chip, and
 # the next start knows why. A reset with the button of the board is no reset by the watchdog.
-firmware = "../KIT_A2G_TC375_LITE/safety/Watchdog_Reset/Watchdog_Reset_TC375.elf"
+firmware = "../shared/safety/Watchdog_Reset/Watchdog_Reset_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "500ms"
 

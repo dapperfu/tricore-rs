@@ -1,5 +1,5 @@
 # Two good blocks, and two with a changed bit while BUTTON1 is pressed.
-firmware = "../KIT_A2G_TC375_LITE/system/DMA_CRC/DMA_CRC_TC375.elf"
+firmware = "../shared/system/DMA_CRC/DMA_CRC_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "550ms"
 

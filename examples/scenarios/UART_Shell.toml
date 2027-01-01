@@ -1,5 +1,5 @@
 # Commands, an unknown one, and a line that is too long.
-firmware = "../KIT_A2G_TC375_LITE/communication/UART_Shell/UART_Shell_TC375.elf"
+firmware = "../shared/communication/UART_Shell/UART_Shell_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "400ms"
 

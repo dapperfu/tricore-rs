@@ -1,5 +1,5 @@
 # LED1 changes every 500 ms. LED2 follows BUTTON1.
-firmware = "../KIT_A2G_TC375_LITE/basics/Hello_World/Hello_World_TC375.elf"
+firmware = "../shared/basics/Hello_World/Hello_World_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "1200ms"
 

@@ -56,21 +56,23 @@ package-clean:
 
 TRICORE_GCC ?= tricore-elf-
 KITS := TC375 TC334
-WEB_PROGRAMS := Hello_World Multicore_Blink ADC_Pot GTM_PWM_Pot Buttons_Pot_CAN LED_Blink_XCP \
-                SMU_Alarm Watchdog_Reset Full_Board_Demo
+WEB_PROGRAMS_TC334 := Hello_World ADC_Pot GTM_PWM_Pot Buttons_Pot_CAN LED_Blink_XCP SMU_Alarm \
+                      Watchdog_Reset Full_Board_Demo
+WEB_PROGRAMS_TC375 := $(WEB_PROGRAMS_TC334) Multicore_Blink
 SIL_PROGRAMS := Hello_World Buttons_Pot_CAN LED_Blink_XCP
 
 # The goals in examples/ have the name of the kit at the end, except those of the TC375. The files
 # have it for both, in the folder of the example.
 SUFFIX_TC334 := _TC334
-example_folder = $(patsubst %/,%,$(wildcard examples/KIT_A2G_TC375_LITE/*/$(1)/))
+# $(call example_folder,KIT,NAME)
+example_folder = $(patsubst %/Makefile,%,$(wildcard examples/shared/*/$(2)/Makefile examples/KIT_A2G_$(1)_LITE/*/$(2)/Makefile))
 
 # $(call copy_programs,KIT,NAMES,FOLDER,COMMAND): with the DBC and A2L files. In the folder, a
 # program has the same name for each kit.
 define copy_programs
 	$(MAKE) -C examples $(2:%=%$(SUFFIX_$(1))) TRICORE_GCC=$(TRICORE_GCC)
 	mkdir -p $(3)
-	for folder in $(foreach n,$(2),$(call example_folder,$(n))); do \
+	for folder in $(foreach n,$(2),$(call example_folder,$(1),$(n))); do \
 		name=$${folder##*/}; \
 		from=$$folder/$${name}_$(1); \
 		$(4) $$from.elf $(3)/$$name.elf || exit 1; \
@@ -88,8 +90,9 @@ endef
 # Requirements: None
 # Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
 # Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
+# Plans: 33@plans/20270101_182630_examples-sorted-by-board.md
 web-programs:
-	$(foreach k,$(KITS),$(call copy_programs,$(k),$(WEB_PROGRAMS),docs/wasm/programs/$(k),$(TRICORE_GCC)objcopy --strip-debug))
+	$(foreach k,$(KITS),$(call copy_programs,$(k),$(WEB_PROGRAMS_$(k)),docs/wasm/programs/$(k),$(TRICORE_GCC)objcopy --strip-debug))
 
 sil-programs:
 	$(foreach k,$(KITS),$(call copy_programs,$(k),$(SIL_PROGRAMS),aurix-$(shell echo $(k) | tr A-Z a-z)-sil/programs,cp))

@@ -1,6 +1,6 @@
 # The Status frames of heartbeat_fd.dbc, every 100 ms. After the Command frame they return its two tokens.
 # Bytes of Status: as in heartbeat, then TokenEchoA, TokenEchoB, TransmitErrors, ReceiveErrors, unused.
-firmware = "../can/heartbeat_fd/heartbeat_fd_TC375.elf"
+firmware = "../shared/can/heartbeat_fd/heartbeat_fd_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "220ms"
 can = "500k/2M"

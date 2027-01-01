@@ -1,5 +1,5 @@
 # The jumper wire from D5 to D2 is there from 50 ms to 200 ms. BUTTON1 selects the second signal.
-firmware = "../KIT_A2G_TC375_LITE/timers/GTM_PWM_Measure/GTM_PWM_Measure_TC375.elf"
+firmware = "../shared/timers/GTM_PWM_Measure/GTM_PWM_Measure_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "250ms"
 

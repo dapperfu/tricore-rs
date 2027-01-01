@@ -1,5 +1,5 @@
 # The timer changes LED1 every 100 ms. T2 loads 9766 counts of 10.24 us, which are 100.004 ms.
-firmware = "../KIT_A2G_TC375_LITE/timers/GPT12_Timer_Interrupt/GPT12_Timer_Interrupt_TC375.elf"
+firmware = "../shared/timers/GPT12_Timer_Interrupt/GPT12_Timer_Interrupt_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
 time = "1050ms"
 

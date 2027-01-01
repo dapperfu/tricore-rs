@@ -47,7 +47,7 @@ example_sources = $(1) $(foreach f,$(2),$(if $(filter $(notdir $(f)),$(notdir $(
 # The build folders are left out: CMake writes C files there.
 c_files = $(sort $(shell find $(1) -name 'build_*' -prune -o -name '*.c' -print))
 
-# $(call example,NAME): the folder of Ifx_Cfg.h comes first, because can/common has one too.
+# $(call example,NAME)
 define example
 $(1).device := $($($(1).library).device)
 $(1).sources := $$(call example_sources,$$(call c_files,$($(1).folders)),$$(call \
@@ -55,7 +55,7 @@ $(1).sources := $$(call example_sources,$$(call c_files,$($(1).folders)),$$(call
 $(1).objects := $$(patsubst %.c,$($(1).obj)/%.o,$$(notdir $$($(1).sources)))
 $(1).header := $(if $($(1).dbc),$($(1).obj)/$(basename $(notdir $($(1).dbc)))_dbc.h)
 $$(foreach s,$$($(1).sources),$$(eval $$(call \
-    compile,$($(1).obj)/$$(basename $$(notdir $$(s))).o,$$(s),-I$($($(1).library).config) $$(addprefix \
+    compile,$($(1).obj)/$$(basename $$(notdir $$(s))).o,$$(s),$$(addprefix \
     -I,$($(1).folders)) -I$($(1).obj) $$($($(1).library).flags),$$($(1).header))))
 $(if $($(1).dbc),$$($(1).header): $($(1).dbc) tools/dbc_header.py
 	$$(call say,DBC,$$@)
