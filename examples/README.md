@@ -20,11 +20,27 @@ make -C examples -j4 all TRICORE_GCC=/path/to/bin/tricore-elf-
 |---|---|
 | `all` | everything below |
 | `illd` | `target/examples/gcc/lib/DEVICE/libilld.a` with every iLLD module, for each of the eight devices |
-| `examples` | all ELF files, `target/examples/gcc/NAME.elf`, and the A2L files with addresses |
-| `NAME` | one ELF file, for example `make -C examples heartbeat` |
-| `check` | the check for description files and its tests. It needs no compiler for TriCore |
+| `examples` | all ELF files, `target/examples/gcc/NAME.elf`, with the A2L and DBC files of those that have a bus |
+| `NAME` | one example, for example `make -C examples heartbeat` |
+| `check` | the check for description files and Makefiles, and its tests. It needs no compiler for TriCore |
 | `test` | runs the ELF files on tricore-sim and compares them with `scenarios`, and tests those with XCP over XCP |
+| `clean-NAME` | removes the files of one example |
 | `list`, `clean`, `help` | |
+
+Each example in `can` and `KIT_A2G_TC375_LITE` also has a Makefile in its own folder:
+
+```sh
+make -C examples/can/heartbeat -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
+```
+
+| Target | Result |
+|---|---|
+| none | `NAME.elf` in `target/examples/gcc`, `NAME.dbc` if the example uses CAN, `NAME.a2l` if it uses XCP |
+| `a2l`, `dbc` | only this file. `dbc` needs no compiler for TriCore |
+| `test` | the tests of this example |
+| `clean`, `help` | |
+
+These Makefiles call `examples/Makefile`, so the rules are in one place. Paths in variables must be absolute.
 
 Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHAIN=NAME`. It sets the tools, the flags and the linker script.
 
@@ -101,7 +117,7 @@ For `heartbeat_fd`, use its own DBC file and `cansend vcan0 200##1020000000DF0FE
 
 Every example that uses a bus has its description next to the source: CAN a `.dbc`, LIN an `.ldf`, XCP or CCP an `.a2l`, FlexRay a FIBEX `.xml` or `.arxml`. `make check` fails when one is missing. It reads the own sources of the examples, not the driver library.
 
-The DBC file is the only place for identifiers, lengths and signal positions. The build makes a C header from it with `tools/dbc_header.py`, so the firmware cannot differ from the database.
+The DBC file is the only place for identifiers, lengths and signal positions. The build makes a C header from it with `tools/dbc_header.py`, so the firmware cannot differ from the database. Then it copies the DBC file next to the ELF file, where aurix-tc375-sil finds it.
 
 The A2L file has the names, types and limits of the values, but no addresses. The build writes the addresses of the ELF file into a copy in `target/examples` with `tools/a2l_addresses.py`. It stops when a name is missing or a type has another size.
 
@@ -110,3 +126,4 @@ The A2L file has the names, types and limits of the values, but no addresses. Th
 1. Create a folder with the sources. A file named as in the base framework of the device, such as `Cpu0_Main.c`, replaces that file. The rest comes from the base framework.
 2. Add the example to `mk/examples.mk`. `make check` reports an example that is not in this list. It skips `AURIX_code_examples`, which has programs of Infineon.
 3. Add the description files of its buses.
+4. Add a `Makefile` to the folder, which includes `mk/example.mk` by its relative path, as in `can/heartbeat/Makefile`. The folder must have the name of the example. `make check` reports an example without a Makefile.
