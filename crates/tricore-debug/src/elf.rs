@@ -212,6 +212,7 @@ pub(crate) fn parse(file: &[u8]) -> Load<Elf> {
         segments = section_segments(&sections);
         notes.push("no program header has content, so the allocated sections are loaded".into());
     } else {
+        skip_file_headers(&sections, &mut segments, &mut notes);
         note_unloaded(&sections, &segments, &mut notes);
     }
     let image = Image::new(Some(header.entry), blocks(reader, &segments)?)?;
@@ -408,6 +409,34 @@ fn section_segments(sections: &[Section]) -> Vec<Segment> {
             flags: 4 | (s.flags & 1) << 1 | u32::from(s.is_code()),
         })
         .collect()
+}
+
+/// Purpose: Load a program whose first segment also maps the headers of the file, as the default
+/// linker script of tricore-elf-gcc makes it. They lie below the first section, often where the
+/// device has no memory, and no program uses them.
+/// Constraints: Only a segment from the start of the file with an allocated section in it changes.
+/// Requirements: None
+/// Plans: 39@plans/20270101_023010_examples-gcc-socketcan-dbc.md
+fn skip_file_headers(sections: &[Section], segments: &mut [Segment], notes: &mut Vec<String>) {
+    for s in segments.iter_mut().filter(|s| s.offset == 0) {
+        let first = sections
+            .iter()
+            .filter(|c| c.is_allocated() && c.has_content() && c.offset > 0)
+            .filter(|c| c.offset < s.file_size)
+            .map(|c| c.offset)
+            .min();
+        let Some(skip) = first else { continue };
+        notes.push(format!(
+            "the {skip} bytes before the first section at 0x{:08X} are headers of the file and \
+             are not loaded",
+            s.physical_address.wrapping_add(skip)
+        ));
+        s.offset = skip;
+        s.virtual_address = s.virtual_address.wrapping_add(skip);
+        s.physical_address = s.physical_address.wrapping_add(skip);
+        s.file_size -= skip;
+        s.memory_size -= skip;
+    }
 }
 
 /// Tells about content that the program headers leave out.

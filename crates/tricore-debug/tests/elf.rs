@@ -108,6 +108,34 @@ fn zero_physical_addresses_fall_back_to_virtual_ones() {
     assert!(f.notes[0].contains("physical addresses"));
 }
 
+/// The default script of tricore-elf-gcc starts the first segment at the ELF header.
+#[test]
+fn headers_of_the_file_in_a_segment_are_not_loaded() {
+    let mut file = BASE.build();
+    // Header and two program headers: .text has its content at 52 + 2 * 32 = 116.
+    for (at, value) in [
+        (4, 0),
+        (8, 0x8000_0020 - 116),
+        (12, 0x8000_0020 - 116),
+        (16, 120),
+        (20, 120),
+    ] {
+        put(&mut file, 52 + at, &u32::to_le_bytes(value));
+    }
+    let f = Firmware::parse(&file).unwrap();
+    assert_eq!(f.image.bytes(0x8000_0020, 4), Some(PARTS[0].data));
+    assert_eq!(f.image.bytes(0x8000_001F, 1), None);
+    assert_eq!(f.segments[0].physical_address, 0x8000_0020);
+    assert_eq!((f.segments[0].offset, f.segments[0].file_size), (116, 4));
+    assert!(f.notes[0].contains("headers"), "{:?}", f.notes);
+
+    // Without a section table nothing tells where the headers end, so the segment stays whole.
+    put(&mut file, 32, &[0; 4]);
+    put(&mut file, 48, &[0; 4]);
+    let f = Firmware::parse(&file).unwrap();
+    assert_eq!(f.segments[0].physical_address, 0x8000_0020 - 116);
+}
+
 #[test]
 fn sections_outside_all_segments_are_reported() {
     let mut file = BASE.build();
