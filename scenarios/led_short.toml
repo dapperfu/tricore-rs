@@ -1,0 +1,27 @@
+# LED1 is shorted to the supply while the pad drives it low: both fight.
+firmware = "../crates/tricore-firmware/elf/blinky.elf"
+time = "1.1s"
+
+[[step]]
+at = "600ms"
+fault = "LED1"
+kind = "short:VDD"
+
+[[step]]
+at = "700ms"
+repair = "LED1"
+
+[[expect]]
+at = "650ms"
+pad = "LED1"
+level = "contention"
+
+[[expect]]
+at = "650ms"
+led = "LED1"
+state = "unknown"
+
+[[expect]]
+at = "750ms"
+led = "LED1"
+state = "on"
