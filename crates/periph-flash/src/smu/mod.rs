@@ -576,6 +576,14 @@ impl Peripheral for Smu {
                 "the monitor test ends at once. The alive test sends a trigger for the standby \
                  part",
             ),
+            capability(
+                "SMU alarm sources",
+                Partial,
+                "software, watchdogs, the emergency stop pin, errors on the peripheral bus, and \
+                 the recovery timers, fault pin and register monitor of the SMU. The ERU alarms \
+                 ALM8[6] to [9] and [26] to [29] and those of ENDINIT time-outs, clocks, memories, \
+                 supplies and temperature never occur",
+            ),
             capability("SMU_OCS", Unsupported, "debug suspend and trigger output"),
         ]
     }
