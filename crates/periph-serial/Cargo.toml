@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license-file.workspace = true
 publish.workspace = true
-description = "ASCLIN and QSPI"
+description = "ASCLIN, QSPI and I2C"
 
 [lints]
 workspace = true

@@ -1,4 +1,4 @@
-//! Bus interface registers that ASCLIN and QSPI share: clock control, kernel reset, access
+//! Bus interface registers that ASCLIN, QSPI and I2C share: clock control, kernel reset, access
 //! enable and debug suspend.
 
 use crate::regs::{Fault, merge, unsupported};
