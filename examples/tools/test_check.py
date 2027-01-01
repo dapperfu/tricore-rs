@@ -76,6 +76,13 @@ class Check(unittest.TestCase):
         self.rejects(files, "new/main.c", "--root", ".", "x=x")
         self.accepts(files, "--root", ".", "x=x", "new=new")
 
+    def test_skipped_folder(self):
+        files = {"x/main.c": MAIN, "theirs/a/main.c": MAIN}
+        self.accepts(files, "--root", ".", "--skip", "theirs", "x=x")
+        self.accepts({"x/main.c": MAIN}, "--root", ".", "--skip", "theirs", "x=x")
+        self.rejects({**files, "theirs2/main.c": MAIN}, "theirs2/main.c", "--root", ".", "--skip", "theirs", "x=x")
+        self.rejects({"x/main.c": CAN}, "no .dbc", "--root", ".", "--skip", "x", "x=x")
+
     def test_nothing_to_check(self):
         self.rejects({"y/main.c": MAIN}, "no folder x")
         self.rejects({"x/notes.txt": "CAN"}, "no sources")

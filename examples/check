@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Check that every example has the description files of the buses it uses.
 
-usage: check [--root FOLDER] NAME=FOLDER[:FOLDER...] ...
+usage: check [--root FOLDER] [--skip FOLDER]... NAME=FOLDER[:FOLDER...] ...
 
 NAME is an example and FOLDERs hold its own sources, without the driver library. An example that uses
 CAN needs a .dbc file in one of them, LIN an .ldf, XCP or CCP an .a2l, FlexRay a FIBEX .xml or .arxml.
-With --root, a folder below it with a core0_main that belongs to no NAME is an error too.
+With --root, a folder below it with a core0_main that belongs to no NAME is an error too,
+except below a folder given with --skip, such as the sources of another project.
 """
 
 import argparse
@@ -59,10 +60,10 @@ def problems(name, folders):
             yield f"{name}: {user} uses {protocol}, but there is no {' or '.join(suffixes)} file{wrong}"
 
 
-def unlisted(root, listed):
-    """Folders with a main function that no example owns."""
+def unlisted(root, listed, skipped):
+    """Folders with a main function that no example owns. Skipped folders may be missing."""
     for source in files([root], {".c"}):
-        owned = any(folder.resolve() in source.resolve().parents for folder in listed)
+        owned = any(folder.resolve() in source.resolve().parents for folder in listed + skipped)
         if not owned and re.search(r"\bcore0_main\s*\([^)]*\)\s*\{", code(source)):
             yield f"{source}: core0_main of an example that is not in the list"
 
@@ -71,6 +72,7 @@ def main():
     about, _, details = __doc__.split("\n\n", 2)
     parser = argparse.ArgumentParser(prog="check", description=about, epilog=details)
     parser.add_argument("--root", type=Path)
+    parser.add_argument("--skip", type=Path, action="append", default=[], metavar="FOLDER")
     parser.add_argument("examples", nargs="+", metavar="NAME=FOLDER[:FOLDER...]")
     args = parser.parse_args()
     found, listed = [], []
@@ -80,7 +82,7 @@ def main():
         listed += folders
         found += problems(name, folders)
     if args.root:
-        found += unlisted(args.root, listed)
+        found += unlisted(args.root, listed, args.skip)
     for problem in found:
         print(f"check: {problem}", file=sys.stderr)
     if found:
