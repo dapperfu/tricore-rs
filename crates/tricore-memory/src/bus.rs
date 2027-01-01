@@ -124,6 +124,24 @@ pub trait Bus {
         data: u64,
         attrs: Attrs,
     ) -> Result<BusResponse, BusError>;
+    /// Purpose: Give short ways to plain memory without side effects, errors or observers. A bus that answers
+    /// `None` or `false` has done nothing, and the access takes the usual way.
+    /// Requirements: None
+    /// Plans: 38@plans/20270101_152202_faster-cpu-execution.md
+    #[inline(always)]
+    fn ram_read(&mut self, _addr: u32, _width: Width) -> Option<u64> {
+        None
+    }
+    #[inline(always)]
+    fn ram_write(&mut self, _addr: u32, _width: Width, _data: u64) -> bool {
+        false
+    }
+    fn ram_read_area(&mut self, _addr: u32) -> Option<[u8; 64]> {
+        None
+    }
+    fn ram_write_area(&mut self, _addr: u32, _data: &[u8; 64]) -> bool {
+        false
+    }
     /// Reads without side effects, for debuggers. `None` when that is impossible.
     fn peek(&self, addr: u32, width: Width) -> Option<u64>;
 }

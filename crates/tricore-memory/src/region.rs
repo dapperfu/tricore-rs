@@ -152,15 +152,64 @@ impl Memory {
         if self.kind != MemoryKind::Sram {
             return Err(fail(BusErrorKind::Denied));
         }
+        if self.put(addr, width, data) {
+            Ok(BusResponse::default())
+        } else {
+            Err(fail(BusErrorKind::Unmapped))
+        }
+    }
+
+    #[inline]
+    fn put(&mut self, addr: u32, width: Width, data: u64) -> bool {
         let start = addr.wrapping_sub(self.base) as usize;
-        let n = width.bytes() as usize;
-        let target = self
+        let Some(tail) = self.data.get_mut(start..) else {
+            return false;
+        };
+        match width {
+            Width::Byte => tail.first_mut().map(|c| *c = data as u8),
+            Width::Half => tail
+                .first_chunk_mut()
+                .map(|c| *c = (data as u16).to_le_bytes()),
+            Width::Word => tail
+                .first_chunk_mut()
+                .map(|c| *c = (data as u32).to_le_bytes()),
+            Width::Double => tail.first_chunk_mut().map(|c| *c = data.to_le_bytes()),
+        }
+        .is_some()
+    }
+
+    /// Purpose: Read without any special case, as the short way of the bus.
+    /// Requirements: None
+    /// Plans: 38@plans/20270101_152202_faster-cpu-execution.md
+    #[inline]
+    pub fn quick_read(&self, addr: u32, width: Width) -> Option<u64> {
+        if self.errors.is_empty() {
+            self.get(addr, width)
+        } else {
+            None
+        }
+    }
+    #[inline]
+    pub fn quick_write(&mut self, addr: u32, width: Width, data: u64) -> bool {
+        self.kind == MemoryKind::Sram && self.put(addr, width, data)
+    }
+    #[inline]
+    pub fn read_area(&self, addr: u32) -> Option<[u8; 64]> {
+        let tail = self.data.get(addr.wrapping_sub(self.base) as usize..)?;
+        tail.first_chunk()
+            .copied()
+            .filter(|_| self.errors.is_empty())
+    }
+    #[inline]
+    pub fn write_area(&mut self, addr: u32, data: &[u8; 64]) -> bool {
+        let start = addr.wrapping_sub(self.base) as usize;
+        let tail = self
             .data
             .get_mut(start..)
-            .and_then(|tail| tail.get_mut(..n))
-            .ok_or_else(|| fail(BusErrorKind::Unmapped))?;
-        target.copy_from_slice(&data.to_le_bytes()[..n]);
-        Ok(BusResponse::default())
+            .filter(|_| self.kind == MemoryKind::Sram);
+        tail.and_then(|t| t.first_chunk_mut())
+            .map(|c| *c = *data)
+            .is_some()
     }
 
     /// Reads without regard to injected errors.
