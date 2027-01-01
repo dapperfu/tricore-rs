@@ -47,7 +47,7 @@ main:
     reg_modify G0_ARBCFG, 0, 3              # normal operation
     ldi     d4, 1000                        # 10 us for the converter to wake up
     call    stm_wait
-    reg_write G0_CHCTR0, (1<<21)            # class 0, result register 0, right aligned
+    reg_write G0_CHCTR0, 0                  # class 0, result register 0, RESPOS 0: right aligned
     reg_write G0_RCR0, 0
     endinit_off SCU_WDTS
     reg_modify ADC_ACCPROT0, 0, 0x10001
