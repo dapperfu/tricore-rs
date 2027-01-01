@@ -1,0 +1,69 @@
+# Examples for the AURIX TC375 Lite Kit
+
+Fourteen programs for the board KIT_A2G_TC375_LITE, sorted by category as in [DEVKIT-MPC5744P-Examples](https://github.com/dapperfu/DEVKIT-MPC5744P-Examples). They use iLLD and no operating system. The CPUs sleep between the ticks of a 1 ms timer.
+
+Each example has an automatic test on tricore-sim. None of them has run on a real board yet.
+
+| Example | Shows | Wires |
+|---|---|---|
+| [`basics/Hello_World`](basics/Hello_World) | LED1 blinks, LED2 is on while BUTTON1 is pressed | |
+| [`basics/Multicore_Blink`](basics/Multicore_Blink) | each of the three CPUs toggles a pin from its own timer, and all increment one counter | |
+| [`analog/ADC_Pot`](analog/ADC_Pot) | the LEDs show the position of the potentiometer, the UART its voltage | |
+| [`analog/Die_Temperature`](analog/Die_Temperature) | the temperature of the chip on the UART, LED2 warns above 100 °C | |
+| [`timers/GTM_PWM_Pot`](timers/GTM_PWM_Pot) | the potentiometer dims LED1 | |
+| [`timers/GTM_PWM_Measure`](timers/GTM_PWM_Measure) | the GTM measures its own PWM signal, BUTTON1 changes the signal | D5 to D2 |
+| [`timers/GPT12_Timer_Interrupt`](timers/GPT12_Timer_Interrupt) | LED1 from a timer that reloads itself | |
+| [`communication/UART_Shell`](communication/UART_Shell) | commands on the USB serial port: `help`, `led1 on`, `led1 off`, `led2 on`, `led2 off`, `status` | |
+| [`communication/SPI_Loopback`](communication/SPI_Loopback) | QSPI1 as master and QSPI2 as slave exchange 16 bytes | four, see below |
+| [`system/DMA_CRC`](system/DMA_CRC) | DMA copies a block and the FCE checks it, BUTTON1 causes an error | |
+| [`safety/SMU_Alarm`](safety/SMU_Alarm) | BUTTON1 raises an alarm, which the SMU answers with an interrupt | |
+| [`safety/Watchdog_Reset`](safety/Watchdog_Reset) | BUTTON1 makes the program hang, the watchdog resets the chip, and the program names the cause | |
+| [`applications/Buttons_Pot_CAN`](applications/Buttons_Pot_CAN) | button, potentiometer and LEDs on CAN and XCP | |
+| [`applications/LED_Blink_XCP`](applications/LED_Blink_XCP) | blink rates and waves that an XCP master sets, also on CAN | |
+
+`SPI_Loopback` needs these wires between the Arduino header and the mikroBUS socket:
+
+| Signal | Arduino | mikroBUS |
+|---|---|---|
+| clock | D13 (P10.2) | SCK (P15.8) |
+| master to slave | D11 (P10.3) | MOSI (P15.6) |
+| slave to master | D12 (P10.1) | MISO (P15.7) |
+| select | D10 (P10.5) | RX (P15.1) |
+
+The serial port has 115200 bit/s.
+
+## Build and test
+
+The commands start in the root of the project. [The README of all examples](../README.md) names the tools that the build needs.
+
+```sh
+make -C examples Hello_World TRICORE_GCC=/path/to/bin/tricore-elf-
+tricore-sim run target/examples/gcc/Hello_World.elf --press BUTTON1@300ms --time 1s
+make -C examples test-Hello_World test-xcp-LED_Blink_XCP TRICORE_GCC=/path/to/bin/tricore-elf- TRICORE_SIM=/path/to/tricore-sim
+```
+
+`test-NAME` runs `scenarios/NAME.toml`, which also turns the potentiometer, presses the button and places the wires. `test-xcp-NAME` runs `sil_test.py` of an application: it connects, measures and calibrates over XCP with frames that are planned in advance. Neither needs a CAN interface.
+
+## CAN and XCP
+
+Both applications use classic CAN with 500 kbit/s. XCP commands have the identifier 0x7E0, responses and measurements 0x7E1. The time of a measurement is the time at which its frame arrives, because the packets carry no time stamp.
+
+The DBC file of an application describes its frames. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `target/examples/gcc/NAME.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
+
+With a SocketCAN interface, an XCP tool connects to the simulated board. This is a session with `xcp-client` of [xcp-tools-rs](https://github.com/dapperfu/xcp-tools-rs):
+
+```sh
+tricore-sim run target/examples/gcc/LED_Blink_XCP.elf --can CAN=vcan0 --time 60s
+
+# in another terminal
+xcp-client --a2l target/examples/gcc/LED_Blink_XCP.a2l --transport socketcan --target vcan0 --cto-id 0x7E0 --dto-id 0x7E1 --connect
+```
+
+## Not covered
+
+- Ethernet and the I2C EEPROM: tricore-sim has no model of them, so an example could not be tested.
+- LIN: the board has no LIN transceiver.
+
+## Add an example
+
+`common` has the code that the examples share: `board`, `idle`, `uart`, `pot`, `pwm`, `can` and `xcp`. Create a folder in a category, and add a line to [`examples.mk`](examples.mk) with the folders of `common` that the example needs. Then write `scenarios/NAME.toml`.
