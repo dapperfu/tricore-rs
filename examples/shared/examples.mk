@@ -9,6 +9,7 @@
 BOTH := tc334 tc375
 
 $(eval $(call kit_example,shared/basics/Hello_World,$(BOTH),board idle))
+$(eval $(call kit_example,shared/basics/Blink6,$(BOTH),board idle pot can signal xcp))
 $(eval $(call kit_example,shared/analog/ADC_Pot,$(BOTH),board idle uart pot))
 $(eval $(call kit_example,shared/analog/Die_Temperature,$(BOTH),board idle uart))
 $(eval $(call kit_example,shared/timers/GTM_PWM_Pot,$(BOTH),board idle pot pwm))
