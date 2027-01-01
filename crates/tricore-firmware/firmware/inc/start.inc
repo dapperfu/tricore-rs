@@ -77,10 +77,18 @@
 
 # The addresses must be known to the assembler for the CSA link arithmetic. layout.rs has
 # the same values; the tests compare them.
+# TC36X, from the command line, is for a device with 192 KB in CPU0 and CPU1.
+    .ifdef TC36X
+    .equ CSA0,     0x70029C00
+    .equ CSA0_END, 0x7002BC00
+    .equ CSA1,     0x60029C00
+    .equ CSA1_END, 0x6002BC00
+    .else
     .equ CSA0,     0x70039C00
     .equ CSA0_END, 0x7003BC00
     .equ CSA1,     0x60039C00
     .equ CSA1_END, 0x6003BC00
+    .endif
     .equ CSA2,     0x50015C00
     .equ CSA2_END, 0x50017C00
 
