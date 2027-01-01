@@ -29,29 +29,29 @@
   <h1>tricore-rs</h1>
   <p class="lede">Runs firmware for Infineon AURIX TC3xx microcontrollers on a PC or in the browser. Load the same
   <code>.elf</code> you would flash, watch the LEDs, turn the potentiometer, press the buttons and exchange CAN frames.</p>
-  <p><a href="sil/"><strong>Run it in the browser</strong></a> · <a href="https://github.com/dapperfu/tricore-rs">Source</a></p>
+  <p><a href="sil/index.html"><strong>Run it in the browser</strong></a> · <a href="https://github.com/dapperfu/tricore-rs">Source</a></p>
 
   <figure>
-    <a href="sil/?view=Both&amp;can=signals#Full_Board_Demo"><img src="img/web-sil.jpg" alt="The AURIX TC375 Lite Kit in the web page, with its CAN signals and the XCP view"></a>
+    <a href="sil/index.html?view=Both&amp;can=signals#Full_Board_Demo"><img src="img/web-sil.jpg" alt="The AURIX TC375 Lite Kit in the web page, with its CAN signals and the XCP view"></a>
     <figcaption>Full_Board_Demo in the web page, with its CAN signals and the XCP client beside the board.</figcaption>
   </figure>
 
   <h2>Run it in the browser</h2>
-  <p><a href="sil/">Open the web simulator</a>. It is the whole simulator in one HTML file: the chip, the AURIX TC375 Lite Kit,
+  <p><a href="sil/index.html">Open the web simulator</a>. It is the whole simulator in one HTML file: the chip, the AURIX TC375 Lite Kit,
   nine programs and a CAN bus of its own, <code>vcan0</code>. There is nothing to install, no server and no network
   connection. Save the file, and it also works from disk. Load your own ELF, DBC and A2L with <strong>Load file…</strong>, or
   drop them on the page. They stay in your browser.</p>
   <table>
     <tr><th>Program</th><th>What to see</th></tr>
-    <tr><td><a href="sil/#Hello_World">Hello_World</a></td><td>LED1 blinks, and LED2 is on while BUTTON1 is pressed</td></tr>
-    <tr><td><a href="sil/#Multicore_Blink">Multicore_Blink</a></td><td>Two CPUs blink an LED each, from their own timers</td></tr>
-    <tr><td><a href="sil/#ADC_Pot">ADC_Pot</a></td><td>The LEDs show the position of the potentiometer</td></tr>
-    <tr><td><a href="sil/#GTM_PWM_Pot">GTM_PWM_Pot</a></td><td>The potentiometer dims LED1</td></tr>
-    <tr><td><a href="sil/?can=signals#Buttons_Pot_CAN">Buttons_Pot_CAN</a></td><td>Button, potentiometer and LEDs on CAN and XCP</td></tr>
-    <tr><td><a href="sil/?view=Both#LED_Blink_XCP">LED_Blink_XCP</a></td><td>Blink rates and waves that you set over XCP</td></tr>
-    <tr><td><a href="sil/#SMU_Alarm">SMU_Alarm</a></td><td>BUTTON1 raises an alarm in the safety management unit, which switches LED2</td></tr>
-    <tr><td><a href="sil/#Watchdog_Reset">Watchdog_Reset</a></td><td>BUTTON1 makes the program hang, and the watchdog resets the chip</td></tr>
-    <tr><td><a href="sil/?view=Both&amp;can=signals#Full_Board_Demo">Full_Board_Demo</a></td><td>All three CPUs, LEDs, button, potentiometer, temperature, EEPROM, CAN and XCP</td></tr>
+    <tr><td><a href="sil/index.html#Hello_World">Hello_World</a></td><td>LED1 blinks, and LED2 is on while BUTTON1 is pressed</td></tr>
+    <tr><td><a href="sil/index.html#Multicore_Blink">Multicore_Blink</a></td><td>Two CPUs blink an LED each, from their own timers</td></tr>
+    <tr><td><a href="sil/index.html#ADC_Pot">ADC_Pot</a></td><td>The LEDs show the position of the potentiometer</td></tr>
+    <tr><td><a href="sil/index.html#GTM_PWM_Pot">GTM_PWM_Pot</a></td><td>The potentiometer dims LED1</td></tr>
+    <tr><td><a href="sil/index.html?can=signals#Buttons_Pot_CAN">Buttons_Pot_CAN</a></td><td>Button, potentiometer and LEDs on CAN and XCP</td></tr>
+    <tr><td><a href="sil/index.html?view=Both#LED_Blink_XCP">LED_Blink_XCP</a></td><td>Blink rates and waves that you set over XCP</td></tr>
+    <tr><td><a href="sil/index.html#SMU_Alarm">SMU_Alarm</a></td><td>BUTTON1 raises an alarm in the safety management unit, which switches LED2</td></tr>
+    <tr><td><a href="sil/index.html#Watchdog_Reset">Watchdog_Reset</a></td><td>BUTTON1 makes the program hang, and the watchdog resets the chip</td></tr>
+    <tr><td><a href="sil/index.html?view=Both&amp;can=signals#Full_Board_Demo">Full_Board_Demo</a></td><td>All three CPUs, LEDs, button, potentiometer, temperature, EEPROM, CAN and XCP</td></tr>
   </table>
 
   <h2>Run it on a PC</h2>
