@@ -679,8 +679,8 @@ impl Peripheral for Dmu {
     }
     fn irq_line(&self, name: &str) -> Option<IrqLine> {
         match name {
-            "HOST_INT" => Some(HOST),
-            "FSI_INT" => Some(FSI),
+            "HOST" => Some(HOST),
+            "FSI" => Some(FSI),
             _ => None,
         }
     }
