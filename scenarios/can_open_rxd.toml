@@ -1,0 +1,17 @@
+# The receive pad of the sender is broken, so it cannot read back its own frame.
+firmware = "../crates/tricore-firmware/elf/can_pads.elf"
+time = "5ms"
+unplug = ["USB_UART"]
+transceivers = [["P14.0", "P14.1"]]
+
+[[step]]
+fault = "P20.7"
+kind = "open"
+
+[[expect]]
+symbol = "can_ok"
+value = 0
+
+[[expect]]
+led = "LED1"
+state = "off"
