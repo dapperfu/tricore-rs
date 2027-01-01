@@ -36,6 +36,14 @@ fn require_interrupt_control(regs: &Regs) -> Result<(), Trap> {
     }
 }
 
+/// The counter of LOOP can be a global address register, which needs PSW.GW like any other write.
+fn require_global_write(regs: &Regs, register: usize) -> Result<(), Trap> {
+    if matches!(register, 0 | 1 | 8 | 9) && !regs.psw.gw() {
+        return Err(Trap::GRWP);
+    }
+    Ok(())
+}
+
 fn holds(c: Cond, x: u32, y: u32) -> bool {
     match c {
         Cond::Eq => x == y,
@@ -152,6 +160,7 @@ pub(crate) fn execute<E: Env + ?Sized>(
         Op::JzA => branch(regs.a[a] == 0),
         Op::JnzA => branch(regs.a[a] != 0),
         Op::Loop => {
+            require_global_write(regs, a)?;
             let count = regs.a[a];
             regs.a[a] = count.wrapping_sub(1);
             branch(count != 0)

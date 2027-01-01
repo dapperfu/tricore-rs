@@ -109,6 +109,25 @@ fn loop_counts_and_jumps_back() {
 }
 
 #[test]
+fn loop_on_a_global_register_needs_gw() {
+    for register in 0..16 {
+        // 16-bit and 32-bit LOOP, both 4 bytes back.
+        for word in [0x0EFC | register << 12, 0x7FFE_00FD | register << 12] {
+            let (mut r, mut m) = machine(0);
+            r.psw.set_gw(false);
+            let before = r.clone();
+            if [0, 1, 8, 9].contains(&register) {
+                assert_eq!(step(word, &mut r, &mut m), Err(Trap::GRWP));
+                assert_eq!(r, before);
+                r.psw.set_gw(true);
+            }
+            let jump = Ok(Flow::Jump(CODE - 4));
+            assert_eq!(step(word, &mut r, &mut m), jump, "{word:08x}");
+        }
+    }
+}
+
+#[test]
 fn jumps_with_a_link() {
     // JL -2, JLA 0xA0000100 and JLI A11, which reads its target before it writes A11.
     for (word, target) in [
