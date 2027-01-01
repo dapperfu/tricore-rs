@@ -14,6 +14,7 @@ Names, types and addresses come from the A2L file, so a test also proves that it
 
 Requirements: None
 Plans: 55@plans/20270101_134256_tc375-lite-kit-examples.md
+Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
 """
 
 import re
@@ -62,8 +63,8 @@ class Daq:
 
 
 class Master:
-    def __init__(self, simulator, program, a2l, rate="500k"):
-        self.simulator, self.program, self.rate = simulator, program, rate
+    def __init__(self, simulator, program, a2l, board="KIT_A2G_TC375_LITE", rate="500k"):
+        self.simulator, self.program, self.board, self.rate = simulator, program, board, rate
         text = Path(a2l).read_text(encoding="utf-8")
         self.types = {n: (int(a, 16), FORMATS[t]) for n, t, a in MEASUREMENT.findall(text)}
         self.types |= {n: (int(a, 16), FORMATS[t]) for n, a, t in PARAMETER.findall(text)}
@@ -79,9 +80,9 @@ class Master:
     @classmethod
     def from_arguments(cls, rate="500k"):
         """rate is that of the bus, such as 500k/2M for CAN FD. XCP itself uses classic frames."""
-        if len(sys.argv) != 4:
-            sys.exit(f"usage: {Path(sys.argv[0]).name} TRICORE_SIM PROGRAM.elf PROGRAM.a2l")
-        return cls(*sys.argv[1:], rate)
+        if len(sys.argv) not in (4, 5):
+            sys.exit(f"usage: {Path(sys.argv[0]).name} TRICORE_SIM PROGRAM.elf PROGRAM.a2l [BOARD]")
+        return cls(*sys.argv[1:], rate=rate)
 
     def wait(self, milliseconds):
         self.now += milliseconds
@@ -158,7 +159,8 @@ class Master:
 
     def run(self):
         """Simulates until now, and gives each command its answer."""
-        command = [self.simulator, "run", self.program, "--can-rate", self.rate, "--time", f"{self.now}ms"]
+        command = [self.simulator, "run", self.program, "--board", self.board, "--can-rate", self.rate]
+        command += ["--time", f"{self.now}ms"]
         done = subprocess.run(command + self.options, capture_output=True, text=True, timeout=120)
         if done.returncode or "  trap class " in done.stdout:
             sys.exit(f"{done.stdout}{done.stderr}tricore-sim: status {done.returncode}, or a trap")
