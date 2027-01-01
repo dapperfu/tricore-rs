@@ -149,6 +149,22 @@ cd docs/wasm && cargo test --release
 
 `make web-programs TRICORE_GCC=/path/to/bin/tricore-elf-` builds its programs again.
 
+## Benchmarks
+
+[The benchmarks](https://dapperfu.github.io/tricore-rs/benchmarks.html) compare `tricore-sim` with QEMU, and show whole boards against real time, a single step and the read of one pad. In short, on the development PC:
+
+- The examples for the TC375 Lite Kit run 9 to 2,000 times as fast as real time. `heartbeat`, whose CPUs poll a timer, is 16 times slower than real time.
+- QEMU is 2 to 14 times faster at plain computation, and 4 times slower at calls. It has no ports, timers, ADC or CAN of AURIX.
+- A turn of a loop that polls a pad takes 37 ns, a single step with the library 58 ns, and a step with GDB 15 µs.
+
+[benchmarks](benchmarks) has the programs, which run unchanged on both, and the script. It needs `qemu-system-tricore`, and `heartbeat` from `make -C examples`:
+
+```sh
+cargo build --release -p tricore-cli
+cargo build --release -p sim-mcu --example benchmark
+QEMU=/path/to/qemu-system-tricore benchmarks/run.py
+```
+
 ## Structure
 
 | Crates | Content |
@@ -175,7 +191,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 - One instruction takes one clock cycle. There are no caches, pipelines or wait states, so do not measure execution time with it.
 - CPUs run in turns and can be up to 100 ns apart.
 - Delays of the pads are off unless `--pad-delays` is given.
-- A busy CPU runs at about 130 million instructions per second on the development PC. Much CAN or PWM makes it slower.
+- A busy CPU runs 50 to 250 million instructions per second on the development PC, see [Benchmarks](#benchmarks). Much CAN or PWM makes it slower.
 
 **CPU**
 - Reading `CPU_ID` is not supported, because its value is not known.
