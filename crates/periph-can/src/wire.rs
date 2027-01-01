@@ -27,6 +27,8 @@ enum Change {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Port {
     transceiver: Transceiver,
+    /// Level at the TXD input.
+    txd: bool,
     /// Level the node's driver puts on the bus. `true` is recessive.
     driver: bool,
     rxd: bool,
@@ -53,6 +55,7 @@ impl CanWire {
                 .iter()
                 .map(|&transceiver| Port {
                     transceiver,
+                    txd: true,
                     driver: true,
                     rxd: true,
                 })
@@ -75,26 +78,31 @@ impl CanWire {
         self.bus
     }
 
-    /// The TXD pin of a node changed. An undriven TXD is recessive.
+    /// The TXD pin of a node has this level. An undriven TXD is recessive. A level that did not
+    /// change has no effect, so the caller may report all pins after each step.
     pub fn set_txd(&mut self, now: SimTime, node: usize, recessive: bool) {
-        if let Some(p) = self.ports.get(node) {
-            let recessive = recessive || p.transceiver.standby;
-            self.push(
-                now,
-                p.transceiver.tx_delay_ps,
-                Change::Driver { node, recessive },
-            );
+        if let Some(p) = self.ports.get_mut(node)
+            && p.txd != recessive
+        {
+            p.txd = recessive;
+            self.drive(now, node);
         }
     }
 
     pub fn set_standby(&mut self, now: SimTime, node: usize, standby: bool) {
         if let Some(p) = self.ports.get_mut(node) {
             p.transceiver.standby = standby;
-            if standby {
-                self.set_txd(now, node, true);
-            }
             let recessive = standby || self.bus;
+            self.drive(now, node);
             self.push(now, 0, Change::Receiver { node, recessive });
+        }
+    }
+
+    fn drive(&mut self, now: SimTime, node: usize) {
+        if let Some(p) = self.ports.get(node) {
+            let recessive = p.txd || p.transceiver.standby;
+            let delay = p.transceiver.tx_delay_ps;
+            self.push(now, delay, Change::Driver { node, recessive });
         }
     }
 
