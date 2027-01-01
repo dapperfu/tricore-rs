@@ -1,0 +1,19 @@
+[package]
+name = "tricore-debug"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "ELF loader, symbols and the GDB remote protocol"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+tricore-memory = { path = "../tricore-memory" }
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true

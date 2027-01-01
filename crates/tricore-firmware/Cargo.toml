@@ -1,0 +1,17 @@
+[package]
+name = "tricore-firmware"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Test firmware in assembler, linked to ELF files"
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true

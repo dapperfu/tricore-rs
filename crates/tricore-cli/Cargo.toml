@@ -1,0 +1,22 @@
+[package]
+name = "tricore-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Command line of the emulator"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true
+
+[[bin]]
+name = "tricore-sim"
+path = "src/main.rs"

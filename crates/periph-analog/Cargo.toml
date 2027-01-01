@@ -1,0 +1,24 @@
+[package]
+name = "periph-analog"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "EVADC"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+postcard.workspace = true
+sim-periph = { path = "../sim-periph" }
+tricore-memory = { path = "../tricore-memory" }
+sim-kernel = { path = "../sim-kernel" }
+sim-nets = { path = "../sim-nets" }
+sim-pads = { path = "../sim-pads" }
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "tricore-isa-alu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Register and immediate arithmetic, logic, compare and packed arithmetic"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+tricore-base = { path = "../tricore-base" }
+tricore-memory = { path = "../tricore-memory" }
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true
