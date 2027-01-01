@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tricore-rs: run AURIX TC3xx firmware without the board</title>
+<style>
+  :root { --bg:#141619; --panel:#1d2025; --fg:#e6e6e6; --muted:#9aa0a8; --accent:#4fa3ff; --line:#2c3038; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:48px 24px 80px; }
+  h1 { font-size:2.2rem; line-height:1.2; margin:0 0 8px; }
+  h2 { margin-top:56px; padding-top:16px; border-top:1px solid var(--line); }
+  .lede { color:var(--muted); font-size:1.15rem; max-width:720px; }
+  img { max-width:100%; border-radius:8px; border:1px solid var(--line); display:block; }
+  figure { margin:24px 0; }
+  figcaption { color:var(--muted); font-size:.9rem; margin-top:8px; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:.9rem; }
+  code { font-family:ui-monospace,"JetBrains Mono",Consolas,monospace; }
+  p code, li code, td code { background:var(--panel); padding:1px 5px; border-radius:4px; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>tricore-rs</h1>
+  <p class="lede">Runs firmware for Infineon AURIX TC3xx microcontrollers on a PC or in the browser. Load the same
+  <code>.elf</code> you would flash, watch the LEDs, turn the potentiometer, press the buttons and exchange CAN frames.</p>
+  <p><a href="sil/"><strong>Run it in the browser</strong></a> · <a href="https://github.com/dapperfu/tricore-rs">Source</a></p>
+
+  <figure>
+    <a href="sil/?view=Both&amp;can=signals#Full_Board_Demo"><img src="img/web-sil.jpg" alt="The AURIX TC375 Lite Kit in the web page, with its CAN signals and the XCP view"></a>
+    <figcaption>Full_Board_Demo in the web page, with its CAN signals and the XCP client beside the board.</figcaption>
+  </figure>
+
+  <h2>Run it in the browser</h2>
+  <p><a href="sil/">Open the web simulator</a>. It is the whole simulator in one HTML file: the chip, the AURIX TC375 Lite Kit,
+  nine programs and a CAN bus of its own, <code>vcan0</code>. There is nothing to install, no server and no network
+  connection. Save the file, and it also works from disk. Load your own ELF, DBC and A2L with <strong>Load file…</strong>, or
+  drop them on the page. They stay in your browser.</p>
+  <table>
+    <tr><th>Program</th><th>What to see</th></tr>
+    <tr><td><a href="sil/#Hello_World">Hello_World</a></td><td>LED1 blinks, and LED2 is on while BUTTON1 is pressed</td></tr>
+    <tr><td><a href="sil/#Multicore_Blink">Multicore_Blink</a></td><td>Two CPUs blink an LED each, from their own timers</td></tr>
+    <tr><td><a href="sil/#ADC_Pot">ADC_Pot</a></td><td>The LEDs show the position of the potentiometer</td></tr>
+    <tr><td><a href="sil/#GTM_PWM_Pot">GTM_PWM_Pot</a></td><td>The potentiometer dims LED1</td></tr>
+    <tr><td><a href="sil/?can=signals#Buttons_Pot_CAN">Buttons_Pot_CAN</a></td><td>Button, potentiometer and LEDs on CAN and XCP</td></tr>
+    <tr><td><a href="sil/?view=Both#LED_Blink_XCP">LED_Blink_XCP</a></td><td>Blink rates and waves that you set over XCP</td></tr>
+    <tr><td><a href="sil/#SMU_Alarm">SMU_Alarm</a></td><td>BUTTON1 raises an alarm in the safety management unit, which switches LED2</td></tr>
+    <tr><td><a href="sil/#Watchdog_Reset">Watchdog_Reset</a></td><td>BUTTON1 makes the program hang, and the watchdog resets the chip</td></tr>
+    <tr><td><a href="sil/?view=Both&amp;can=signals#Full_Board_Demo">Full_Board_Demo</a></td><td>All three CPUs, LEDs, button, potentiometer, temperature, EEPROM, CAN and XCP</td></tr>
+  </table>
+
+  <h2>Run it on a PC</h2>
+  <p><code>tricore-sim</code> is the command line program, for scripts, tests and GDB:</p>
+<pre><code>cargo build --release -p tricore-cli
+target/release/tricore-sim run crates/tricore-firmware/elf/blinky.elf --time 1500ms</code></pre>
+  <p><a href="https://github.com/dapperfu/tricore-rs/tree/main/aurix-tc375-sil">aurix-tc375-sil</a> shows the same board in a
+  window, and adds SocketCAN, recordings and a GDB server. The
+  <a href="https://github.com/dapperfu/tricore-rs#readme">README</a> describes both.</p>
+
+  <h2>Limits</h2>
+  <p>Nothing here was ever compared with real hardware. One instruction takes one clock cycle, so do not measure execution
+  time. Firmware that uses something without a model stops with the name of the register. The
+  <a href="https://github.com/dapperfu/tricore-rs#limits">README</a> lists the limits.</p>
+</main>
+</body>
+</html>
