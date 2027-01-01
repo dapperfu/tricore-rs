@@ -78,7 +78,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [ ] Wave 1: timer
 - [ ] Wave 1: analog
 - [ ] Wave 1: flash
-- [ ] Wave 1: definitions
+- [x] Wave 1: definitions
 - [x] Wave 1: debug
 - [x] Wave 1: firmware
 - [ ] Wave 2: mcu and board
