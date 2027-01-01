@@ -1,0 +1,26 @@
+# The Status frames of heartbeat_fd.dbc, every 100 ms. After the Command frame they return its two tokens.
+# Bytes of Status: as in heartbeat, then TokenEchoA, TokenEchoB, TransmitErrors, ReceiveErrors, unused.
+firmware = "../../target/examples/gcc/heartbeat_fd.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "220ms"
+can = "500k/2M"
+
+[[step]]
+at = "150ms"
+can = "200##1020000000DF0FECA40302010"
+
+[[expect]]
+can = "100##10001000000000000000000000000000000000000"
+
+[[expect]]
+can = "100##10100000064000000000000000000000000000000"
+
+[[expect]]
+can = "100##102030100C80000000DF0FECA4030201000000000"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+[[expect]]
+traps = 0
