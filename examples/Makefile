@@ -62,8 +62,9 @@ examples: $(EXAMPLES:%=$(OUT)/%.elf) $(foreach e,$(EXAMPLES),$(if $($(e).a2l),$(
 empty :=
 space := $(empty) $(empty)
 
+# AURIX_code_examples has programs of Infineon, which are not built here.
 check:
-	@$(PYTHON) check --root . $(foreach e,$(EXAMPLES),$(e)=$(subst $(space),:,$(strip $($(e).folders))))
+	@$(PYTHON) check --root . --skip AURIX_code_examples $(foreach e,$(EXAMPLES),$(e)=$(subst $(space),:,$(strip $($(e).folders))))
 	@$(PYTHON) -B -m unittest discover -s tools
 
 # One target for each scenario, so that -j runs them at the same time.
