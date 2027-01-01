@@ -62,19 +62,19 @@ A base framework starts all cores, synchronizes them and then loops. BlinkyLed t
 
 Both CAN examples send a `Status` frame (0x100) every 100 ms and toggle LED1. A `Command` frame (0x200) switches LED2: 0 off, 1 on, 2 toggle. In `heartbeat_fd` the next `Status` frame also returns the two tokens of the command. `heartbeat` uses classic CAN with 500 kbit/s. `heartbeat_fd` uses CAN FD with 500 kbit/s and 2 Mbit/s.
 
-Without an interface, `--can` joins the bus as a node that acknowledges the frames:
+Without an interface, `--can-rate` joins the bus as a node that acknowledges the frames:
 
 ```sh
-tricore-sim run $E/heartbeat.elf --can 500k --can-send 200#01@250ms --press BUTTON1@400ms --time 1s
-tricore-sim run $E/heartbeat_fd.elf --can 500k/2M --can-send 200##1020000000DF0FECA40302010@250ms --time 1s
+tricore-sim run $E/heartbeat.elf --can-rate 500k --can-send 200#01@250ms --press BUTTON1@400ms --time 1s
+tricore-sim run $E/heartbeat_fd.elf --can-rate 500k/2M --can-send 200##1020000000DF0FECA40302010@250ms --time 1s
 ```
 
-With a SocketCAN interface, other programs take part. `NETWORK` is the name of the CAN network of the board, see `tricore-sim run --help`.
+With a SocketCAN interface, other programs take part. `CAN` is the name of the CAN network of the board.
 
 ```sh
 sudo ip link add dev vcan0 type vcan
 sudo ip link set vcan0 mtu 72 up
-tricore-sim run $E/heartbeat.elf --can NETWORK=vcan0 --time 60s
+tricore-sim run $E/heartbeat.elf --can CAN=vcan0 --time 60s
 
 # in other terminals, with can-utils and cantools
 candump vcan0 | cantools decode examples/can/heartbeat/heartbeat.dbc
