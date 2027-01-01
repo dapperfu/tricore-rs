@@ -110,6 +110,16 @@ pub trait Env {
     /// A word of a context save area. Failures are context traps and not data traps.
     fn read_context(&mut self, addr: u32) -> Result<u32, Trap>;
     fn write_context(&mut self, addr: u32, data: u32) -> Result<(), Trap>;
+    /// Purpose: Move a whole context save area at once. `None` or `false` means that nothing was
+    /// done and that the words have to go one by one.
+    /// Requirements: None
+    /// Plans: 38@plans/20270101_152202_faster-cpu-execution.md
+    fn read_context_area(&mut self, _addr: u32) -> Option<[u8; 64]> {
+        None
+    }
+    fn write_context_area(&mut self, _addr: u32, _data: &[u8; 64]) -> bool {
+        false
+    }
     /// MFCR, by CSFR offset. It includes the registers that `regs` holds.
     fn read_csfr(&mut self, regs: &Regs, offset: u16) -> Result<u32, Trap>;
     /// MTCR, by CSFR offset. The privilege check is the instruction's.
