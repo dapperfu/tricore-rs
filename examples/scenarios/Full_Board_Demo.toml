@@ -1,0 +1,105 @@
+# The whole board: potentiometer, button, both LEDs, serial port, temperature, and CAN in both directions.
+# Bytes of Inputs (0x150): Counter, flags (1 Button1, 2 Led2, 4 Led1Manual), Potentiometer in two bytes,
+# Led1Brightness in two bytes, ButtonPresses. Lowest byte first.
+# sil_test.py in the folder of the example tests it over XCP, with the values of CPU1 and CPU2.
+firmware = "../../target/examples/gcc/Full_Board_Demo.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "1010ms"
+can = "500k"
+
+[[step]]
+set = "POT"
+to = "1.65V"
+
+[[step]]
+at = "75ms"
+press = "BUTTON1"
+
+[[step]]
+at = "115ms"
+release = "BUTTON1"
+
+# Command: LED2 off, LED1 fixed at 25.0 %.
+[[step]]
+at = "145ms"
+can = "152#0101FA00"
+
+[[step]]
+at = "205ms"
+uart = "t"
+
+# Command: LED2 as it is, LED1 from the potentiometer again.
+[[step]]
+at = "245ms"
+can = "152#00000000"
+
+# 2048 of 4095, and 50.0 %.
+[[expect]]
+can = "150#00000008F40100"
+
+# The button is pressed, and after its filter of 10 ms LED2 is on.
+[[expect]]
+can = "150#07010008F40100"
+
+[[expect]]
+can = "150#08030008F40101"
+
+[[expect]]
+can = "150#0B020008F40101"
+
+# After the first Command frame, the key, and the second Command frame.
+[[expect]]
+can = "150#0E040008FA0001"
+
+[[expect]]
+can = "150#14060008FA0001"
+
+[[expect]]
+can = "150#18020008F40101"
+
+[[expect]]
+pad = "P00.5"
+from = "20ms"
+to = "140ms"
+frequency = "1kHz"
+duty = 50.0
+tolerance = 0.2
+
+# LED1 is on while the pad is low: 25 % on is 75 % high.
+[[expect]]
+pad = "P00.5"
+from = "155ms"
+to = "240ms"
+frequency = "1kHz"
+duty = 75.0
+tolerance = 0.2
+
+[[expect]]
+at = "70ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "110ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+at = "200ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+[[expect]]
+uart = "Full_Board_Demo, t toggles LED2\r\npot=2048 led1=500 led2=1 button=0 die=25\r\n"
+
+# The transceiver is awake.
+[[expect]]
+pad = "P20.6"
+level = "low"
+
+[[expect]]
+traps = 0

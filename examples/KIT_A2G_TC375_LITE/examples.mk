@@ -1,7 +1,8 @@
 # The examples of KIT_A2G_TC375_LITE. Included by mk/examples.mk.
 #
 # Every example takes its folder, the shared board code and the parts of common/
-# that it names. CPU1 and CPU2 sleep, except in Multicore_Blink.
+# that it names. CPU1 and CPU2 sleep, except in
+# Multicore_Blink and Full_Board_Demo.
 #
 # Requirements: None
 # Plans: 55@plans/20270101_134256_tc375-lite-kit-examples.md
@@ -30,9 +31,10 @@ $(eval $(call kit_example,safety/SMU_Alarm,board idle))
 $(eval $(call kit_example,safety/Watchdog_Reset,board idle uart))
 $(eval $(call kit_example,applications/Buttons_Pot_CAN,board idle pot pwm can xcp))
 $(eval $(call kit_example,applications/LED_Blink_XCP,board idle pot can xcp))
+$(eval $(call kit_example,applications/Full_Board_Demo,board uart pot pwm can xcp))
 
 # Examples with XCP have a DBC file, an A2L file and a test that speaks XCP.
-KIT_XCP := Buttons_Pot_CAN LED_Blink_XCP
+KIT_XCP := Buttons_Pot_CAN LED_Blink_XCP Full_Board_Demo
 $(foreach e,$(KIT_XCP),\
     $(eval $(e).dbc := $(KIT)/applications/$(e)/$(e).dbc)\
     $(eval $(e).a2l := $(KIT)/applications/$(e)/$(e).a2l)\
