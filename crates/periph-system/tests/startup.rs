@@ -261,6 +261,11 @@ fn protection_and_reserved_offsets() {
     // WDTCPU3 and CCUCON9 do not exist on a TC37x.
     assert!(b.try_read(Scu, wdtcpu(3)).is_err());
     assert!(b.try_read(Scu, 0x8C).is_err());
+    // The appendices list these although the CPUs are missing.
+    assert!(b.try_read(Scu, 0xDC).is_ok(), "PMCSR5");
+    let mut small = Board::new(Device::tc33x());
+    assert!(small.try_read(Scu, 0x84).is_ok(), "CCUCON7");
+    assert!(small.try_read(Scu, 0x88).is_err(), "CCUCON8");
     // Byte access reads its lane.
     let hi = b.call(Scu, |p, ctx| p.read(CCUCON2 + 3, Width::Byte, ctx));
     assert_eq!(hi, Ok(0x07));

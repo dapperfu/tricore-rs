@@ -152,11 +152,18 @@ pub(crate) fn registers(d: &Device) -> Vec<Reg> {
         regs.push(rw("EICR", EICR0 + 4 * i, 0, 0x7F70_7F70, Safety, App));
         regs.push(rw("IGCR", IGCR0 + 4 * i, 0, 0xE0FF_E0FF, Safety, App));
     }
+    // The appendices list these for more CPUs than the device has. Those have no function.
+    for n in 0..cpus.max(2) {
+        let off = CCUCON6 + 4 * u32::from(n);
+        regs.push(rw("CCUCON6", off, 0, 0x3F, Safety, Sys));
+    }
+    for n in 0..6 {
+        let off = PMCSR0 + 4 * u32::from(n);
+        regs.push(rw("PMCSR", off, 0x100, 0x3, SafetyOrCpu(n), App));
+    }
     for n in 0..cpus {
-        let (word, dog) = (4 * u32::from(n), WDTCPU + 12 * u32::from(n));
+        let dog = WDTCPU + 12 * u32::from(n);
         regs.extend([
-            rw("CCUCON6", CCUCON6 + word, 0, 0x3F, Safety, Sys),
-            rw("PMCSR", PMCSR0 + word, 0x100, 0x3, SafetyOrCpu(n), App),
             rw("WDTCPUCON0", dog, 0, 0, Master(n), App).word(),
             rw("WDTCPUCON1", dog + 4, 0, 0xFE2C, CpuEndinit(n), App).traps(WDT_UNMODELED),
             Reg::ro("WDTCPUSR", dog + 8, 0, App),
