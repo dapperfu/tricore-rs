@@ -8,6 +8,10 @@ use std::collections::BTreeSet;
 const EXCEPTIONS: &[(&str, &str)] = &[
     ("CAN#.ECTT", "external trigger of TTCAN, not modeled"),
     (
+        "CBS.",
+        "trigger pins and requests of the debug system, not modeled",
+    ),
+    (
         "DAM#.",
         "the storage block has registers but raises no requests",
     ),
