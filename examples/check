@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that every example has the description files of the buses it uses, and a Makefile.
+"""Check that every example has the description files of the buses it uses, a Makefile and a CMakeLists.txt.
 
 usage: check [--root FOLDER] [--skip FOLDER]... [--vendor FOLDER]... NAME=FOLDER[:FOLDER...] ...
 
@@ -7,7 +7,8 @@ NAME is an example and FOLDERs hold its own sources, without the driver library.
 CAN needs a .dbc file in one of them, LIN an .ldf, XCP or CCP an .a2l, FlexRay a FIBEX .xml or .arxml.
 With --root, a folder below it with a core0_main that belongs to no NAME is an error too,
 except below a folder given with --skip, such as the sources of another project. So is an example
-without a Makefile in its first FOLDER, except below a folder given with --vendor, which is never changed.
+without a Makefile or a CMakeLists.txt in its first FOLDER, except below a folder given with --vendor, which is
+never changed. Build folders, build_*, are not read.
 """
 
 import argparse
@@ -39,7 +40,12 @@ def code(path):
 
 
 def files(folders, suffixes):
-    return [p for f in folders for p in sorted(f.rglob("*")) if p.suffix.lower() in suffixes and p.is_file()]
+    return [p for f in folders for p in sorted(f.rglob("*"))
+            if p.suffix.lower() in suffixes and p.is_file() and not in_build_folder(p.relative_to(f))]
+
+
+def in_build_folder(path):
+    return any(part.startswith("build_") for part in path.parts[:-1])
 
 
 # Purpose: Keep the rule that a SIL tool can read every bus of every example.
@@ -65,10 +71,12 @@ def problems(name, folders):
 # Purpose: Keep the rule that every example can be built in its own folder.
 # Requirements: None
 # Plans: 35@plans/20270101_145100_makefile-per-example.md
-def without_makefile(name, folder, vendors):
+# Plans: 37@plans/20270101_181748_examples-per-board-build.md
+def without_build_file(name, folder, vendors):
     below_vendor = any(folder.resolve().is_relative_to(vendor.resolve()) for vendor in vendors)
-    if folder.is_dir() and not below_vendor and not (folder / "Makefile").is_file():
-        yield f"{name}: no Makefile in {folder}"
+    for needed in ("Makefile", "CMakeLists.txt"):
+        if folder.is_dir() and not below_vendor and not (folder / needed).is_file():
+            yield f"{name}: no {needed} in {folder}"
 
 
 def unlisted(root, listed, skipped):
@@ -97,7 +105,7 @@ def main():
         listed += folders
         found += problems(name, folders)
         if args.root:
-            found += without_makefile(name, folders[0], args.vendor)
+            found += without_build_file(name, folders[0], args.vendor)
     if args.root:
         found += unlisted(args.root, listed, args.skip)
     for problem in found:
