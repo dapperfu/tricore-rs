@@ -1,0 +1,63 @@
+# Three transfers over the four wires. Then MRST is pulled out: the next one fails, and after
+# the wire is back they are good again.
+firmware = "../../target/examples/gcc/SPI_Loopback.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "650ms"
+wires = [["X303.6", "MIKROBUS.4"], ["X303.4", "MIKROBUS.6"], ["X303.5", "MIKROBUS.5"], ["X303.3", "MIKROBUS.14"]]
+
+[[step]]
+at = "350ms"
+disconnect = ["X303.5", "MIKROBUS.5"]
+
+[[step]]
+at = "450ms"
+connect = ["X303.5", "MIKROBUS.5"]
+
+[[expect]]
+at = "340ms"
+symbol = "goodTransfers"
+value = 3
+
+[[expect]]
+at = "340ms"
+symbol = "badTransfers"
+value = 0
+
+[[expect]]
+at = "340ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+at = "440ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+at = "440ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+symbol = "goodTransfers"
+value = 5
+
+[[expect]]
+symbol = "badTransfers"
+value = 1
+
+[[expect]]
+led = "LED1"
+state = "on"
+
+[[expect]]
+led = "LED2"
+state = "off"
+
+# Six transfers of 16 bytes: two edges for each bit.
+[[expect]]
+pad = "P10.2"
+edges = 1536
+
+[[expect]]
+traps = 0
