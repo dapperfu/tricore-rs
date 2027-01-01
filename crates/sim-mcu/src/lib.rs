@@ -1,16 +1,28 @@
 //! One AURIX device: cores, bus, peripherals and pads.
 #![forbid(unsafe_code)]
 
+mod boot;
+mod bus;
+mod cpu;
 mod debug;
+mod map;
+mod modules;
+mod routes;
+mod run;
+mod state;
+mod system;
+mod wiring;
 
 pub use debug::{Breakpoints, Observer, Silent, Stop};
 use sim_definition::Device;
 use sim_kernel::SimTime;
 use sim_nets::Drive;
-use sim_pads::{Fabric, FabricUpdate, PadStatus};
-use sim_periph::{Capability, ResetKind};
+use sim_pads::{DriveReason, Fabric, FabricUpdate, PadId, PadStatus};
+use sim_periph::{Capability, CapabilityStatus, ResetKind};
 use std::collections::BTreeMap;
+use system::System;
 use tricore_core::Core;
+use tricore_memory::Width;
 
 /// Where CPU0 starts after a reset.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -50,57 +62,128 @@ impl Default for McuOptions {
 }
 
 /// One device with its virtual time.
+///
+/// Purpose: Run firmware on the models of one AURIX TC3xx device.
+/// Rationale: The CPUs and everything else are apart, so that a CPU can use the bus while it
+/// executes an instruction.
+/// Assumptions: All supplies have the voltage `vext_microvolts`, also the EVADC reference.
+/// Constraints: A module without a model stops the run on its first access.
+/// Requirements: None
+/// Plans: 84@plans/20270101_013114_tricore-emulator-parallel-build.md
 pub struct Mcu {
-    fabric: Fabric,
+    device: &'static Device,
+    boot: Boot,
+    system: System,
     cores: Vec<Core>,
     breakpoints: Breakpoints,
-    unsupported: BTreeMap<String, u64>,
+    /// The CPU and the address of the last reported stop.
+    passed: Option<(usize, u32)>,
 }
 
 impl Mcu {
-    pub fn new(_device: &'static Device, _options: McuOptions) -> Result<Self, String> {
-        Ok(Mcu {
-            fabric: Fabric::new(),
-            cores: Vec::new(),
+    /// A device after power-on, with erased flash. Load a program, then call `reset`.
+    pub fn new(device: &'static Device, options: McuOptions) -> Result<Self, String> {
+        let modules = modules::build(device, &options)?;
+        let pads = wiring::connect(device, &modules, &options)?;
+        let routes = routes::build(&modules);
+        let map = map::Map::new(device, &modules);
+        let (cores, views) = cpu::build(device)?;
+        let allow = options.allow_unsupported;
+        let mut mcu = Mcu {
+            device,
+            boot: options.boot,
+            system: System::new(map, modules, routes, pads, views, allow),
+            cores,
             breakpoints: Breakpoints::default(),
-            unsupported: BTreeMap::new(),
-        })
+            passed: None,
+        };
+        // Without a program there can be no start address yet.
+        let pc = mcu.start_address().unwrap_or(0);
+        mcu.restart(ResetKind::PowerOn, pc, "power-on".into());
+        mcu.settle()?;
+        mcu.system.notices.clear();
+        Ok(mcu)
     }
-    /// Writes a program or data into a memory, through any of its addresses.
-    pub fn load(&mut self, address: u32, _bytes: &[u8]) -> Result<(), String> {
-        Err(format!("no memory at 0x{address:08X}"))
-    }
-    pub fn reset(&mut self, _kind: ResetKind) -> Result<(), String> {
+
+    /// Writes a program or data into memories, through any of their addresses.
+    pub fn load(&mut self, address: u32, bytes: &[u8]) -> Result<(), String> {
+        let mut rest = bytes;
+        let mut at = address;
+        while !rest.is_empty() {
+            let region = self.system.map.find(at);
+            let Some((region, map::Target::Memory(n))) = region.map(|r| (r, r.target)) else {
+                return Err(format!("no memory at 0x{at:08X}"));
+            };
+            let memory = &mut self.system.map.memories[n];
+            let nominal = region.nominal(at);
+            let room = memory.size() - (nominal - memory.base());
+            let (now, later) = rest.split_at(rest.len().min(room as usize));
+            memory.load(nominal, now).map_err(|e| e.to_string())?;
+            for core in &mut self.cores {
+                core.code_written(nominal, now.len() as u32);
+            }
+            at = at.wrapping_add(now.len() as u32);
+            rest = later;
+        }
         Ok(())
     }
+
+    pub fn reset(&mut self, kind: ResetKind) -> Result<(), String> {
+        self.apply_reset(kind, format!("{kind:?} reset"))?;
+        self.settle()
+    }
     pub fn now(&self) -> SimTime {
-        SimTime::ZERO
+        self.system.now
     }
-    pub fn run_until(&mut self, _limit: SimTime, _observer: &mut dyn Observer) -> Stop {
-        Stop::Idle
+    /// Runs up to and including the events at `limit`. Afterwards `now` is `limit`, unless
+    /// something else stopped the run.
+    pub fn run_until(&mut self, limit: SimTime, observer: &mut dyn Observer) -> Stop {
+        self.run(limit, None, observer)
     }
-    pub fn step(&mut self, _core: usize, _observer: &mut dyn Observer) -> Stop {
-        Stop::Idle
+    /// Executes one instruction of one CPU. The others keep up in time. If the CPU does not run,
+    /// the step is the next event of the device.
+    pub fn step(&mut self, core: usize, observer: &mut dyn Observer) -> Stop {
+        if core >= self.cores.len() {
+            return Stop::Idle;
+        }
+        self.run(SimTime::MAX, Some(core), observer)
     }
 
     pub fn pads(&self) -> impl Iterator<Item = &str> {
-        std::iter::empty()
+        self.system.wiring.names.iter().map(String::as_str)
     }
-    pub fn pad(&self, _name: &str) -> Option<PadStatus> {
-        None
+    /// A pad by its name, or an analog input by its `AN` name.
+    fn pad_id(&self, name: &str) -> Option<PadId> {
+        let bank = self.system.fabric.bank(self.system.wiring.bank)?;
+        bank.pad_id(name)
+            .or_else(|| bank.pad_id(&self.device.pad(name)?.name))
     }
-    pub fn drive(&mut self, pad: &str, _drive: Drive) -> Result<(), String> {
-        Err(format!("no pad {pad}"))
+    pub fn pad(&self, name: &str) -> Option<PadStatus> {
+        let bank = self.system.fabric.bank(self.system.wiring.bank)?;
+        bank.status(self.pad_id(name)?)
+    }
+    /// Drives a pad from outside. `Drive::Released` lets it go.
+    pub fn drive(&mut self, pad: &str, drive: Drive) -> Result<(), String> {
+        let id = self.pad_id(pad).ok_or_else(|| format!("no pad {pad}"))?;
+        let bank = self.system.wiring.bank;
+        self.with_fabric(|fabric, now| {
+            let update = fabric.stimulate(now, bank, id, drive, DriveReason::Stimulus);
+            update.map(|u| ((), u)).map_err(|e| e.to_string())
+        })
     }
     pub fn fabric(&self) -> &Fabric {
-        &self.fabric
+        &self.system.fabric
     }
+    /// Changes nets, links or faults. The device sees the result at once, an observer in the
+    /// next run.
     pub fn with_fabric<R>(
         &mut self,
         f: impl FnOnce(&mut Fabric, SimTime) -> Result<(R, FabricUpdate), String>,
     ) -> Result<R, String> {
-        let now = self.now();
-        f(&mut self.fabric, now).map(|(result, _)| result)
+        let (result, update) = f(&mut self.system.fabric, self.system.now)?;
+        self.system.deliver(update)?;
+        self.settle()?;
+        Ok(result)
     }
 
     pub fn cores(&self) -> usize {
@@ -112,31 +195,80 @@ impl Mcu {
     pub fn core_mut(&mut self, n: usize) -> Option<&mut Core> {
         self.cores.get_mut(n)
     }
-    pub fn peek(&self, _core: usize, _address: u32, _out: &mut [u8]) -> bool {
-        false
+    /// Reads memory as a CPU sees it, without side effects. Registers are read as whole words.
+    pub fn peek(&self, core: usize, address: u32, out: &mut [u8]) -> bool {
+        let mut at = address;
+        for chunk in out.chunks_mut(4) {
+            let global = self.canonical(core, at);
+            let word = match self.peek_word(global & !3) {
+                Some(word) => u64::from(word) >> (8 * (global & 3)),
+                None => return false,
+            };
+            let first = 4 - (global & 3) as usize;
+            let mut bytes = word.to_le_bytes();
+            if chunk.len() > first {
+                let Some(next) = self.peek_word((global & !3).wrapping_add(4)) else {
+                    return false;
+                };
+                bytes[first..first + 4].copy_from_slice(&next.to_le_bytes());
+            }
+            chunk.copy_from_slice(&bytes[..chunk.len()]);
+            at = at.wrapping_add(4);
+        }
+        true
     }
-    pub fn poke(&mut self, _core: usize, _address: u32, _data: &[u8]) -> bool {
-        false
+    fn peek_word(&self, address: u32) -> Option<u32> {
+        let region = self.system.map.find(address)?;
+        let map::Target::Cpu(n) = region.target else {
+            let word = self.system.peek(address, Width::Word)?;
+            return Some(word as u32);
+        };
+        let core = self.cores.get(n)?;
+        let offset = region.offset(address);
+        match offset.checked_sub(0x1_0000) {
+            Some(offset) => core.read_csfr(offset as u16).ok(),
+            None => core.read_sfr(offset).ok(),
+        }
+    }
+    /// Changes memory for a debugger, flash included. Registers of modules refuse.
+    pub fn poke(&mut self, core: usize, address: u32, data: &[u8]) -> bool {
+        let global = self.canonical(core, address);
+        self.load(global, data).is_ok()
     }
     pub fn breakpoints_mut(&mut self) -> &mut Breakpoints {
         &mut self.breakpoints
     }
-    pub fn canonical(&self, _core: usize, address: u32) -> u32 {
-        debug::uncached(address)
+    /// The non-cached address on the bus for an address that a CPU uses.
+    pub fn canonical(&self, core: usize, address: u32) -> u32 {
+        match self.system.views.get(core) {
+            Some(view) => view.global(address),
+            None => debug::uncached(address),
+        }
     }
-    pub fn instructions(&self, _core: usize) -> u64 {
-        0
+    /// Instructions since the device exists.
+    pub fn instructions(&self, core: usize) -> u64 {
+        self.system.cpus.get(core).map_or(0, |c| c.instructions)
     }
-    pub fn save(&self) -> Result<Vec<u8>, String> {
-        Ok(Vec::new())
-    }
-    pub fn restore(&mut self, _state: &[u8]) -> Result<(), String> {
-        Ok(())
-    }
+
+    /// What is modeled, by module. Modules without a model are in the list too.
     pub fn capabilities(&self) -> Vec<(String, Capability)> {
-        Vec::new()
+        let modules = self.system.modules.iter();
+        let modeled = modules.flat_map(|m| {
+            let list = m.model.get().capabilities().into_iter();
+            list.map(|c| (m.name.clone(), c))
+        });
+        let absent = self.system.map.absent.iter().map(|name| {
+            let capability = Capability {
+                feature: "registers and memory".into(),
+                status: CapabilityStatus::Unsupported,
+                note: "no model, an access stops the run".into(),
+            };
+            (name.clone(), capability)
+        });
+        modeled.chain(absent).collect()
     }
+    /// Accesses without a model so far, with `allow_unsupported`.
     pub fn unsupported_counts(&self) -> &BTreeMap<String, u64> {
-        &self.unsupported
+        &self.system.unsupported
     }
 }
