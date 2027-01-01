@@ -461,12 +461,15 @@ impl Mcmcan {
             return ram.read(offset, width.bytes()).ok_or(Fault::Denied);
         }
         let cycle = self.state.pacer.cycle(ctx.now());
-        let mut value = self.read_register(word, cycle)?;
-        if let Some((n, register)) = Self::node_of(word)
-            && let Some(node) = self.state.nodes.get_mut(n)
-        {
-            value = node.read(register, cycle)?;
-        }
+        // Software polls these. The registers without a model are not among them.
+        let polled = Self::node_of(word).and_then(|(n, register)| {
+            let node = self.state.nodes.get_mut(n)?;
+            node.read(register, cycle).ok()
+        });
+        let value = match polled {
+            Some(value) => value,
+            None => self.read_register(word, cycle)?,
+        };
         Ok((value & lanes) >> shift)
     }
 
