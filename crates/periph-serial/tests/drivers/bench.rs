@@ -178,6 +178,12 @@ impl Bench {
             .map(|e| ((e.0 - from.0) / 1000, e.3.unwrap()))
             .collect()
     }
+    /// What an output drives now. `None` while it is released.
+    pub fn level(&self, part: usize, name: &str) -> Option<bool> {
+        let pin = self.pin((part, name));
+        let mut edges = self.edges.iter().rev();
+        edges.find(|e| (e.1, e.2) == pin).and_then(|e| e.3)
+    }
     pub fn services(&self, part: usize, name: &str, from: SimTime) -> Vec<u64> {
         let line = self.parts[part].irq_line(name).unwrap().0;
         let all = self

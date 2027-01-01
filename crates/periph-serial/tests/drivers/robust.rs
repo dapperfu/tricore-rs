@@ -1,7 +1,7 @@
 //! Any sequence of guest accesses, pin levels and clock changes leaves the models working.
 
 use crate::bench::Bench;
-use periph_serial::{Asclin, Qspi};
+use periph_serial::{Asclin, I2c, Qspi};
 use proptest::prelude::*;
 use sim_kernel::{Rate, SimTime};
 use sim_nets::Logic;
@@ -99,5 +99,21 @@ proptest! {
         (0..8).for_each(|n| b.w(0, 0x20 + 4 * n, 1 << 12 | 1 << 10 | 1));
         b.w(0, 0x10, 1 << 24 | u32::from(slave) << 26);
         run(&mut b, Clock::Qspi, &actions, || Box::new(Qspi::new()));
+    }
+
+    #[test]
+    fn i2c(actions in proptest::collection::vec(action(), 0..80), fifocfg in 0u32..0x3000) {
+        let mut b = Bench::default();
+        b.add(I2c::new(), &[(Clock::I2c, 100_000_000)]);
+        b.wire(&[(0, "SCL")], &[(0, "SCLA")]);
+        b.wire(&[(0, "SDA")], &[(0, "SDAA")]);
+        let setup = [
+            (0x1_0000, 0), (0x00, 1 << 8), (0x20, 1 << 19), (0x28, 3 << 16),
+            (0x18, 1 << 16 | 6), (0x70, 0x78), (0x60, 0xF), (0x10, 1), (0x2C, 5), (0x34, 20),
+        ];
+        setup.iter().for_each(|(o, v)| b.w(0, *o, *v));
+        drop(b.try_write(0, 0x28, 3 << 16 | fifocfg));
+        (0..3).for_each(|_| drop(b.try_write(0, 0x8000, 0x5AA1)));
+        run(&mut b, Clock::I2c, &actions, || Box::new(I2c::new()));
     }
 }

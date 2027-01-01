@@ -2,6 +2,7 @@
 
 mod asc;
 mod bench;
+mod i2c;
 mod lin;
 mod qspi;
 mod robust;
