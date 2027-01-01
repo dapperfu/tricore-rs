@@ -1,0 +1,74 @@
+# The Inputs frames of Buttons_Pot_CAN.dbc, every 10 ms. Bytes: Counter, flags (1 Button1, 2 Led2),
+# Potentiometer in two bytes, Led1Brightness in two bytes, lowest byte first.
+# sil_test.py in the folder of the example tests it over XCP.
+firmware = "../../target/examples/gcc/Buttons_Pot_CAN.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "205ms"
+can = "500k"
+
+[[step]]
+set = "POT"
+to = "0V"
+
+[[step]]
+at = "45ms"
+set = "POT"
+to = "1.65V"
+
+[[step]]
+at = "75ms"
+press = "BUTTON1"
+
+[[step]]
+at = "115ms"
+release = "BUTTON1"
+
+[[step]]
+at = "145ms"
+set = "POT"
+to = "3.3V"
+
+[[expect]]
+can = "120#000000000000"
+
+# 2048 of 4095, and 50.0 %.
+[[expect]]
+can = "120#04000008F401"
+
+# The button is pressed, and after its filter of 10 ms LED2 is on.
+[[expect]]
+can = "120#07010008F401"
+
+[[expect]]
+can = "120#08030008F401"
+
+# Released, and LED2 stays on.
+[[expect]]
+can = "120#0B020008F401"
+
+# 4095, and 100.0 %.
+[[expect]]
+can = "120#0E02FF0FE803"
+
+[[expect]]
+can = "120#1302FF0FE803"
+
+[[expect]]
+pad = "P00.5"
+from = "50ms"
+to = "140ms"
+frequency = "1kHz"
+duty = 50.0
+tolerance = 0.2
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+# The transceiver is awake.
+[[expect]]
+pad = "P20.6"
+level = "low"
+
+[[expect]]
+traps = 0
