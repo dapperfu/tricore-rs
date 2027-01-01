@@ -268,7 +268,8 @@ impl Io {
         egui::Window::new(format!("IO of the {}", kit.title))
             .id(egui::Id::unique("io"))
             .open(open)
-            .default_size([760.0_f32.min(room.x - 40.0), 560.0_f32.min(room.y - 80.0)])
+            .default_pos([40.0_f32.min(room.x / 20.0), 110.0])
+            .default_size([760.0_f32.min(room.x - 40.0), 560.0_f32.min(room.y - 180.0)])
             .show(ctx, |ui| self.contents(ui, states));
     }
 
