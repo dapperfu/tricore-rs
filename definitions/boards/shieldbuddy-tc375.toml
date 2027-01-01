@@ -1,0 +1,164 @@
+# Hitex ShieldBuddy TC375. Format: crates/sim-definition.
+schema = 1
+name = "ShieldBuddy_TC375"
+aliases = ["TC375_SB"]
+device = "TC37x"
+variant = "TC375TP"
+package = "LQFP176"
+crystal_hz = 20000000
+io_millivolts = 5000
+missing = [
+  "The polarity of the LED on D13: neither the manual nor the code examples state it.",
+  "The reset button, its pad and its pull.",
+  "The crystal is taken from the clock configuration of the code examples. The manual does not name it.",
+  "The QSPI module and the pads of the TLF35584 power supply with its watchdog.",
+  "Table 5 of the manual prints SCL1 as P13.2 and SDA1 as P13.1, but I2C0 has SCL on P13.1 and SDA on P13.2. The table is kept as printed.",
+  "Table 5 of the manual prints P33.2 for both D36 and D40. The table is kept as printed.",
+]
+
+[source]
+manual = "infineon-shieldbuddytc375-usermanual-en, sections 2.7 and 4.3, tables 4 and 5"
+examples = "AURIX_code_examples, *_KIT_TC375_SB"
+
+[[led]]
+name = "D13"
+pad = "P10.2"
+
+[[component]]
+name = "USB_UART"
+kind = "uart"
+module = "ASCLIN3"
+signals = { TX = "P15.7", RXD = "P32.2" }
+
+[[component]]
+name = "CAN"
+kind = "can"
+module = "CAN1"
+signals = { TXD10 = "P13.0", RXD10C = "P23.0" }
+note = "On-board transceiver on P202 with 120 ohm termination."
+
+[[connector]]
+name = "ADCL"
+note = "Each analog pin also carries a digital pad."
+pin = [
+  { number = 1, label = "A0", net = ["P40.9", "P32.3"] },
+  { number = 2, label = "A1", net = ["P40.8", "P32.4"] },
+  { number = 3, label = "A2", net = ["P40.7", "P23.1"] },
+  { number = 4, label = "A3", net = ["P40.6", "P33.9"] },
+  { number = 5, label = "A4", net = ["P40.1", "P10.0"] },
+  { number = 6, label = "A5", net = ["P40.0", "P10.7"] },
+  { number = 7, label = "A6", net = ["AN21", "P14.7"] },
+  { number = 8, label = "A7", net = ["AN20", "P20.6"] },
+]
+
+[[connector]]
+name = "ADCH"
+note = "Each analog pin also carries a digital pad."
+pin = [
+  { number = 1, label = "A8", net = ["AN3", "P33.6"] },
+  { number = 2, label = "A9", net = ["AN2", "P22.2"] },
+  { number = 3, label = "A10", net = ["AN1", "P23.5"] },
+  { number = 4, label = "A11", net = ["AN0", "P23.4"] },
+  { number = 5, label = "DAC0", net = ["AN44", "P20.9", "P33.10"] },
+  { number = 6, label = "DAC1", net = ["AN45", "P14.8"] },
+  { number = 7, label = "CANRX", net = ["AN46", "P20.7"] },
+  { number = 8, label = "CANTX", net = ["AN47", "P20.8"] },
+]
+
+[[connector]]
+name = "PWML"
+pin = [
+  { number = 1, label = "D0", net = ["P15.3"] },
+  { number = 2, label = "D1", net = ["P15.2"] },
+  { number = 3, label = "D2", net = ["P02.0"] },
+  { number = 4, label = "D3", net = ["P02.1"] },
+  { number = 5, label = "D4", net = ["P10.4"] },
+  { number = 6, label = "D5", net = ["P02.3"] },
+  { number = 7, label = "D6", net = ["P02.4"] },
+  { number = 8, label = "D7", net = ["P02.5"] },
+]
+
+[[connector]]
+name = "PWMH"
+pin = [
+  { number = 1, label = "D8", net = ["P02.6"] },
+  { number = 2, label = "D9", net = ["P02.7"] },
+  { number = 3, label = "D10", net = ["P10.5"] },
+  { number = 4, label = "D11", net = ["P10.3"] },
+  { number = 5, label = "D12", net = ["P10.1"] },
+  { number = 6, label = "D13", net = ["P10.2"] },
+  { number = 7, net = ["GND"] },
+  { number = 8, net = ["AREF"] },
+  { number = 9, label = "SCL1", net = ["P13.2"] },
+  { number = 10, label = "SDA1", net = ["P13.1"] },
+]
+
+[[connector]]
+name = "COMMUNICATION"
+pin = [
+  { number = 1, label = "D21", net = ["P15.5"] },
+  { number = 2, label = "D20", net = ["P15.4"] },
+  { number = 3, label = "D19", net = ["P20.3"] },
+  { number = 4, label = "D18", net = ["P20.0"] },
+  { number = 5, label = "D17", net = ["P33.8"] },
+  { number = 6, label = "D16", net = ["P33.9"] },
+  { number = 7, label = "D15", net = ["P15.1"] },
+  { number = 8, label = "D14", net = ["P15.0"] },
+]
+
+[[connector]]
+name = "XIO"
+note = "Pins 1, 2, 35 and 36 are not listed in the manual table."
+pin = [
+  { number = 3, label = "D22", net = ["P14.0"] },
+  { number = 4, label = "D23", net = ["P14.1"] },
+  { number = 5, label = "D24", net = ["P15.6"] },
+  { number = 6, label = "D25", net = ["P00.0"] },
+  { number = 7, label = "D26", net = ["P00.8"] },
+  { number = 8, label = "D27", net = ["P00.1"] },
+  { number = 9, label = "D28", net = ["P00.9"] },
+  { number = 10, label = "D29", net = ["P00.2"] },
+  { number = 11, label = "D30", net = ["P00.10"] },
+  { number = 12, label = "D31", net = ["P00.3"] },
+  { number = 13, label = "D32", net = ["P00.11"] },
+  { number = 14, label = "D33", net = ["P00.4"] },
+  { number = 15, label = "D34", net = ["P00.12"] },
+  { number = 16, label = "D35", net = ["P00.5"] },
+  { number = 17, label = "D36", net = ["P33.2"] },
+  { number = 18, label = "D37", net = ["P00.6"] },
+  { number = 19, label = "D38", net = ["P33.1"] },
+  { number = 20, label = "D39", net = ["P00.7"] },
+  { number = 21, label = "D40", net = ["P33.2"] },
+  { number = 22, label = "D41", net = ["P11.9"] },
+  { number = 23, label = "D42", net = ["P11.10"] },
+  { number = 24, label = "D43", net = ["P11.11"] },
+  { number = 25, label = "D44", net = ["P33.3"] },
+  { number = 26, label = "D45", net = ["P11.2"] },
+  { number = 27, label = "D46", net = ["P11.3"] },
+  { number = 28, label = "D47", net = ["P11.6"] },
+  { number = 29, label = "D48", net = ["P21.3"] },
+  { number = 30, label = "D49", net = ["P21.0"] },
+  { number = 31, label = "D50", net = ["P33.4", "P21.2", "P33.13"] },
+  { number = 32, label = "D51", net = ["P33.12", "P13.3", "P02.8"] },
+  { number = 33, label = "D52", net = ["P33.5", "P15.8", "P10.8", "P33.11"] },
+  { number = 34, label = "D53", net = ["P33.7", "P20.10", "P11.12"] },
+]
+
+[[connector]]
+name = "SPI"
+pin = [
+  { number = 1, label = "MISO", net = ["P22.1"] },
+  { number = 2, net = ["5V"] },
+  { number = 3, label = "SCK", net = ["P22.3"] },
+  { number = 4, label = "MOSI", net = ["P22.0"] },
+  { number = 5, net = ["RESET"] },
+  { number = 6, net = ["GND"] },
+]
+
+[[connector]]
+name = "P202"
+note = "CAN bus."
+pin = [
+  { number = 1, net = ["CANL"] },
+  { number = 2, net = ["CANH"] },
+]
