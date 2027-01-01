@@ -175,6 +175,22 @@ mod tests {
         assert!((lit - 0.25).abs() < 0.05, "{lit}");
     }
 
+    #[test]
+    fn an_led_at_x2_follows_its_calibrations() {
+        for kit in BOARDS {
+            let (m, mut s) = connect(kit, "Blink6");
+            let set = |s: &Session, name: &str, text: &str| {
+                let _ = s.tx.send(Command::Write { index: calibration(s, name).0, text: text.into() });
+            };
+            set(&s, "X2_38_duty_pct", "100");
+            run(&m, &mut s, 100);
+            assert!(m.lock().unwrap().header[5] > 0.95);
+            set(&s, "X2_38_enabled", "0");
+            run(&m, &mut s, 100);
+            assert!(m.lock().unwrap().header[5] < 0.05);
+        }
+    }
+
     /// What About Demo says of Full_Board_Demo: RESET keeps the EEPROM, Reset makes a new one.
     #[test]
     fn stored_settings_survive_the_reset_button() {

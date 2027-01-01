@@ -20,6 +20,14 @@ LED1 blinks once a second. LED2 is on while BUTTON1 is pressed.
 
 - **Try:** press BUTTON1 on the picture. There is no CAN and no XCP.
 
+## Blink6
+
+Six LEDs at the pins X2.28 to X2.38 count in binary, one step every 500 ms. They are plugged into the
+connector and not part of the kit, so they are dark with the other programs. CAN frame `4F0` has the raw
+value of POT in two bytes, the lowest first.
+
+- **Try:** in XCP, change `X2_28_freq_hz` or `X2_28_duty_pct`. Each LED has its own `enabled`, `freq_hz` and `duty_pct`.
+
 ## Multicore_Blink
 
 Each of the three CPUs of the TC375 toggles a pin from its own timer: CPU0 LED1 every 100 ms, CPU1 LED2 every

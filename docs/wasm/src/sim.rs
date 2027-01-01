@@ -2,7 +2,7 @@
 
 use aurix_kit::io::{Io, States};
 use aurix_kit::{Kit, TC334, TC375};
-use aurix_kit::chip::{BUTTONS, Chip, Input, LEDS, OUTSIDE};
+use aurix_kit::chip::{BUTTONS, Chip, HEADER_LEDS, Input, LEDS, OUTSIDE};
 use sim_board::CAN_NETWORK;
 
 use crate::vcan::{Vcan, data_frame, parse};
@@ -107,10 +107,16 @@ macro_rules! program {
 /// Requirements: None
 /// Plans: 17@plans/20270101_170748_web-sil.md
 /// Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
-pub const PROGRAMS: [Program; 9] = [
+/// Plans: 40@plans/20270101_183709_blink6-header-leds-xcp.md
+pub const PROGRAMS: [Program; 10] = [
     program!(
         "Hello_World",
         "LED1 blinks, and LED2 is on while BUTTON1 is pressed. No CAN"
+    ),
+    program!(
+        "Blink6",
+        "Six LEDs at connector X2 count in binary. DBC, XCP: 18 calibrations set which blink, how fast and how long",
+        xcp
     ),
     program!(
         "Multicore_Blink",
@@ -160,6 +166,8 @@ pub struct Machine {
     pub status: String,
     /// Share of the time in which LED1 to LED3 are lit, 0 to 1.
     pub lights: [f32; LEDS.len()],
+    /// The same for the LEDs at X2.
+    pub header: [f32; HEADER_LEDS.len()],
     /// Virtual time (ns) of `lights`.
     looked: u64,
     /// BUTTON1 and RESET.
@@ -184,6 +192,7 @@ impl Machine {
             running: false,
             status: String::new(),
             lights: Default::default(),
+            header: Default::default(),
             looked: 0,
             switches: Default::default(),
             restarted: false,
@@ -209,6 +218,7 @@ impl Machine {
     pub fn reset(&mut self) {
         self.vcan.restart();
         self.lights = Default::default();
+        self.header = Default::default();
         self.looked = 0;
         self.debt = 0;
         self.ahead = 0;
@@ -326,7 +336,8 @@ impl Machine {
     fn look(&mut self) {
         let now = self.now();
         if let Some(chip) = self.chip.as_mut().filter(|_| now >= self.looked + STEP) {
-            self.lights = chip.seen().leds;
+            let seen = chip.seen();
+            (self.lights, self.header) = (seen.leds, seen.header);
             self.looked = now;
         }
     }
@@ -436,6 +447,14 @@ mod tests {
         run(m, 50);
         assert!(m.lights[1] < 0.05);
         assert_eq!(changes(m, 2000), [4, 0]);
+    }
+
+    #[test]
+    fn blink6_counts_at_x2() {
+        for mut m in each("Blink6") {
+            run(&mut m, 3250);
+            assert_eq!(m.header, [0.0, 1.0, 1.0, 0.0, 0.0, 0.0]);
+        }
     }
 
     #[test]
