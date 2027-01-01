@@ -50,4 +50,4 @@ Each of the three systems in `third-party` gets a port for the TC3xx, and the sa
 - [x] `examples/rtos/SimpleXCPBlink/ChibiOS`
 - [x] `examples/rtos/SimpleXCPBlink/Trampoline`
 - [x] READMEs
-- [ ] Build with make and CMake, and run all tests
+- [x] Build with make and CMake, and run all tests
