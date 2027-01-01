@@ -1,0 +1,24 @@
+# Take PNG and JPG screenshots at fixed points, then close.
+#   aurix-tc375-sil examples/screenshot.toml
+
+[sim]
+elf = "../programs/Buttons_Pot_CAN.elf"
+can = "off"
+max = true            # nothing needs real time here
+stop_at = 3.0
+exit = true
+
+[plot]
+signals = [
+  { name = "LED1", axis = "L1" },
+  { name = "LED2", axis = "L2" },
+  { name = "POT",  axis = "R1" },
+]
+
+[[image]]
+file = "out/t1s.png"
+time = 1.0            # the first 1 ms step at or after 1.000 s
+
+[[image]]
+file = "out/step2500.jpg"
+step = 2500           # = 2.500 s

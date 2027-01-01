@@ -1,0 +1,31 @@
+# Run at 2x. Save 2 s to 5 s of virtual time as a WebM that plays at 1x (scaled), and 5 s to 9 s as
+# an MP4 at wall-clock speed, which plays twice as fast. Then close. A scaled video holds the run
+# at each frame, so give an unscaled one its own span.
+#   aurix-tc375-sil examples/video.toml
+
+[sim]
+elf = "../programs/LED_Blink_XCP.elf"
+can = "off"
+speed = 2.0
+stop_at = 9.0
+exit = true
+
+[plot]
+window = 5.0
+signals = [
+  { name = "LED1", axis = "L1" },
+  { name = "LED2", axis = "L2" },
+]
+
+[[video]]
+file = "out/clip_1x.webm"
+start = 2.0
+stop = 5.0
+fps = 30
+scaled = true
+
+[[video]]
+file = "out/clip_2x.mp4"
+start = 5.0
+stop = 9.0
+scaled = false        # follows the wall clock: plays twice as fast

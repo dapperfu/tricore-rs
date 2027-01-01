@@ -1,0 +1,25 @@
+# LED_Blink_XCP with the XCP pane: measure its waves, and change the rates of the LEDs while it
+# runs. Calibrations show up as channels in the plot table and in the recording. An XCP master on
+# vcan0 can do the same.
+#   aurix-tc375-sil examples/calibration.toml
+
+[sim]
+elf = "../programs/LED_Blink_XCP.elf"
+can = "vcan0"
+
+[record]
+file = "out/xcp"
+
+[calibration]         # A2L defaults to the ELF's .a2l
+cmd_id = 0x7E0
+res_id = 0x7E1
+
+[panes]
+xcp = true
+
+[plot]
+window = 5.0
+signals = [
+  { name = "LED1",     axis = "L1" },
+  { name = "led1Rate", axis = "R1" },
+]
