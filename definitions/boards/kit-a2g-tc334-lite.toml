@@ -1,0 +1,316 @@
+# AURIX TCxx4 lite Kit with the TC334. Format: crates/sim-definition.
+schema = 1
+name = "KIT_A2G_TC334_LITE"
+aliases = ["TC334_LK"]
+device = "TC33x"
+variant = "TC334LP"
+package = "TQFP144"
+crystal_hz = 20000000
+io_millivolts = 3300
+aref_millivolts = 3300
+missing = [
+  "The external resistors of BUTTON1 are not described in the text of the manual.",
+  "The resistance of the potentiometer.",
+  "X1 pin 15 is P22.4 in the manual. That is pin 78 of the TC234; on the TC334 pin 78 is VEXT and P22.4 is not bonded.",
+  "The manual connects the optional flash and F-RAM to QSPI4. The device has no QSPI4; its pads have QSPI3 there.",
+]
+
+[source]
+manual = "infineon-aurix-tc334-lite-kit-usermanual-en, chapters 2 and 4"
+examples = "AURIX_code_examples, *_KIT_TC334_LK"
+
+[straps]
+"P14.5" = "low"
+
+[[led]]
+name = "LED1"
+pad = "P00.5"
+active = "low"
+color = "green"
+
+[[led]]
+name = "LED2"
+pad = "P00.6"
+active = "low"
+color = "green"
+
+[[led]]
+name = "LED3"
+pad = "ESR0"
+active = "low"
+color = "red"
+
+[[button]]
+name = "BUTTON1"
+pad = "P00.7"
+active = "low"
+note = "The code examples switch on the internal pull-up."
+
+[[button]]
+name = "RESET"
+pad = "PORST"
+active = "low"
+
+[[potentiometer]]
+name = "POT"
+pad = "AN0"
+
+[[component]]
+name = "USB_UART"
+kind = "uart"
+module = "ASCLIN0"
+signals = { TX = "P14.0", RXA = "P14.1" }
+note = "Virtual COM port of the on-board debugger."
+
+[[component]]
+name = "USB_UART_OPTION"
+kind = "uart"
+module = "ASCLIN4"
+fitted = false
+signals = { TX = "P00.9", RXA = "P00.12" }
+note = "Used when R44 and R45 are fitted instead of the ASCLIN0 connection."
+
+[[component]]
+name = "CAN"
+kind = "can"
+part = "TLE9251V"
+module = "CAN0"
+signals = { TXD00 = "P20.8", RXD00B = "P20.7" }
+control = { STB = "P20.9" }
+note = "STB is high by default (standby); drive it low for operation. 120 ohm termination is fitted."
+
+[[component]]
+name = "FLASH"
+kind = "spi"
+module = "QSPI3"
+fitted = false
+signals = { MTSR = "P22.0", MRSTD = "P22.1", SCLK = "P22.3", SLSO12 = "P22.2" }
+control = { INT = "P11.10" }
+
+[[component]]
+name = "FRAM"
+kind = "spi"
+fitted = false
+control = { MOSI = "P22.0", MISO = "P22.1", SCK = "P22.3", CS = "P23.1" }
+note = "P23.1 is no slave select output of QSPI3 on this device: software drives the chip select."
+
+[[connector]]
+name = "X1"
+pin = [
+  { number = 1, net = ["GND"] },
+  { number = 2, net = ["3V3"] },
+  { number = 3, net = ["P33.11"] },
+  { number = 4, net = ["P33.12"] },
+  { number = 5, net = ["NC"] },
+  { number = 6, net = ["NC"] },
+  { number = 7, net = ["P23.1"] },
+  { number = 8, net = ["NC"] },
+  { number = 9, net = ["NC"] },
+  { number = 10, net = ["NC"] },
+  { number = 11, net = ["NC"] },
+  { number = 12, net = ["NC"] },
+  { number = 13, net = ["P22.1"] },
+  { number = 14, net = ["P22.0"] },
+  { number = 15, label = "P22.4", net = ["NC"] },
+  { number = 16, net = ["P22.2"] },
+  { number = 17, net = ["P21.2"] },
+  { number = 18, net = ["P22.3"] },
+  { number = 19, net = ["P21.4"] },
+  { number = 20, net = ["P21.3"] },
+  { number = 21, net = ["P20.11"] },
+  { number = 22, net = ["P21.5"] },
+  { number = 23, net = ["P20.0"] },
+  { number = 24, net = ["P11.8"] },
+  { number = 25, net = ["P20.3"] },
+  { number = 26, net = ["ESR1"] },
+  { number = 27, net = ["ESR0"] },
+  { number = 28, net = ["P20.14"] },
+  { number = 29, net = ["P15.5"] },
+  { number = 30, net = ["PORST"] },
+  { number = 31, net = ["P15.4"] },
+  { number = 32, net = ["P11.12"] },
+  { number = 33, net = ["P11.11"] },
+  { number = 34, net = ["P11.10"] },
+  { number = 35, net = ["P11.9"] },
+  { number = 36, net = ["P11.6"] },
+  { number = 37, net = ["P11.3"] },
+  { number = 38, net = ["P11.2"] },
+  { number = 39, net = ["VDD_USB"] },
+  { number = 40, net = ["GND"] },
+]
+
+[[connector]]
+name = "X2"
+pin = [
+  { number = 1, net = ["GND"] },
+  { number = 2, net = ["VDD_USB"] },
+  { number = 3, net = ["P00.0"] },
+  { number = 4, net = ["P00.1"] },
+  { number = 5, net = ["P00.2"] },
+  { number = 6, net = ["P00.3"] },
+  { number = 7, net = ["P00.6"] },
+  { number = 8, net = ["P00.5"] },
+  { number = 9, net = ["P00.8"] },
+  { number = 10, net = ["P00.7"] },
+  { number = 11, net = ["NC"] },
+  { number = 12, net = ["P00.9"] },
+  { number = 13, net = ["P00.12"] },
+  { number = 14, net = ["NC"] },
+  { number = 15, net = ["VAREF"] },
+  { number = 16, net = ["AN15"] },
+  { number = 17, net = ["AN14"] },
+  { number = 18, net = ["AN13"] },
+  { number = 19, net = ["AN12"] },
+  { number = 20, net = ["AN7"] },
+  { number = 21, net = ["AN6"] },
+  { number = 22, net = ["AN5"] },
+  { number = 23, net = ["AN4"] },
+  { number = 24, net = ["AN3"] },
+  { number = 25, net = ["AN2"] },
+  { number = 26, net = ["AN1"] },
+  { number = 27, net = ["AN0"] },
+  { number = 28, net = ["P33.0"] },
+  { number = 29, net = ["P33.1"] },
+  { number = 30, net = ["P33.2"] },
+  { number = 31, net = ["P33.3"] },
+  { number = 32, net = ["P33.4"] },
+  { number = 33, net = ["P33.5"] },
+  { number = 34, net = ["P33.6"] },
+  { number = 35, net = ["P33.7"] },
+  { number = 36, net = ["P33.8"] },
+  { number = 37, net = ["P33.9"] },
+  { number = 38, net = ["P33.10"] },
+  { number = 39, net = ["3V3"] },
+  { number = 40, net = ["GND"] },
+]
+
+[[connector]]
+name = "X301"
+note = "Arduino analog inputs."
+pin = [
+  { number = 1, label = "A0", net = ["P40.9"] },
+  { number = 2, label = "A1", net = ["P40.8"] },
+  { number = 3, label = "A2", net = ["P40.7"] },
+  { number = 4, label = "A3", net = ["P40.6"] },
+  { number = 5, label = "A4", net = ["P40.5"] },
+  { number = 6, label = "A5", net = ["P40.4"] },
+]
+
+[[connector]]
+name = "X302"
+note = "Arduino power."
+pin = [
+  { number = 1, net = ["NC"] },
+  { number = 2, net = ["IOREF"] },
+  { number = 3, label = "RESET", net = ["PORST"] },
+  { number = 4, net = ["3V3"] },
+  { number = 5, net = ["5V"] },
+  { number = 6, net = ["GND"] },
+  { number = 7, net = ["GND"] },
+  { number = 8, net = ["VIN"] },
+]
+
+[[connector]]
+name = "X303"
+note = "Arduino digital, upper half. The device has no I2C module: software drives SDA and SCL."
+pin = [
+  { number = 1, label = "D8", net = ["P02.6"] },
+  { number = 2, label = "D9", net = ["P02.7"] },
+  { number = 3, label = "D10", net = ["P10.5"] },
+  { number = 4, label = "D11", net = ["P10.3"] },
+  { number = 5, label = "D12", net = ["P10.1"] },
+  { number = 6, label = "D13", net = ["P10.2"] },
+  { number = 7, net = ["GND"] },
+  { number = 8, net = ["AREF"] },
+  { number = 9, label = "SDA", net = ["P13.2"] },
+  { number = 10, label = "SCL", net = ["P13.1"] },
+]
+
+[[connector]]
+name = "X304"
+note = "Arduino digital, lower half."
+pin = [
+  { number = 1, label = "D0", net = ["P15.3"] },
+  { number = 2, label = "D1", net = ["P15.2"] },
+  { number = 3, label = "D2", net = ["P02.0"] },
+  { number = 4, label = "D3", net = ["P02.1"] },
+  { number = 5, label = "D4", net = ["P02.2"] },
+  { number = 6, label = "D5", net = ["P02.3"] },
+  { number = 7, label = "D6", net = ["P02.5"] },
+  { number = 8, label = "D7", net = ["P02.4"] },
+]
+
+[[connector]]
+name = "S2G1"
+note = "Shield2Go 1."
+pin = [
+  { number = 1, net = ["5V"] },
+  { number = 2, label = "AN1", net = ["AN8"] },
+  { number = 3, label = "AN2", net = ["AN9"] },
+  { number = 4, label = "SDA", net = ["P13.2"] },
+  { number = 5, label = "SCL", net = ["P13.1"] },
+  { number = 6, net = ["GND"] },
+  { number = 7, net = ["3V3"] },
+  { number = 8, label = "INT", net = ["P00.4"] },
+  { number = 9, label = "PWM", net = ["P11.2"] },
+  { number = 10, label = "RX", net = ["P33.8"] },
+  { number = 11, label = "TX", net = ["P33.9"] },
+  { number = 12, label = "RST", net = ["P21.2"] },
+  { number = 13, label = "GPIO1", net = ["P34.1"] },
+  { number = 14, label = "CS", net = ["P20.13"] },
+  { number = 15, label = "SCLK", net = ["P20.11"] },
+  { number = 16, label = "MOSI", net = ["P20.14"] },
+  { number = 17, label = "MISO", net = ["P20.12"] },
+]
+
+[[connector]]
+name = "S2G2"
+note = "Shield2Go 2."
+pin = [
+  { number = 1, net = ["5V"] },
+  { number = 2, label = "AN1", net = ["AN10"] },
+  { number = 3, label = "AN2", net = ["AN11"] },
+  { number = 4, label = "SDA", net = ["P13.2"] },
+  { number = 5, label = "SCL", net = ["P13.1"] },
+  { number = 6, net = ["GND"] },
+  { number = 7, net = ["3V3"] },
+  { number = 8, label = "INT", net = ["P15.5"] },
+  { number = 9, label = "PWM", net = ["P11.3"] },
+  { number = 10, label = "RX", net = ["P20.3"] },
+  { number = 11, label = "TX", net = ["P20.0"] },
+  { number = 12, label = "RST", net = ["P21.3"] },
+  { number = 13, label = "GPIO1", net = ["P34.2"] },
+  { number = 14, label = "CS", net = ["P20.10"] },
+  { number = 15, label = "SCLK", net = ["P20.11"] },
+  { number = 16, label = "MOSI", net = ["P20.14"] },
+  { number = 17, label = "MISO", net = ["P20.12"] },
+]
+
+[[connector]]
+name = "MIKROBUS"
+pin = [
+  { number = 1, label = "AN", net = ["AN34"] },
+  { number = 2, label = "RST", net = ["P10.6"] },
+  { number = 3, label = "CS", net = ["P20.6"] },
+  { number = 4, label = "SCK", net = ["P15.8"] },
+  { number = 5, label = "MISO", net = ["P15.7"] },
+  { number = 6, label = "MOSI", net = ["P15.6"] },
+  { number = 7, net = ["3V3"] },
+  { number = 8, net = ["GND"] },
+  { number = 9, net = ["GND"] },
+  { number = 10, net = ["5V"] },
+  { number = 11, label = "SDA", net = ["P13.2"] },
+  { number = 12, label = "SCL", net = ["P13.1"] },
+  { number = 13, label = "TX", net = ["P15.0"] },
+  { number = 14, label = "RX", net = ["P15.1"] },
+  { number = 15, label = "INT", net = ["P15.4"] },
+  { number = 16, label = "PWM", net = ["P02.8"] },
+]
+
+[[connector]]
+name = "CAN"
+note = "CAN bus."
+pin = [
+  { number = 1, net = ["CANH"] },
+  { number = 2, net = ["CANL"] },
+]
