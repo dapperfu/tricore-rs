@@ -34,4 +34,4 @@ Every example of this project gets a Makefile in its own folder. It builds the p
 - [x] A Makefile in each of the sixteen folders
 - [x] `check` fails when an example has no Makefile, with tests
 - [x] READMEs
-- [ ] Build and test every example from its own folder
+- [x] Build and test every example from its own folder
