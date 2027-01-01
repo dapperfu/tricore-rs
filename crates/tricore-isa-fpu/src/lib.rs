@@ -2,9 +2,20 @@
 //!
 //! Capability: all instructions of the group are modeled with integer arithmetic only, so
 //! results do not depend on the host. Encodings and syntax are checked against an assembler and
-//! a disassembler. The behavior has no local source (architecture manual not available
-//! locally); the modules say which facts rest on that. QSEED.F is within the promised accuracy
-//! but not bit exact. Double precision belongs to TC1.8 and is not decoded.
+//! a disassembler. The behavior follows the instruction pages of volume 2 of the TC1.6.2
+//! architecture manual, 3-403 to 3-427. QSEED.F is within the promised accuracy but not bit
+//! exact. Double precision belongs to TC1.8 and is not decoded.
+//!
+//! Some flag formulas on those pages disagree with IEEE 754, which the manual claims, or with
+//! each other. The FPU chapter of volume 1, which is not available, has to settle them. Until
+//! then:
+//! - An exact result of zero raises no FU. The formulas only ask for less than 2^-126.
+//! - Infinity minus infinity raises FI in ADD.F and SUB.F, as the pages of MADD.F and MSUB.F say.
+//!   The formulas of ADD.F and SUB.F have only the signaling NaN.
+//! - 0/0 and NaN/0 raise no FZ. The formula of DIV.F excludes only an infinite dividend.
+//! - A denormal operand of FTOI, FTOU and their versions counts as zero and is exact, because
+//!   page 3-405 names CMP.F as the only exception. The formulas do not replace it.
+//! - A tiny result of Q31TOF becomes zero, as in the arithmetic instructions.
 //!
 //! FPU traps are the core's, because FPU_TRAP_CON is a CSFR. The sticky bits in the PSW do not
 //! tell which exceptions the last instruction raised, so [`raised`] reports them.
