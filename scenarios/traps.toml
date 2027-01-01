@@ -1,0 +1,14 @@
+# Twelve traps on purpose.
+firmware = "../crates/tricore-firmware/elf/traps.elf"
+time = "1ms"
+
+[[expect]]
+traps = 12
+
+[[expect]]
+symbol = "trap_missed"
+value = 0
+
+[[expect]]
+symbol = "traps_done"
+value = 1
