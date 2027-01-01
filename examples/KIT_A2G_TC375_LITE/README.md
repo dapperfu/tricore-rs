@@ -22,7 +22,7 @@ Each example has an automatic test on tricore-sim. None of them has run on a rea
 | [`safety/Watchdog_Reset`](safety/Watchdog_Reset) | BUTTON1 makes the program hang, the watchdog resets the chip, and the program names the cause | |
 | [`applications/Buttons_Pot_CAN`](applications/Buttons_Pot_CAN) | button, potentiometer and LEDs on CAN and XCP | |
 | [`applications/LED_Blink_XCP`](applications/LED_Blink_XCP) | blink rates and waves that an XCP master sets, also on CAN | |
-| [`applications/Full_Board_Demo`](applications/Full_Board_Demo) | both LEDs, button, potentiometer, serial port, temperature and all three CPUs, on CAN and XCP | |
+| [`applications/Full_Board_Demo`](applications/Full_Board_Demo) | both LEDs, button, potentiometer, serial port, temperature, EEPROM and all three CPUs, on CAN and XCP | |
 
 `SPI_Loopback` needs these wires between the Arduino header and the mikroBUS socket:
 
@@ -45,15 +45,24 @@ The serial port has 115200 bit/s.
 | LED2 | is switched by BUTTON1, by a CAN frame, over XCP, or by the key `t` on the serial port |
 | LED3 | is the reset lamp. The chip drives it, not the program |
 | Serial port | a line with all values every second |
+| EEPROM | holds the address of the board (EUI-48), the number of starts, and the settings of LED1 and the wave. The key `s` or XCP stores the settings, and the next start has them again |
 | CPU1, CPU2 | a sine wave, whose frequency is an XCP parameter, and a filter for the potentiometer |
-| CAN | `Inputs` (0x150) every 10 ms, `Health` (0x151) every 100 ms, `Command` (0x152) from outside |
-| XCP | eleven measurements and four parameters |
+| CAN | `Inputs` (0x150) every 10 ms, `Health` (0x151) every 100 ms, `Board` (0x153) every second, `Command` (0x152) from outside |
+| XCP | fifteen measurements and five parameters |
 
 ```sh
 make -C examples/KIT_A2G_TC375_LITE/applications/Full_Board_Demo -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
 # LED2 off, and LED1 fixed at 25 %
 tricore-sim run target/examples/gcc/Full_Board_Demo.elf --can-rate 500k --set POT=1.65V --press BUTTON1@300ms --can-send 152#0101FA00@600ms --time 1100ms
 ```
+
+The settings survive a reset. Here LED1 is fixed at 25 %, stored, and has 25 % again after the reset:
+
+```sh
+tricore-sim run target/examples/gcc/Full_Board_Demo.elf --can-rate 500k --can-send 152#0001FA00@100ms --uart-in s@150ms --press RESET@300ms..310ms --time 400ms
+```
+
+In the simulator, each run begins with a new EEPROM and the address 00-04-A3-12-34-56, the example of its data sheet. A real board has its own.
 
 ## Build and test
 
@@ -86,7 +95,7 @@ xcp-client --a2l target/examples/gcc/LED_Blink_XCP.a2l --transport socketcan --t
 
 ## Not covered
 
-- Ethernet and the I2C EEPROM: tricore-sim has no model of them, so an example could not be tested.
+- Ethernet: tricore-sim has no model of it, so an example could not be tested.
 - LIN: the board has no LIN transceiver.
 
 ## Add an example
