@@ -1,0 +1,66 @@
+# The program without an XCP master: the LEDs at X2 count in steps of 500 ms, and the potentiometer is on CAN.
+# sil_test.py in the folder of the example tests the parameters, and the counter over two periods of 32 s.
+firmware = "../shared/basics/Blink6/Blink6_TC375.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "4300ms"
+can = "500k"
+
+[[step]]
+set = "POT"
+to = "0V"
+
+[[step]]
+at = "45ms"
+set = "POT"
+to = "1.65V"
+
+[[step]]
+at = "75ms"
+set = "POT"
+to = "3.3V"
+
+# The raw result in two bytes, lowest byte first: 0, 2048 and 4095.
+[[expect]]
+can = "4F0#0000"
+
+[[expect]]
+can = "4F0#0008"
+
+[[expect]]
+can = "4F0#FF0F"
+
+[[expect]]
+pad = "P33.0"
+from = "100ms"
+to = "4200ms"
+frequency = "1Hz"
+duty = 50.0
+tolerance = 0.1
+
+# After 4 s the counter is at 8, which is the LED at X2.34 alone.
+[[expect]]
+pad = "P33.0"
+level = "low"
+
+[[expect]]
+pad = "P33.2"
+level = "low"
+
+[[expect]]
+pad = "P33.4"
+level = "low"
+
+[[expect]]
+pad = "P33.6"
+level = "high"
+
+[[expect]]
+pad = "P33.8"
+level = "low"
+
+[[expect]]
+pad = "P33.10"
+level = "low"
+
+[[expect]]
+traps = 0
