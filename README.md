@@ -49,7 +49,7 @@ Rust 1.90 or later is required. `make deb` and `make win` build packages, see [M
 
 Boards: `KIT_A2G_TC375_LITE` (default), `KIT_A2G_TC334_LITE`, `KIT_A2G_TC397_TFT` and `ShieldBuddy_TC375`. `--device TC37x --package LQFP176` takes a bare device instead.
 
-Modeled peripherals: ports, SCU with clocks, watchdogs and external requests, STM, interrupt router, DMA, ASCLIN, QSPI, MCMCAN, CCU6, GPT12, GTM (TOM, ATOM, TIM), EVADC, SMU, MTU, FCE and flash programming. Many are partial: `tricore-sim capabilities --limits` says where.
+Modeled peripherals: ports, SCU with clocks, watchdogs and external requests, STM, interrupt router, DMA, ASCLIN, QSPI, I2C, MCMCAN, CCU6, GPT12, GTM (TOM, ATOM, TIM), EVADC, SMU, MTU, FCE and flash programming. Many are partial: `tricore-sim capabilities --limits` says where.
 
 Firmware that uses something without a model stops with exit status 4 and the name of the register. It does not run on with a wrong value, unless `--allow-unsupported` is given.
 
@@ -158,9 +158,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 - A few undefined or contradictory cases of the manual stop as unsupported, such as `SWAP.W` with `[P+i]`.
 
 **Peripherals**
-- No model: HSM, standby controller, Ethernet, EDSADC, FlexRay, MSC, I2C, SENT, PSI5, HSSL, sleep and standby.
+- No model: HSM, standby controller, Ethernet, EDSADC, FlexRay, MSC, SENT, PSI5, HSSL, sleep and standby.
 - GTM has no ARU, BRC, MCS, FIFO, DPLL, SPE, CMP or MON.
 - MCMCAN has no TTCAN.
+- I2C works as a master up to 400 kbit/s. There is no slave and no high speed mode. Of the I2C parts on the boards, only the EEPROM 24AA02E48 of the TC375 Lite Kit has a model. It keeps its content over a reset, but not after the end of a run.
 - SMU: no alarms from external requests, ENDINIT time-outs or SRI bus errors. Flash ECC errors are not recorded. The time from a watchdog overflow to the reset is an assumption.
 - A DMA write to a protected register is refused, even when the global ENDINIT is open.
 - An analog input that nothing drives converts to 0.
