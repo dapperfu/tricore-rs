@@ -22,6 +22,7 @@ The picture stands upright, with the potentiometer, the buttons, LED1, LED2 and 
 | Part | In the window |
 |---|---|
 | LED1 (P00.5), LED2 (P00.6), LED3 (ESR0) | On the picture, as bright as the share of time in which they are lit. Point at one to read it |
+| LEDs at X2.28 to X2.38 (P33.0 to P33.10) | On the pins, for `Blink6`. They are plugged in and not part of the kit. Each lights while its pad drives high |
 | LED4 (+3.3 V) | Lit while the simulation has power |
 | BUTTON1 (P00.7) | Hold the mouse on the picture, or use the switch above it, which stays pressed |
 | RESET (/PORST) | The same. The chip stands still until you let go, and virtual time goes on |
@@ -39,6 +40,7 @@ A click counts as at least 50 ms of virtual time, so that firmware with a filter
 | File | What to see |
 |---|---|
 | `programs/Hello_World.elf` | LED1 blinks, and LED2 is on while BUTTON1 is pressed |
+| `programs/Blink6.elf` | Six LEDs at X2 count in binary. XCP sets the frequency, the duty cycle and the switch of each |
 | `programs/Buttons_Pot_CAN.elf` | The potentiometer dims LED1, BUTTON1 switches LED2, and all of it is on CAN |
 | `programs/LED_Blink_XCP.elf` | Waves to measure, and rates of the LEDs to calibrate over XCP |
 
