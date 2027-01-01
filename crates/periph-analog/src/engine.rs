@@ -148,8 +148,8 @@ impl Evadc {
                     group.awake = Awake::No;
                 }
                 (0, _) => self.wake(index, WAKE_SLOW, ctx),
-                (1, _) if group.awake != Awake::Yes => self.wake(index, WAKE_SLOW, ctx),
-                (2, _) if group.awake != Awake::Yes => self.wake(index, WAKE_FAST, ctx),
+                (1, 3) if group.awake != Awake::Yes => self.wake(index, WAKE_SLOW, ctx),
+                (2, 3) if group.awake != Awake::Yes => self.wake(index, WAKE_FAST, ctx),
                 _ => {}
             }
         }
