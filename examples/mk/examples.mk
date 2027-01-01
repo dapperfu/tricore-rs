@@ -42,10 +42,11 @@ $(foreach d,$(DEVICES),\
 BlinkyLed_TC39x.library := BlinkyLed_TC39x
 BlinkyLed_TC39x.folders := $(BLINKY)
 
-heartbeat.library := can
-heartbeat.folders := can/heartbeat can/common
-heartbeat.dbc := can/heartbeat/heartbeat.dbc
-
-heartbeat_fd.library := can
-heartbeat_fd.folders := can/heartbeat_fd can/common
-heartbeat_fd.dbc := can/heartbeat_fd/heartbeat_fd.dbc
+# Both heartbeats also speak XCP, with the server of the kit examples.
+HEARTBEATS := heartbeat heartbeat_fd
+$(foreach e,$(HEARTBEATS),\
+    $(eval $(e).library := can)\
+    $(eval $(e).folders := can/$(e) can/common $(KIT)/common/xcp)\
+    $(eval $(e).dbc := can/$(e)/$(e).dbc)\
+    $(eval $(e).a2l := can/$(e)/$(e).a2l)\
+    $(eval $(e).xcp_test := can/$(e)/sil_test.py))

@@ -5,16 +5,21 @@
  * the next Status frame returns its two tokens. heartbeat_fd.dbc describes both frames. CPU1 and
  * CPU2 run the code of the iLLD base framework.
  *
+ * An XCP master reads the values and sets the period of the Status frame, see heartbeat_fd.a2l.
+ *
  * Part of tricore-rs, see LICENSE.
  *
  * Requirements: None
  * Plans: 34@plans/20270101_023010_examples-gcc-socketcan-dbc.md
+ * Plans: 35@plans/20270101_150600_full-board-demo.md
  */
 #include "Board.h"
+#include "BoardXcp.h"
 #include "IfxCpu.h"
 #include "IfxCpu_Irq.h"
 #include "IfxScuWdt.h"
 #include "IfxStm.h"
+#include "KitXcp.h"
 #include "Signal.h"
 #include "heartbeat_fd_dbc.h"
 
@@ -27,13 +32,29 @@
 /* The driver copies as many words as the length code of a received frame stands for, up to 64 bytes. */
 #define MAX_DATA_WORDS 16
 
+#define XCP_EVENT_MS 10
+
+/* Limits of statusPeriodMs. */
+#define MIN_PERIOD_MS 10
+#define MAX_PERIOD_MS 10000
+
 /* CPU1 and CPU2 wait for it. */
 IFX_ALIGN(4) IfxCpu_syncEvent cpuSyncEvent = 0;
 
+/* Parameter. An XCP master may change it at any time, and a reset restores it. */
+volatile uint32 statusPeriodMs = STATUS_CYCLE_MS;
+
+/* Values for the XCP master. */
+volatile uint8  statusCounter;
+volatile uint8  commandCounter;
+volatile uint32 uptimeMs;
+volatile uint8  led1;
+volatile uint8  led2;
+volatile uint8  button1;
+volatile uint32 tokenA;
+volatile uint32 tokenB;
+
 static IfxCan_Can_Node node;
-static volatile uint8  commandCounter;
-static volatile uint32 tokenA;
-static volatile uint32 tokenB;
 
 static void switchLed2(uint32 request)
 {
@@ -111,13 +132,12 @@ static void initCan(void)
 
     config.txConfig.txBufferDataFieldSize = IfxCan_DataFieldSize_20;
 
-    config.rxConfig.rxMode               = IfxCan_RxMode_fifo0;
+    BoardXcp_configure(&config);
     config.rxConfig.rxFifo0Size          = RECEIVE_FIFO_SIZE;
     config.rxConfig.rxFifo0DataFieldSize = IfxCan_DataFieldSize_12;
 
     /* Without "both", extended frames would keep the reset value: accept all into FIFO 0. */
     config.filterConfig.messageIdLength                   = IfxCan_MessageIdLength_both;
-    config.filterConfig.standardListSize                  = 1;
     config.filterConfig.standardFilterForNonMatchingFrames = IfxCan_NonMatchingFrame_reject;
     config.filterConfig.extendedFilterForNonMatchingFrames = IfxCan_NonMatchingFrame_reject;
     config.filterConfig.rejectRemoteFramesWithStandardId  = TRUE;
@@ -130,6 +150,7 @@ static void initCan(void)
 
     IfxCan_Can_initNode(&node, &config);
     initFilter();
+    BoardXcp_start(&node);
     Board_wakeTransceiver();
 }
 
@@ -141,7 +162,6 @@ static uint32 uptime(void)
 
 static void sendStatus(void)
 {
-    static uint8   counter;
     uint32         data[STATUS_WORDS] = {0};
     IfxCan_Message message;
     Ifx_CAN_N_ECR  errors;
@@ -149,7 +169,7 @@ static void sendStatus(void)
 
     errors.U = node.node->ECR.U;
 
-    Signal_set(data, STATUS_COUNTER, counter++);
+    Signal_set(data, STATUS_COUNTER, statusCounter++);
     Signal_set(data, STATUS_LED1, Board_isLedOn(Board_Led_1));
     Signal_set(data, STATUS_LED2, Board_isLedOn(Board_Led_2));
     Signal_set(data, STATUS_BUTTON1, Board_isButtonPressed());
@@ -179,6 +199,23 @@ static void sendStatus(void)
     }
 }
 
+static void updateValues(void)
+{
+    uptimeMs = uptime();
+    led1     = Board_isLedOn(Board_Led_1);
+    led2     = Board_isLedOn(Board_Led_2);
+    button1  = Board_isButtonPressed();
+}
+
+static uint32 statusPeriodTicks(uint32 ticksPerMs)
+{
+    uint32 period = statusPeriodMs;
+
+    period = period < MIN_PERIOD_MS ? MIN_PERIOD_MS : period;
+    period = period > MAX_PERIOD_MS ? MAX_PERIOD_MS : period;
+    return period * ticksPerMs;
+}
+
 void core0_main(void)
 {
     IfxCpu_enableInterrupts();
@@ -190,16 +227,27 @@ void core0_main(void)
     Board_init();
     initCan();
 
-    uint32 period = IfxStm_getTicksFromMilliseconds(&MODULE_STM0, STATUS_CYCLE_MS);
-    uint64 due    = IfxStm_get(&MODULE_STM0);
+    uint32 ticksPerMs = (uint32)IfxStm_getTicksFromMilliseconds(&MODULE_STM0, 1);
+    uint64 statusDue  = IfxStm_get(&MODULE_STM0);
+    uint64 eventDue   = statusDue;
 
     while (1)
     {
-        if (IfxStm_get(&MODULE_STM0) >= due)
+        /* One time for both, so that a sample always follows the Status frame of the same instant. */
+        uint64 now = IfxStm_get(&MODULE_STM0);
+
+        BoardXcp_poll();
+        if (now >= statusDue)
         {
-            due += period;
+            statusDue += statusPeriodTicks(ticksPerMs);
             Board_toggleLed(Board_Led_1);
             sendStatus();
+        }
+        if (now >= eventDue)
+        {
+            eventDue += XCP_EVENT_MS * ticksPerMs;
+            updateValues();
+            KitXcp_event10ms();
         }
     }
 }
