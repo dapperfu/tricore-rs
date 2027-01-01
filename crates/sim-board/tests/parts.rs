@@ -180,3 +180,109 @@ fn can_networks_are_apart() {
     assert!(!b.trace().wave("P14.1").unwrap().changes.is_empty());
     assert!(b.trace().wave("P20.7").unwrap().changes.is_empty());
 }
+
+/// A master on the two lines of the EEPROM, made of stimuli.
+///
+/// Requirements: None
+/// Plans: 37@plans/20270101_151936_i2c-eeprom.md
+struct Wires(Board);
+
+impl Wires {
+    fn put(&mut self, pad: &str, high: bool) {
+        // Open drain: the resistors of the board make the high level.
+        let value = if high { Stimulus::Open } else { Stimulus::Low };
+        set(&mut self.0, pad, value);
+        pass(&mut self.0, US);
+    }
+    fn scl(&mut self, high: bool) {
+        self.put("P13.1", high);
+    }
+    fn sda(&mut self, high: bool) {
+        self.put("P13.2", high);
+    }
+    fn start(&mut self) {
+        self.sda(true);
+        self.scl(true);
+        self.sda(false);
+        self.scl(false);
+    }
+    fn stop(&mut self) {
+        self.sda(false);
+        self.scl(true);
+        self.sda(true);
+    }
+    fn bit(&mut self, high: bool) -> bool {
+        self.sda(high);
+        self.scl(true);
+        let level = level(&self.0, "P13.2") == Level::High;
+        self.scl(false);
+        level
+    }
+    /// Returns whether the part acknowledges.
+    fn send(&mut self, byte: u8) -> bool {
+        (0..8).rev().for_each(|n| {
+            self.bit(byte >> n & 1 != 0);
+        });
+        !self.bit(true)
+    }
+    fn write(&mut self, bytes: &[u8]) -> bool {
+        self.start();
+        let all = bytes.iter().all(|b| self.send(*b));
+        self.stop();
+        all
+    }
+    fn read(&mut self, address: u8, count: usize) -> Vec<u8> {
+        self.start();
+        assert!(self.send(0xA0) && self.send(address));
+        self.start();
+        assert!(self.send(0xA1));
+        let byte = |w: &mut Self, last| {
+            let byte = (0..8).fold(0, |b, _| b << 1 | u8::from(w.bit(true)));
+            w.bit(last);
+            byte
+        };
+        let bytes = (1..=count).map(|n| byte(self, n == count)).collect();
+        self.stop();
+        bytes
+    }
+}
+
+#[test]
+fn the_eeprom_keeps_pages_and_has_an_address() {
+    let mut w = Wires(held(BoardOptions::default()));
+    assert_eq!(level(&w.0, "P13.1"), Level::High);
+    assert_eq!(w.read(0xFA, 6), [0x00, 0x04, 0xA3, 0x12, 0x34, 0x56]);
+    // The fourth byte is past the end of the page and lands at its beginning.
+    assert!(w.write(&[0xA0, 0x15, 1, 2, 3, 4]));
+    assert!(!w.write(&[0xA0]), "the write cycle runs");
+    pass(&mut w.0, 5000 * US);
+    assert!(w.write(&[0xA0]));
+    assert_eq!(w.read(0x10, 8), [4, 0xFF, 0xFF, 0xFF, 0xFF, 1, 2, 3]);
+    // Reading goes on at the beginning of the memory.
+    assert_eq!(w.read(0xFF, 2), [0x56, 0xFF]);
+
+    // The upper half does not change.
+    assert!(w.write(&[0xA0, 0xFA, 9]));
+    assert_eq!(w.read(0xFA, 1), [0]);
+    // Another device is meant.
+    assert!(!w.write(&[0x90]));
+    // A repeated start instead of a stop condition drops the data.
+    w.start();
+    assert!([0xA0, 0x00, 7].into_iter().all(|b| w.send(b)));
+    assert_eq!(w.read(0x00, 1), [0xFF]);
+
+    w.0.apply(&Action::Release("RESET".into())).unwrap();
+    assert_eq!(w.0.eeprom("EEPROM").unwrap().memory()[0x15], 1);
+}
+
+#[test]
+fn without_the_eeprom_the_lines_stay_high() {
+    let options = BoardOptions {
+        unplugged: vec!["EEPROM".into()],
+        ..BoardOptions::default()
+    };
+    let mut w = Wires(held(options));
+    assert_eq!(level(&w.0, "P13.2"), Level::High);
+    assert!(!w.write(&[0xA0]));
+    assert!(w.0.eeprom("EEPROM").is_none());
+}

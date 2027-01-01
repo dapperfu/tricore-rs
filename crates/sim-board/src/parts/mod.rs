@@ -1,10 +1,12 @@
 //! Parts outside the chip that react to levels or act on their own.
 
 mod can;
+mod eeprom;
 mod serial;
 mod spi;
 
 pub use can::{CanBus, CanEntry, CanNode};
+pub use eeprom::Eeprom;
 pub use serial::{Received, Terminal};
 pub use spi::SpiDevice;
 
@@ -44,6 +46,7 @@ pub(crate) enum AnyPart {
     Terminal(Box<Terminal>),
     Can(Box<CanBus>),
     Spi(SpiDevice),
+    Eeprom(Eeprom),
 }
 
 impl AnyPart {
@@ -52,6 +55,7 @@ impl AnyPart {
             AnyPart::Terminal(p) => p.as_ref(),
             AnyPart::Can(p) => p.as_ref(),
             AnyPart::Spi(p) => p,
+            AnyPart::Eeprom(p) => p,
         }
     }
     pub fn get_mut(&mut self) -> &mut dyn Part {
@@ -59,6 +63,7 @@ impl AnyPart {
             AnyPart::Terminal(p) => p.as_mut(),
             AnyPart::Can(p) => p.as_mut(),
             AnyPart::Spi(p) => p,
+            AnyPart::Eeprom(p) => p,
         }
     }
 }

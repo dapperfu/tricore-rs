@@ -18,7 +18,7 @@ mod wave;
 pub use action::{Action, PadFault, Stimulus, frame_text, parse_bytes, parse_frame};
 pub use board::{Board, BoardOptions, CAN_NETWORK, CanPads, LedState, LedStatus};
 pub use names::{labels, resolve};
-pub use parts::{CanBus, CanEntry, CanNode, Received, SpiDevice, Terminal};
+pub use parts::{CanBus, CanEntry, CanNode, Eeprom, Received, SpiDevice, Terminal};
 pub use periph_can::{CanFormat, CanFrame, fd_len};
 pub use table::{PadMode, PadRow};
 pub use vcd::to_vcd;

@@ -2,7 +2,7 @@
 
 use crate::action::{Action, PadFault, Stimulus};
 use crate::names;
-use crate::parts::{AnyPart, CanBus, CanNode, SpiDevice, Terminal, digital};
+use crate::parts::{AnyPart, CanBus, CanNode, Eeprom, SpiDevice, Terminal, digital};
 use crate::quantity;
 use crate::state::{Listener, Pin, Slot, State, Tap};
 use crate::wave::{Trace, Wave};
@@ -182,6 +182,7 @@ impl Board {
         let baud = Rate::hz(options.baud).ok_or("the baud rate is 0")?;
         let mut terminals = Vec::new();
         let mut networks: BTreeMap<String, Vec<(String, String, Option<String>)>> = BTreeMap::new();
+        let mut eeproms = Vec::new();
         if let Some(board) = self.definition {
             let parts = board.component.iter().map(|c| &c.name);
             let parts: Vec<_> = parts
@@ -191,6 +192,18 @@ impl Board {
                 return Err(format!("{} has no part `{name}` to unplug", board.name));
             }
             let fitted = board.component.iter().filter(|c| c.fitted);
+            for c in fitted.clone() {
+                let pads = (c.signals.get("SCL"), c.signals.get("SDA"));
+                if let (Some(Eeprom::PART), (Some(scl), Some(sda))) = (c.part.as_deref(), pads) {
+                    // The resistors belong to the board and stay when the part is unplugged.
+                    for pad in [scl, sda] {
+                        self.source(&format!("pull-up on {pad}"), pad, Drive::resistor(true))?;
+                    }
+                    if !options.unplugged.contains(&c.name) {
+                        eeproms.push((c.name.clone(), scl.clone(), sda.clone()));
+                    }
+                }
+            }
             for c in fitted.filter(|c| !options.unplugged.contains(&c.name)) {
                 let pad = |start: &str| {
                     let mut pads = c.signals.iter().filter(|(s, _)| s.starts_with(start));
@@ -232,6 +245,10 @@ impl Board {
             let part = AnyPart::Terminal(Box::new(Terminal::new(baud)));
             let pins = [(Terminal::FROM_CHIP, tx), (Terminal::TO_CHIP, rx)];
             self.place(&name, part, &pins)?;
+        }
+        for (name, scl, sda) in eeproms {
+            let pins = [(Eeprom::CLOCK, scl), (Eeprom::DATA, sda)];
+            self.place(&name, AnyPart::Eeprom(Eeprom::new()), &pins)?;
         }
         for (network, transceivers) in networks {
             let standby: Vec<bool> = transceivers.iter().map(|t| t.2.is_some()).collect();
@@ -754,6 +771,14 @@ impl Board {
     pub fn spi(&self, name: &str) -> Option<&SpiDevice> {
         self.state.slots.iter().find_map(|s| match &s.part {
             AnyPart::Spi(device) if s.name == name => Some(device),
+            _ => None,
+        })
+    }
+
+    /// An EEPROM by the name that the board gives it.
+    pub fn eeprom(&self, name: &str) -> Option<&Eeprom> {
+        self.state.slots.iter().find_map(|s| match &s.part {
+            AnyPart::Eeprom(eeprom) if s.name == name => Some(eeprom),
             _ => None,
         })
     }
