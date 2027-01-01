@@ -26,7 +26,7 @@ pub struct GroupConfig {
 /// compare channels and the synchronization table differ.
 /// Assumptions: VAGND is 0 V. All groups share one VAREF.
 /// Requirements: None
-/// Reference: TC33x, TC37x and TC39x User's Manual appendix, chapter EVADC, tables of the
+/// Reference: TC33x, TC36x, TC37x, TC38x and TC39x User's Manual appendix, chapter EVADC, tables of the
 /// converter configuration and of the synchronization groups
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EvadcConfig {
@@ -81,6 +81,12 @@ impl EvadcConfig {
         let secondary = (8..12).map(|g| group(g, 16, &[8, 9, 10, 11], 0));
         Self::new(primary.chain(secondary).collect(), 4, reference, supply)
     }
+    /// Groups 0 to 3, 8 and 9, two fast compare channels.
+    pub fn tc36x(reference: i64, supply: i64) -> Self {
+        let primary = (0..4).map(|g| group(g, 8, &[0, 1, 2, 3], if g == 0 { 0xF0 } else { 0 }));
+        let secondary = (8..10).map(|g| group(g, 16, &[8, 9], 0));
+        Self::new(primary.chain(secondary).collect(), 2, reference, supply)
+    }
     /// Groups 0, 1, 8 and 9, which form one synchronization group. No fast compare channel.
     ///
     /// The order of CI1 to CI3 is the table of the manual: for the secondary groups the other
@@ -94,13 +100,20 @@ impl EvadcConfig {
         ];
         Self::new(groups, 0, reference, supply)
     }
+    /// Groups 0 to 11, four fast compare channels.
+    pub fn tc38x(reference: i64, supply: i64) -> Self {
+        Self::all_groups(4, reference, supply)
+    }
     /// Groups 0 to 11, eight fast compare channels.
     pub fn tc39x(reference: i64, supply: i64) -> Self {
+        Self::all_groups(8, reference, supply)
+    }
+    fn all_groups(fast_compare: u8, reference: i64, supply: i64) -> Self {
         let groups = (0..12).map(|g| match g {
             0..4 => group(g, 8, &[0, 1, 2, 3], if g == 0 { 0xF0 } else { 0 }),
             4..8 => group(g, 8, &[4, 5, 6, 7], if g == 4 { 0x08 } else { 0 }),
             _ => group(g, 16, &[8, 9, 10, 11], 0),
         });
-        Self::new(groups.collect(), 8, reference, supply)
+        Self::new(groups.collect(), fast_compare, reference, supply)
     }
 }
