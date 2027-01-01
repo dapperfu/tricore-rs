@@ -381,37 +381,38 @@ impl Board {
         observer: &mut dyn Observer,
     ) -> Result<Stop, String> {
         loop {
-            self.settle(observer)?;
+            if let Some(stop) = self.settle(observer)? {
+                return Ok(stop);
+            }
             if self.now() >= limit {
                 return Ok(Stop::Limit);
             }
             let next = self.state.next_event();
             let until = next.map_or(limit, |at| at.min(limit));
             let (stop, answer) = self.slice(observer, until, |mcu, l| mcu.run_until(until, l));
-            let goes_on = match stop {
-                Stop::Limit => until < limit,
+            match stop {
+                Stop::Limit => {}
+                Stop::Requested if answer => {}
                 // Something outside can wake the chip.
-                Stop::Idle => until < limit && self.now() >= until,
-                Stop::Requested => answer,
-                _ => false,
-            };
-            if !goes_on {
-                self.settle(observer)?;
-                return Ok(stop);
+                Stop::Idle if until < limit && self.now() >= until => {}
+                Stop::Idle => return Ok(self.settle(observer)?.unwrap_or(stop)),
+                _ => return Ok(stop),
             }
         }
     }
 
     /// One instruction of one core. The others keep up, and so do the parts.
     pub fn step(&mut self, core: usize, observer: &mut dyn Observer) -> Result<Stop, String> {
-        self.settle(observer)?;
-        let (stop, answer) = self.slice(observer, SimTime::MAX, |mcu, l| mcu.step(core, l));
-        self.settle(observer)?;
-        // An answer of a part is no reason to stop.
-        Ok(match stop {
-            Stop::Requested if answer => Stop::Stepped,
-            stop => stop,
-        })
+        loop {
+            if let Some(stop) = self.settle(observer)? {
+                return Ok(stop);
+            }
+            let (stop, answer) = self.slice(observer, SimTime::MAX, |mcu, l| mcu.step(core, l));
+            // The answer of a part comes before the instruction.
+            if stop != Stop::Requested || !answer {
+                return Ok(stop);
+            }
+        }
     }
 
     /// Returns why the device stopped, and whether only a part wanted it.
@@ -434,23 +435,36 @@ impl Board {
         (stop, answer)
     }
 
-    /// Does everything that is due now, until no part changes a level any more.
-    fn settle(&mut self, observer: &mut dyn Observer) -> Result<(), String> {
+    /// Does everything that is due now, until no part changes a level any more. Returns a reason
+    /// of the device or of the user to stop.
+    ///
+    /// Purpose: Bring the parts up to date with the device.
+    /// Rationale: A change from outside is known to the device at once, but it reports the change
+    /// in its next run. That report is the only way to the parts, so they see each level once and
+    /// in order. A run up to the present time delivers it.
+    fn settle(&mut self, observer: &mut dyn Observer) -> Result<Option<Stop>, String> {
         for _ in 0..MAX_ROUNDS {
             let now = self.now();
             while self.state.schedule.first().is_some_and(|s| s.0 <= now) {
                 let (at, action) = self.state.schedule.remove(0);
-                self.perform(&action)
+                self.apply(&action)
                     .map_err(|e| format!("at {}: {e}", quantity::time(at)))?;
             }
-            self.sync(observer);
+            let (stop, answer) = self.slice(observer, now, |mcu, l| mcu.run_until(now, l));
+            let complete = matches!(stop, Stop::Limit | Stop::Idle);
+            if !complete && !answer {
+                return Ok(Some(stop));
+            }
             for slot in &mut self.state.slots {
                 slot.part.get_mut().advance(now);
             }
             let slots = self.state.slots.iter();
             let drives: Vec<_> = slots.flat_map(Slot::changed).collect();
             if drives.is_empty() {
-                return Ok(());
+                if complete {
+                    return Ok(None);
+                }
+                continue;
             }
             self.change(|f, now| {
                 let update = f.nets_mut().set_drives(now, &drives)?;
@@ -459,23 +473,6 @@ impl Board {
             self.state.slots.iter_mut().for_each(Slot::applied);
         }
         Err("the parts on the board change their levels without end".to_owned())
-    }
-
-    /// Shows every net that changed outside of a run, for example by a stimulus.
-    fn sync(&mut self, observer: &mut dyn Observer) {
-        let now = self.now();
-        let graph = self.mcu.fabric().nets();
-        let taps = self.state.taps.iter();
-        let changed: Vec<_> = taps
-            .filter_map(|(name, tap)| {
-                let state = graph.net_state(graph.net_id(name)?)?;
-                (state != tap.seen).then(|| (name.clone(), state))
-            })
-            .collect();
-        for (net, state) in changed {
-            self.state.net_changed(now, &net, state);
-            observer.net_change(now, &net, state);
-        }
     }
 
     /// Does something at a time during a later run. Names are checked now.
@@ -510,15 +507,9 @@ impl Board {
         Ok(())
     }
 
-    /// Does something now.
+    /// Does something now. Levels change at once. Parts, recordings and observers see it at the
+    /// beginning of the next run, which has the same time.
     pub fn apply(&mut self, action: &Action) -> Result<(), String> {
-        self.perform(action)?;
-        // Parts and recordings see it now, not with the next run.
-        self.sync(&mut Silent);
-        Ok(())
-    }
-
-    fn perform(&mut self, action: &Action) -> Result<(), String> {
         let now = self.now();
         match action {
             Action::Press(name) => self.move_button(name, true)?,
@@ -734,6 +725,8 @@ impl Board {
         for (number, pad) in numbers.into_iter().zip(pads) {
             pins.push((number, self.resolve(pad)?));
         }
+        // Earlier changes that wait for the next run do not concern this device.
+        self.settle(&mut Silent)?;
         let mut device = SpiDevice::new(format);
         device.answer(answers);
         self.place(name, AnyPart::Spi(device), &pins)
