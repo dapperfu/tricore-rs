@@ -24,6 +24,7 @@ $(eval $(call kit_example,timers/GTM_PWM_Pot,board idle pot pwm))
 $(eval $(call kit_example,timers/GTM_PWM_Measure,board idle))
 $(eval $(call kit_example,timers/GPT12_Timer_Interrupt,board idle))
 $(eval $(call kit_example,communication/UART_Shell,board idle uart pot))
+$(eval $(call kit_example,communication/SPI_Loopback,board idle))
 
 # Examples with XCP have a DBC file, an A2L file and a test that speaks XCP.
 KIT_XCP :=
