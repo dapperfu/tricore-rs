@@ -4,6 +4,7 @@ Firmware for tricore-sim and for SIL tests. Everything is built from source, out
 
 - `illd_release_tc3x` is the iLLD 1.23.0 release of Infineon as a submodule. It is never changed.
 - `can` has two examples of this project on top of iLLD.
+- `KIT_A2G_TC375_LITE` has fourteen examples for the AURIX TC375 Lite Kit, from LEDs to XCP. [Its README](KIT_A2G_TC375_LITE/README.md) lists them.
 - `mk` has the build: the toolchain, the devices of iLLD, the list of examples and the rules.
 
 ## Build
@@ -19,10 +20,10 @@ make -C examples -j4 all TRICORE_GCC=/path/to/bin/tricore-elf-
 |---|---|
 | `all` | everything below |
 | `illd` | `target/examples/gcc/lib/DEVICE/libilld.a` with every iLLD module, for each of the eight devices |
-| `examples` | all ELF files, `target/examples/gcc/NAME.elf` |
+| `examples` | all ELF files, `target/examples/gcc/NAME.elf`, and the A2L files with addresses |
 | `NAME` | one ELF file, for example `make -C examples heartbeat` |
 | `check` | the check for description files and its tests. It needs no compiler for TriCore |
-| `test` | runs the ELF files on tricore-sim and compares them with `scenarios` |
+| `test` | runs the ELF files on tricore-sim and compares them with `scenarios`, and tests those with XCP over XCP |
 | `list`, `clean`, `help` | |
 
 Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHAIN=NAME`. It sets the tools, the flags and the linker script.
@@ -42,6 +43,8 @@ Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHA
 | `BlinkyLed_TC39x` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
 | `heartbeat` | TC37x | `KIT_A2G_TC375_LITE` | `can/heartbeat/heartbeat.dbc` |
 | `heartbeat_fd` | TC37x | `KIT_A2G_TC375_LITE` | `can/heartbeat_fd/heartbeat_fd.dbc` |
+| `Buttons_Pot_CAN`, `LED_Blink_XCP` | TC37x | `KIT_A2G_TC375_LITE` | `NAME.dbc` and `NAME.a2l` in `KIT_A2G_TC375_LITE/applications/NAME` |
+| the other twelve of `KIT_A2G_TC375_LITE` | TC37x | `KIT_A2G_TC375_LITE` | none needed |
 
 tricore-sim has no model of TC33x ED, TC35x and TC37x ED. Firmware for these three devices builds, but does not run. TC36x and TC38x have a model but no board definition, so `--device` selects them.
 
@@ -99,6 +102,8 @@ For `heartbeat_fd`, use its own DBC file and `cansend vcan0 200##1020000000DF0FE
 Every example that uses a bus has its description next to the source: CAN a `.dbc`, LIN an `.ldf`, XCP or CCP an `.a2l`, FlexRay a FIBEX `.xml` or `.arxml`. `make check` fails when one is missing. It reads the own sources of the examples, not the driver library.
 
 The DBC file is the only place for identifiers, lengths and signal positions. The build makes a C header from it with `tools/dbc_header.py`, so the firmware cannot differ from the database.
+
+The A2L file has the names, types and limits of the values, but no addresses. The build writes the addresses of the ELF file into a copy in `target/examples` with `tools/a2l_addresses.py`. It stops when a name is missing or a type has another size.
 
 ## Add an example
 
