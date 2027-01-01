@@ -11,6 +11,7 @@ const SUPERVISOR: u32 = 2;
 /// described in volume 1, which is not available. They come from knowledge of the architecture.
 ///
 /// Reference: TC1.6.2 architecture manual volume 2, chapter 3.1, the pages of each instruction
+#[inline(always)]
 pub fn execute<E: Env + ?Sized>(
     op: Op,
     o: &Operands,
@@ -129,7 +130,8 @@ fn write<E: Env + ?Sized>(
 /// The manual leaves a load into its own base register with an increment undefined. The
 /// increment wins here.
 /// Reference: TC1.6.2 architecture manual volume 2, pages 3-153 and 3-162
-fn load<E: Env + ?Sized>(
+#[inline(always)]
+pub fn load<E: Env + ?Sized>(
     data: Data,
     mode: Mode,
     o: &Operands,
@@ -142,10 +144,60 @@ fn load<E: Env + ?Sized>(
     if matches!(data, Data::A | Data::Da) {
         writable(regs, o.a)?;
     }
+    let r = usize::from(o.a & 15);
+    if let Some((address, step)) = simple(mode, o, regs) {
+        // The same as below, with a constant width for the memory.
+        match data {
+            Data::W => regs.d[r] = env.read(regs, address, Width::Word)? as u32,
+            Data::A => regs.a[r] = env.read(regs, address, Width::Word)? as u32,
+            Data::B => regs.d[r] = env.read(regs, address, Width::Byte)? as u8 as i8 as u32,
+            Data::H => regs.d[r] = env.read(regs, address, Width::Half)? as u16 as i16 as u32,
+            Data::Bu => regs.d[r] = env.read(regs, address, Width::Byte)? as u32,
+            Data::Hu => regs.d[r] = env.read(regs, address, Width::Half)? as u32,
+            Data::D => {
+                let value = env.read(regs, address, Width::Double)?;
+                regs.set_e(o.a, value);
+            }
+            _ => return load_any(data, mode, o, regs, env),
+        }
+        if let Some(moved) = step {
+            regs.a[usize::from(o.b & 15)] = moved;
+        }
+        return Ok(());
+    }
+    load_any(data, mode, o, regs, env)
+}
+
+/// Purpose: Give the address and the new base register of the modes that need no check. `None`
+/// leaves it to `resolve`.
+/// Requirements: None
+/// Plans: 38@plans/20270101_152202_faster-cpu-execution.md
+#[inline(always)]
+fn simple(mode: Mode, o: &Operands, regs: &Regs) -> Option<(u32, Option<u32>)> {
+    let base = regs.a[usize::from(o.b & 15)];
+    let moved = base.wrapping_add_signed(o.imm);
+    match mode {
+        Mode::Short | Mode::Base | Mode::Register => Some((moved, None)),
+        Mode::PostIncrement | Mode::PostStep if writable(regs, o.b).is_ok() => {
+            Some((base, Some(moved)))
+        }
+        Mode::PreIncrement if writable(regs, o.b).is_ok() => Some((moved, Some(moved))),
+        Mode::Absolute => Some((o.imm as u32, None)),
+        _ => None,
+    }
+}
+
+fn load_any<E: Env + ?Sized>(
+    data: Data,
+    mode: Mode,
+    o: &Operands,
+    regs: &mut Regs,
+    env: &mut E,
+) -> Result<(), Trap> {
+    let r = usize::from(o.a & 15);
     let target = resolve(mode, o, regs)?;
     let value = read(&target, layout(data), regs, env)?;
     let word = value as u32;
-    let r = usize::from(o.a & 15);
     match data {
         Data::B => regs.d[r] = word as u8 as i8 as u32,
         Data::H => regs.d[r] = word as u16 as i16 as u32,
@@ -159,7 +211,8 @@ fn load<E: Env + ?Sized>(
     Ok(())
 }
 
-fn store<E: Env + ?Sized>(
+#[inline(always)]
+pub fn store<E: Env + ?Sized>(
     data: Data,
     mode: Mode,
     o: &Operands,
@@ -169,8 +222,37 @@ fn store<E: Env + ?Sized>(
     if matches!(data, Data::D | Data::Da) {
         even(o.a)?;
     }
-    let target = resolve(mode, o, regs)?;
     let r = usize::from(o.a & 15);
+    if let Some((address, step)) = simple(mode, o, regs) {
+        match data {
+            Data::W => env.write(regs, address, Width::Word, regs.d[r].into())?,
+            Data::A => env.write(regs, address, Width::Word, regs.a[r].into())?,
+            Data::B | Data::Bu => {
+                env.write(regs, address, Width::Byte, u64::from(regs.d[r] & 0xFF))?;
+            }
+            Data::H | Data::Hu => {
+                env.write(regs, address, Width::Half, u64::from(regs.d[r] & 0xFFFF))?;
+            }
+            Data::D => env.write(regs, address, Width::Double, regs.e(o.a))?,
+            _ => return store_any(data, mode, o, regs, env),
+        }
+        if let Some(moved) = step {
+            regs.a[usize::from(o.b & 15)] = moved;
+        }
+        return Ok(());
+    }
+    store_any(data, mode, o, regs, env)
+}
+
+fn store_any<E: Env + ?Sized>(
+    data: Data,
+    mode: Mode,
+    o: &Operands,
+    regs: &mut Regs,
+    env: &mut E,
+) -> Result<(), Trap> {
+    let r = usize::from(o.a & 15);
+    let target = resolve(mode, o, regs)?;
     let value = match data {
         Data::B | Data::Bu => u64::from(regs.d[r] & 0xFF),
         Data::H | Data::Hu => u64::from(regs.d[r] & 0xFFFF),

@@ -65,6 +65,7 @@ pub fn even(register: u8) -> Result<(), Trap> {
 /// Plans: 42@plans/20270101_013114_tricore-emulator-parallel-build.md
 /// Reference: TC1.6.2 architecture manual volume 2, table 17 on page 2-19, and for the index
 /// arithmetic pages 3-153, 3-154, 3-160 and 3-170
+#[inline]
 pub fn resolve(mode: Mode, o: &Operands, regs: &Regs) -> Result<Target, Trap> {
     let base = regs.a[usize::from(o.b & 15)];
     let moved = base.wrapping_add_signed(o.imm);

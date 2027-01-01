@@ -9,5 +9,5 @@ mod op;
 
 pub use decode::decode;
 pub use disasm::disassemble;
-pub use execute::execute;
+pub use execute::{execute, load, store};
 pub use op::{Atomic, Cache, Context, Data, Mode, Op};
