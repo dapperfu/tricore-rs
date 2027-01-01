@@ -41,7 +41,7 @@ pub(crate) trait Part {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(crate) enum AnyPart {
-    Terminal(Terminal),
+    Terminal(Box<Terminal>),
     Can(Box<CanBus>),
     Spi(SpiDevice),
 }
@@ -49,14 +49,14 @@ pub(crate) enum AnyPart {
 impl AnyPart {
     pub fn get(&self) -> &dyn Part {
         match self {
-            AnyPart::Terminal(p) => p,
+            AnyPart::Terminal(p) => p.as_ref(),
             AnyPart::Can(p) => p.as_ref(),
             AnyPart::Spi(p) => p,
         }
     }
     pub fn get_mut(&mut self) -> &mut dyn Part {
         match self {
-            AnyPart::Terminal(p) => p,
+            AnyPart::Terminal(p) => p.as_mut(),
             AnyPart::Can(p) => p.as_mut(),
             AnyPart::Spi(p) => p,
         }

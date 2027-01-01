@@ -217,7 +217,7 @@ impl Board {
             transceivers.push((self.resolve(tx)?, self.resolve(rx)?, None));
         }
         for (name, tx, rx) in terminals {
-            let part = AnyPart::Terminal(Terminal::new(baud));
+            let part = AnyPart::Terminal(Box::new(Terminal::new(baud)));
             let pins = [(Terminal::FROM_CHIP, tx), (Terminal::TO_CHIP, rx)];
             self.place(&name, part, &pins)?;
         }
@@ -669,14 +669,14 @@ impl Board {
     /// The terminal that [`Action::Uart`] types into: the last one that was added.
     pub fn terminal(&self) -> Option<&Terminal> {
         self.state.slots.iter().rev().find_map(|s| match &s.part {
-            AnyPart::Terminal(t) => Some(t),
+            AnyPart::Terminal(t) => Some(t.as_ref()),
             _ => None,
         })
     }
     fn terminal_mut(&mut self) -> Option<&mut Terminal> {
         let mut slots = self.state.slots.iter_mut().rev();
         slots.find_map(|s| match &mut s.part {
-            AnyPart::Terminal(t) => Some(t),
+            AnyPart::Terminal(t) => Some(t.as_mut()),
             _ => None,
         })
     }
