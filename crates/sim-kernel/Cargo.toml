@@ -1,0 +1,18 @@
+[package]
+name = "sim-kernel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Deterministic virtual time and event scheduling"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true
