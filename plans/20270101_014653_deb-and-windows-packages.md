@@ -30,7 +30,7 @@ The request asked for the result directly, so these are answered with defaults. 
 
 - [x] Save this plan in `plans/`
 - [x] Stop Git from converting line endings, which would mark a Windows checkout dirty
-- [ ] Name packages from Git, with tests for every rule in `packaging.md`
+- [x] Name packages from Git, with tests for every rule in `packaging.md`
 - [ ] Build the .deb
 - [ ] Build the self-extracting .exe
 - [ ] Add the Makefile
