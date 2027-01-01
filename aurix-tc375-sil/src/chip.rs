@@ -82,7 +82,7 @@ impl Lamp {
 /// Rationale: Firmware dims LEDs with a PWM of 1 kHz and more. One look per millisecond would show
 /// a random level, and the eye sees the average.
 /// Requirements: None
-/// Plans: 25@plans/20270101_142045_aurix-tc375-sil-gui.md
+/// Plans: 23@plans/20270101_142045_aurix-tc375-sil-gui.md
 pub struct Lamps {
     lamps: Vec<Lamp>,
     /// Time of the last reading.
