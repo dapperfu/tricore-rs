@@ -63,7 +63,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Save this plan in `plans/`
 - [x] Copy the neutral crates from e200-rs
 - [x] Create the workspace and shared interfaces
-- [ ] Wave 1: isa-alu
+- [x] Wave 1: isa-alu
 - [ ] Wave 1: isa-bits
 - [x] Wave 1: isa-mac
 - [ ] Wave 1: isa-mem
