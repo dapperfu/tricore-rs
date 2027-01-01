@@ -1,0 +1,64 @@
+# One CPU blinks every 50 ms and filters every 5 ms, and goes on with both while a job of 6 ms runs every
+# 10 ms. No call is lost: the last ones of the run are due at 1059 ms and 1096 ms.
+firmware = "../KIT_A2G_TC334_LITE/basics/Task_Scheduler/Task_Scheduler_TC334.elf"
+board = "KIT_A2G_TC334_LITE"
+time = "1100ms"
+
+[[step]]
+set = "POT"
+to = "1.65V"
+
+[[step]]
+at = "300ms"
+press = "BUTTON1"
+
+[[step]]
+at = "400ms"
+release = "BUTTON1"
+
+[[step]]
+at = "700ms"
+press = "BUTTON1"
+
+[[expect]]
+at = "290ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "650ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+at = "650ms"
+symbol = "loadPercent"
+value = 60
+
+[[expect]]
+led = "LED2"
+state = "off"
+
+[[expect]]
+pad = "P00.5"
+from = "100ms"
+to = "1050ms"
+frequency = "10Hz"
+
+[[expect]]
+symbol = "blinkRuns"
+value = 22
+
+[[expect]]
+symbol = "filterRuns"
+value = 220
+
+[[expect]]
+symbol = "potSmooth"
+value = 2048
+
+[[expect]]
+uart = "load 0 %\r\n"
+
+[[expect]]
+traps = 0

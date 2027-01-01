@@ -32,7 +32,7 @@ A board can have examples of its own. The folder of an example says for which bo
 - [x] Save and commit this plan
 - [x] Move the shared examples, with the build, the scenarios and everything that names their paths
 - [ ] Take `Multicore_Blink` for the TC334 out of the web page
-- [ ] `Task_Scheduler` with its scenario
+- [x] `Task_Scheduler` with its scenario
 - [ ] `Stack_Monitor` with its scenario
 - [ ] `Flash_Settings` with its scenario
 - [ ] READMEs
