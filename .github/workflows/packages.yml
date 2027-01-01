@@ -51,7 +51,7 @@ jobs:
           docker run --rm -v "$PWD/target/package:/packages:ro" ubuntu:${{ matrix.ubuntu }} sh -eux -c '
             apt-get update
             apt-get install -y --no-install-recommends /packages/*.deb
-            tricore-sim
+            tricore-sim --version
           '
 
       - name: Archive the package
@@ -102,7 +102,7 @@ jobs:
           $exe = Get-Item target/package/*.exe
           $run = Start-Process $exe.FullName -ArgumentList '/S' -Wait -PassThru
           if ($run.ExitCode -ne 0) { throw "the archive ended with $($run.ExitCode)" }
-          C:\tricore_toolchain\bin\tricore-sim.exe
+          C:\tricore_toolchain\bin\tricore-sim.exe --version
           if ($LASTEXITCODE -ne 0) { throw "tricore-sim ended with $LASTEXITCODE" }
 
       - name: Archive the package
