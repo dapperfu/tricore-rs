@@ -44,7 +44,7 @@ Each of the three systems in `third-party` gets a port for the TC3xx, and the sa
 - [x] `ports/FreeRTOS`
 - [x] `ports/ChibiOS`
 - [x] `ports/trampolineos` with the templates for goil
-- [ ] The build: lists of other sources, goil, and examples with files in common
+- [x] The build: lists of other sources, goil, and examples with files in common
 - [ ] `examples/rtos/SimpleXCPBlink`: the code in common, its A2L and DBC file and its tests
 - [ ] `examples/rtos/SimpleXCPBlink/FreeRTOS`
 - [ ] `examples/rtos/SimpleXCPBlink/ChibiOS`

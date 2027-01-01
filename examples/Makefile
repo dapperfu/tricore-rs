@@ -12,6 +12,7 @@
 #   make examples      build all ELF files, and their A2L and DBC files
 #   make NAME          build one example, such as BaseFramework_TC37A, heartbeat
 #                      for the TC375 or heartbeat_TC334
+#   make goil          fetch goil, which the examples with Trampoline need
 #   make check         check the description files and Makefiles. Needs no
 #                      compiler for TriCore
 #   make test -j4      run the ELF files on tricore-sim, see scenarios/, and test
@@ -53,17 +54,18 @@ include mk/examples.mk
 
 TRICORE_SIM ?= ../target/release/tricore-sim
 
-.PHONY: help all illd examples $(BOARDS) check test clean list
+.PHONY: help all goil illd examples $(BOARDS) check test clean list
 
 help:
 	@sed -n 's/^#   //p' Makefile
 
 # The goals that compile need the submodule, the others do not.
-ifneq ($(filter-out help check clean clean-% list,$(or $(MAKECMDGOALS),all)),)
+ifneq ($(filter-out help goil check clean clean-% list,$(or $(MAKECMDGOALS),all)),)
 ifeq ($(wildcard $(BASESW)),)
 $(error examples/$(ILLD) is empty. Run: git submodule update --init examples/$(ILLD))
 endif
 include mk/rules.mk
+include mk/rtos.mk
 include mk/cmake.mk
 endif
 
@@ -74,6 +76,9 @@ illd: $(DEVICES:%=$(OUT)/lib/%/libilld.a)
 examples: $(EXAMPLES)
 
 $(foreach b,$(BOARDS),$(eval $(b): $(EXAMPLES_$(b))))
+
+goil:
+	@$(TRAMPOLINE_PORT)/get-goil $(GOIL_FOLDER)
 
 # Folders joined with a colon, from a list with spaces.
 empty :=

@@ -51,12 +51,12 @@ c_files = $(sort $(shell find $(1) -name 'build_*' -prune -o -name '*.c' -print)
 define example
 $(1).device := $($($(1).library).device)
 $(1).sources := $$(call example_sources,$$(call c_files,$($(1).folders)),$$(call \
-    c_files,$$(call framework,$$($(1).device))/0_Src/AppSw))
+    c_files,$$(call framework,$$($(1).device))/0_Src/AppSw)) $$($(1).more_sources) $$(filter %.c,$$($(1).generated))
 $(1).objects := $$(patsubst %.c,$($(1).obj)/%.o,$$(notdir $$($(1).sources)))
 $(1).header := $(if $($(1).dbc),$($(1).obj)/$(basename $(notdir $($(1).dbc)))_dbc.h)
 $$(foreach s,$$($(1).sources),$$(eval $$(call \
     compile,$($(1).obj)/$$(basename $$(notdir $$(s))).o,$$(s),$$(addprefix \
-    -I,$($(1).folders)) -I$($(1).obj) $$($($(1).library).flags),$$($(1).header))))
+    -I,$($(1).folders) $($(1).more_includes)) -I$($(1).obj) $$($($(1).library).flags),$$($(1).header) $($(1).generated))))
 $(if $($(1).dbc),$$($(1).header): $($(1).dbc) tools/dbc_header.py
 	$$(call say,DBC,$$@)
 	@mkdir -p $$(@D)

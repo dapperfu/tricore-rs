@@ -23,7 +23,7 @@ CMAKE_EXAMPLES := $(foreach b,$(BOARDS),$(EXAMPLES_$(b)))
 $(CMAKE_EXAMPLES:%=describe-%): describe-%:
 	$(call set,EXAMPLE_OUTPUT,$(notdir $($*.stem)))
 	$(call set_list,EXAMPLE_SOURCES,$(abspath $($*.sources)))
-	$(call set,EXAMPLE_FLAGS,$(call absolute,$(CFLAGS) $(addprefix -I,$($*.folders)) $($($*.library).flags)))
+	$(call set,EXAMPLE_FLAGS,$(call absolute,$(CFLAGS) $(addprefix -I,$($*.folders) $($*.more_includes)) $($($*.library).flags)))
 	$(call set,EXAMPLE_LINK_FLAGS,$(LDFLAGS))
 	$(call set,EXAMPLE_LINK_LIBRARIES,$(LDLIBS))
 	$(call set,EXAMPLE_LINKER_SCRIPT,$(abspath $(call linker_script,$($*.device))))
@@ -32,6 +32,9 @@ $(CMAKE_EXAMPLES:%=describe-%): describe-%:
 	$(call set,EXAMPLE_DBC,$(abspath $($*.dbc)))
 	$(call set,EXAMPLE_A2L,$(abspath $($*.a2l)))
 	$(call set_list,EXAMPLE_AML,$(abspath $(wildcard $(addsuffix /*.aml,$($*.folders)))))
+	$(call set_list,EXAMPLE_GENERATED,$(abspath $($*.generated)))
+	$(call set_list,EXAMPLE_GENERATED_GOALS,$($*.generated))
+	$(call set,EXAMPLE_OIL,$(abspath $($*.oil)))
 	$(call set_list,EXAMPLE_MAKEFILES,$(abspath $(filter-out %.d,$(MAKEFILE_LIST))))
 	@:
 

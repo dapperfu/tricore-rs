@@ -57,6 +57,11 @@ function(add_example)
     add_custom_target(illd COMMAND ${make} -j${jobs} ${EXAMPLE_ILLD_GOAL}
         BYPRODUCTS ${EXAMPLE_ILLD} COMMENT "iLLD library" VERBATIM)
 
+    if(EXAMPLE_GENERATED)
+        add_custom_command(OUTPUT ${EXAMPLE_GENERATED} COMMAND ${make} ${EXAMPLE_GENERATED_GOALS}
+            DEPENDS ${EXAMPLE_OIL} COMMENT "C files from ${EXAMPLE_OIL}" VERBATIM)
+    endif()
+
     # One string, because CMake would remove the second -idirafter of the flags.
     add_executable(${goal} ${EXAMPLE_SOURCES})
     add_dependencies(${goal} illd)

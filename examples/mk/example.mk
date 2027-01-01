@@ -25,7 +25,9 @@
 # Plans: 33@plans/20270101_182630_examples-sorted-by-board.md
 
 EXAMPLE_MK := $(lastword $(MAKEFILE_LIST))
-NAME := $(notdir $(CURDIR))
+NAME ?= $(notdir $(CURDIR))
+# Another folder with the description files and the test, when several examples share them.
+COMMON ?=
 IN_EXAMPLES := --no-print-directory -C $(EXAMPLE_MK:%/mk/example.mk=%)
 
 # The boards of this example: that of the kit whose folder it is in, or all.
@@ -38,7 +40,7 @@ OTHER_BOARDS := $(filter-out $(BOARDS),$(ALL_BOARDS))
 NAME_tc334 := $(NAME)_TC334
 NAME_tc375 := $(NAME)
 NAMES := $(foreach b,$(BOARDS),$(NAME_$(b)))
-tests = $(1:%=test-%) $(if $(wildcard sil_test.py),$(1:%=test-xcp-%))
+tests = $(1:%=test-%) $(if $(wildcard $(addsuffix /sil_test.py,. $(COMMON))),$(1:%=test-xcp-%))
 
 .DEFAULT_GOAL := all
 .PHONY: all $(BOARDS) $(BOARDS:%=cmake-%) a2l dbc test $(BOARDS:%=test-%) clean help
@@ -60,7 +62,7 @@ $(OTHER_GOALS):
 
 # The description files are next to the source. `make check` finds missing ones.
 a2l dbc:
-	@$(if $(wildcard $(NAME).$@),$(MAKE) $(IN_EXAMPLES) $(NAMES:%=$@-%),echo "$(NAME) needs no $@ file")
+	@$(if $(wildcard $(NAME).$@ $(addsuffix /*.$@,$(COMMON))),$(MAKE) $(IN_EXAMPLES) $(NAMES:%=$@-%),echo "$(NAME) needs no $@ file")
 
 test:
 	@$(MAKE) $(IN_EXAMPLES) $(call tests,$(NAMES))
