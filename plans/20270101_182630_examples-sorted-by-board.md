@@ -35,5 +35,5 @@ A board can have examples of its own. The folder of an example says for which bo
 - [x] `Task_Scheduler` with its scenario
 - [x] `Stack_Monitor` with its scenario
 - [x] `Flash_Settings` with its scenario
-- [ ] READMEs
+- [x] READMEs
 - [ ] Build everything with make and CMake, and run all tests
