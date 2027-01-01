@@ -17,6 +17,11 @@ timer, shortly after reset. Programs marked PLL start the 300 MHz clock first; t
 waits 450 us, plus the lock times of the PLLs. LEDs light when the pin is low, and the button
 reads low when pressed. Names in code style are symbols in RAM.
 
+`blinky`, `multicore` and `open_drain` run from the 100 MHz back-up clock with STM at a third of
+it. They count 33 333 ticks as 1 ms, rounded down, so their STM times are 0.001 % shorter than
+the table says: 500 ms is 16 666 500 ticks or 499.995 ms. The programs marked PLL have a
+100 MHz STM and no such error.
+
 | Program | Pads | Must be seen |
 | --- | --- | --- |
 | `blinky` | P00.5 | High from T, low at T + 500 ms, then an edge every 500 ms without drift. `led_toggles` counts the edges, `blinky_ticks` is the STM clock times 0.5 s. |
