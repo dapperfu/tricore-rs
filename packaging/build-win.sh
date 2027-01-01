@@ -8,6 +8,7 @@
 #
 # Requirements: None
 # Plans: 35@plans/20270101_014653_deb-and-windows-packages.md
+# Plans: 34@plans/20270101_170300_guided-packages.md
 set -eu
 
 fail() {
@@ -16,7 +17,7 @@ fail() {
 }
 
 [ "${MSYSTEM-}" = UCRT64 ] || fail 'run this in an MSYS2 UCRT64 shell'
-for tool in git cargo strip objdump makensis; do
+for tool in git cargo llvm-profdata strip objdump makensis; do
     command -v "$tool" >/dev/null || fail "$tool is missing, run: make win-deps"
 done
 
@@ -31,10 +32,13 @@ file=$(packaging/package-name.sh file "${PACKAGE_STEM:-$package}" exe)
 # crt-static links the GCC runtime into the program.
 RUSTFLAGS="${RUSTFLAGS-} -C target-feature=+crt-static"
 export RUSTFLAGS
-cargo build --release --locked -p tricore-cli --target-dir target
+# Rust and LLVM of MSYS2 belong together.
+LLVM_PROFDATA=llvm-profdata
+export LLVM_PROFDATA
+sim=$(packaging/build-guided.sh)
 
 rm -rf "$stage"
-install -D -m 755 target/release/tricore-sim.exe "$root/bin/tricore-sim.exe"
+install -D -m 755 "$sim" "$root/bin/tricore-sim.exe"
 strip --strip-unneeded "$root/bin/tricore-sim.exe"
 install -D -m 644 LICENSE "$root/share/doc/$package/LICENSE.txt"
 
