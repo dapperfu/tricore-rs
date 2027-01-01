@@ -34,7 +34,7 @@ tricore-elf-gdb -ex 'target remote 127.0.0.1:1234' programs/Hello_World.elf
 
 `examples/full.toml` of each program has every setting. The other files there take screenshots and videos, record signals as MDF4 and HDF5, and open two boards on one bus. Videos need `ffmpeg`.
 
-Signals for the plot and the recording are `LED1`, `LED2`, `LED3` (% of the time lit), `BUTTON1` and `POT`.
+Signals for the plot and the recording are `LED1`, `LED2`, `LED3` (% of the time lit), `BUTTON1` and `POT`. The LEDs at X2 are only in the picture.
 
 ## IO list
 
@@ -44,6 +44,7 @@ Signals for the plot and the recording are `LED1`, `LED2`, `LED3` (% of the time
 
 - The [limits of tricore-rs](../README.md#limits) hold here too. A register without a model ends the simulation, and the line at the bottom names it.
 - LED3 stays dark during a reset. tricore-rs has no model of the reset output at ESR0.
+- The LEDs at X2 are no load for their pads, and P33.8 is also RX of Shield2Go 1.
 - LED5 and LED6 belong to the debugger chip of the kit, which has no model.
 - Serial output is not shown. `tricore-sim run` prints it.
 - Unlike `devkit-mpc5744p-sil` there is no Debugger pane, because it needs an LLDB for TriCore, and no connection to a simulation in another process.
