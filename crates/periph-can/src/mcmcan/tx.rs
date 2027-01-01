@@ -212,6 +212,9 @@ impl Node {
     /// buffers, the oldest FIFO element and the queue, then the lowest buffer number.
     /// Assumptions: Bosch M_CAN user's manual, transmit handling; not available locally.
     pub(super) fn candidate(&self, env: &Env) -> Result<Option<(u32, TxElement)>, OutOfRam> {
+        if self.tx.pending == 0 {
+            return Ok(None);
+        }
         let p = self.partition();
         let mut open = self.tx.pending;
         if p.has_fifo() {

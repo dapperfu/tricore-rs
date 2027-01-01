@@ -116,6 +116,8 @@ impl Default for Control {
 pub struct Mcmcan {
     config: McmcanConfig,
     state: State,
+    /// Nodes whose pin and timers may have changed since the last `update`.
+    touched: [bool; NODES],
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -148,6 +150,7 @@ impl Mcmcan {
     pub fn new(config: McmcanConfig) -> Self {
         Mcmcan {
             config,
+            touched: [true; NODES],
             state: State {
                 control: Control::default(),
                 ram: MessageRam::new(config.ram_size),
@@ -351,6 +354,9 @@ impl Mcmcan {
             cycle,
         };
         let node = s.nodes.get_mut(n)?;
+        if let Some(touched) = self.touched.get_mut(n) {
+            *touched = true;
+        }
         let result = act(node, &mut env);
         node.settle(&mut env);
         Some(result)
@@ -380,7 +386,20 @@ impl Mcmcan {
         }
     }
 
-    /// Carries level changes to the nodes and the pins, and sets the timers anew.
+    /// The times when a node needs its events.
+    fn due(node: &Node, pacer: &Pacer, now: SimTime) -> [Option<SimTime>; TIMERS] {
+        [
+            node.engine.next_timer(),
+            node.timestamp_wrap(),
+            node.timeout_expiry(),
+        ]
+        .map(|cycle| Some(pacer.time(cycle?)?.max(now)))
+    }
+
+    /// Purpose: Carry level changes to the nodes and the pins, and set the timers anew.
+    /// Constraints: Nodes that are not in `touched` must have the pin and timers that they had.
+    /// Requirements: None
+    /// Plans: 34@plans/20270101_155719_faster-can.md
     fn update(&mut self, ctx: &mut Ctx) {
         for n in 0..NODES {
             let level = self.received(n);
@@ -389,9 +408,11 @@ impl Mcmcan {
                 self.with_node(n, ctx, |node, env| node.input(level, env));
             }
         }
+        let touched = std::mem::take(&mut self.touched);
         let s = &mut self.state;
         for (n, (node, pin)) in s.nodes.iter().zip(&mut s.outputs).enumerate() {
-            let level = node.pin_level();
+            let level = if touched[n] { node.pin_level() } else { *pin };
+            debug_assert_eq!(level, node.pin_level(), "node {n} changed unseen");
             if level != *pin {
                 *pin = level;
                 ctx.output(Port(n as u16), Drive::strong(level));
@@ -400,13 +421,13 @@ impl Mcmcan {
         let now = ctx.now();
         s.now = now;
         for (n, (node, timers)) in s.nodes.iter().zip(&mut s.timers).enumerate() {
-            let due = [
-                node.engine.next_timer(),
-                node.timestamp_wrap(),
-                node.timeout_expiry(),
-            ];
-            for (kind, (cycle, timer)) in due.into_iter().zip(timers).enumerate() {
-                let at = cycle.and_then(|c| s.pacer.time(c)).map(|t| t.max(now));
+            let late = timers.iter().flatten().any(|&t| t < now);
+            if !touched[n] && !late {
+                debug_assert_eq!(*timers, Self::due(node, &s.pacer, now), "node {n}");
+                continue;
+            }
+            let due = Self::due(node, &s.pacer, now);
+            for (kind, (at, timer)) in due.into_iter().zip(timers).enumerate() {
                 if at == *timer {
                     continue;
                 }
@@ -509,6 +530,7 @@ impl Peripheral for Mcmcan {
             }
             self.apply_clock(ctx.now());
         }
+        self.touched = [true; NODES];
         // Report each pin once, so that the nets have a level from the start.
         self.state.outputs = [false; NODES];
         self.update(ctx);
@@ -528,6 +550,9 @@ impl Peripheral for Mcmcan {
     ) -> Result<(), BusError> {
         let result = self.try_write(offset, width, data, ctx);
         if offset >= CLC {
+            if Self::node_of(offset).is_none() {
+                self.touched = [true; NODES];
+            }
             self.update(ctx);
         }
         result.map_err(|f| Self::error(offset, Access::Write, width, f))
@@ -568,6 +593,7 @@ impl Peripheral for Mcmcan {
         if clock == Clock::Can {
             self.state.clock = rate;
             self.apply_clock(ctx.now());
+            self.touched = [true; NODES];
             self.update(ctx);
         }
     }
@@ -658,6 +684,7 @@ impl Peripheral for Mcmcan {
         self.state = state::load(bytes, |s: &State| {
             s.ram.size() == size && s.nodes.iter().all(Node::is_valid)
         })?;
+        self.touched = [true; NODES];
         Ok(())
     }
 }

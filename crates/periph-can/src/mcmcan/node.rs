@@ -460,7 +460,7 @@ impl Node {
         self.timeout.expiry()
     }
 
-    /// Handles everything that is due at the current cycle.
+    /// Handles everything that is due at the current cycle. The caller settles the node.
     pub fn advance(&mut self, env: &mut Env) {
         if let Some(at) = self.timestamp_wrap().filter(|&at| at <= env.cycle) {
             self.timestamp.wrapped(at);
@@ -472,15 +472,13 @@ impl Node {
             self.raise(ir::TOO, env.ctx);
         }
         self.engine.timer(env.cycle);
-        self.settle(env);
     }
 
     pub fn input(&mut self, level: bool, env: &mut Env) {
         self.engine.input(env.cycle, level);
-        self.settle(env);
     }
 
-    /// Takes over what the engine reports, and offers it the next frame.
+    /// Runs after each call that may change the engine: takes over what it reports, and offers it the next frame.
     pub fn settle(&mut self, env: &mut Env) {
         for event in self.engine.take_events() {
             if self.handle(event, env).is_err() {
@@ -587,6 +585,9 @@ impl Node {
     fn check_confinement(&mut self, ctx: &mut Ctx) {
         let now = self.confinement_bits();
         let changed = now ^ self.confinement;
+        if changed == 0 {
+            return;
+        }
         self.confinement = now;
         let mut flags = 0;
         for (bit, flag) in [(1 << 5, ir::EP), (1 << 6, ir::EW), (1 << 7, ir::BO)] {
@@ -608,6 +609,9 @@ impl Node {
     /// Assumptions: The family manual, which describes the request logic, is not available
     /// locally. A flag that is set already sends no further request.
     fn signal(&self, active: u32, ctx: &mut Ctx) {
+        if active == 0 {
+            return;
+        }
         for (flags, _, register, field) in ir::GROUPS {
             if active & flags != 0 {
                 let line = bits(self.get(register), field, 4) as u16;
