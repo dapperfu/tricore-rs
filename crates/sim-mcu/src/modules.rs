@@ -8,7 +8,7 @@ use periph_flash::{fce::Fce, mtu, mtu::Mtu, sbcu::Sbcu, smu, smu::Smu, storage::
 use periph_irq::{Dma, DmaConfig, Router, RouterConfig};
 use periph_port::{Family, PortDef, PortModule};
 use periph_serial::{Asclin, Qspi};
-use periph_system::{Pms, Scu, Stm};
+use periph_system::{Cbs, Pms, Scu, Stm};
 use periph_timer::{Ccu6, Ccu6Unit, Gpt12, Gtm, GtmDevice};
 use sim_definition::{Device, Peripheral as Definition};
 use sim_periph::Peripheral;
@@ -113,6 +113,7 @@ const MODELS: &[(&str, Constructor)] = &[
         let has_ttcan = n == 0 && p.family != Family::Tc33x;
         plain(Mcmcan::new(McmcanConfig::new(n, has_ttcan)))
     }),
+    ("CBS", |_, _| plain(Cbs::new())),
     ("CCU6", |_, m| {
         plain(Ccu6::new(match index(&m.name) {
             60 => Ccu6Unit::Ccu60,
