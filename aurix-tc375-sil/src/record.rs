@@ -415,6 +415,49 @@ mod tests {
         assert_eq!(b.len() % 8, 0);
     }
 
+    /// Purpose: Read each signal back through the description in the file, as a viewer does.
+    /// Requirements: None
+    /// Plans: 37@plans/20270101_142045_aurix-tc375-sil-gui.md
+    #[test]
+    fn mf4_signals() {
+        let (run, b) = (sample_run(), sample_run().to_mf4());
+        let word = |at: usize| u64::from_le_bytes(b[at..at + 8].try_into().unwrap()) as usize;
+        let link = |block: usize, n: usize| word(block + 24 + 8 * n);
+        // HD, DG, CG with its first channel, and the data.
+        let dg = link(64, 0);
+        let (cg, data) = (link(dg, 1), link(dg, 2) + 24);
+        let size = u32::from_le_bytes(b[cg + 96..cg + 100].try_into().unwrap()) as usize;
+        assert_eq!(word(cg + 80), run.samples.len());
+        let mut names = Vec::new();
+        let mut cn = link(cg, 1);
+        while cn != 0 {
+            let text = &b[link(cn, 2) + 24..];
+            let end = text.iter().position(|c| *c == 0).unwrap();
+            let name = String::from_utf8(text[..end].to_vec()).unwrap();
+            let (kind, at) = (b[cn + 90], usize::from(b[cn + 92]));
+            let bits = usize::from(b[cn + 96]);
+            for (n, sample) in run.samples.iter().enumerate() {
+                let raw = &b[data + n * size + at..][..bits.div_ceil(8)];
+                let value = match (kind, bits) {
+                    (4, 64) => f64::from_le_bytes(raw.try_into().unwrap()),
+                    (4, 32) => f64::from(f32::from_le_bytes(raw.try_into().unwrap())),
+                    (0, 1) => f64::from(raw[0] & 1),
+                    (0, 16) => f64::from(u16::from_le_bytes(raw.try_into().unwrap())),
+                    other => panic!("{name}: {other:?}"),
+                };
+                let expected = match SIGNALS.iter().position(|s| *s == name) {
+                    Some(i) => sample.get(i),
+                    None => sample.t as f64 / 1e9,
+                };
+                assert_eq!(value, expected, "{name} of sample {n}");
+            }
+            names.push(name);
+            cn = link(cn, 0);
+        }
+        assert_eq!(names[0], "time");
+        assert_eq!(names[1..], SIGNALS);
+    }
+
     #[test]
     fn writes_both_formats() {
         let dir = std::env::temp_dir().join(format!("tc375-sil-rec-{}", std::process::id()));
@@ -422,6 +465,13 @@ mod tests {
         let r = sample_run();
         r.save(&dir.join("t.mf4")).unwrap();
         r.save(&dir.join("t.h5")).unwrap();
+        let h5 = hdf5_metno::File::open(dir.join("t.h5")).unwrap();
+        for (i, name) in SIGNALS.iter().enumerate() {
+            let column = h5.dataset(&format!("signals/{name}")).unwrap();
+            let column = column.read_raw::<f64>().unwrap();
+            let expected: Vec<f64> = r.samples.iter().map(|s| s.get(i)).collect();
+            assert_eq!(column, expected, "{name}");
+        }
         assert!(r.save(&dir.join("t.csv")).is_err());
         let both = r
             .save_all(&dir.join("both"), &[Format::Mf4, Format::H5])
