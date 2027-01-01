@@ -122,19 +122,21 @@ Breakpoints, watchpoints, single steps, registers and memory work in the tests o
 
 ## Board window
 
-[aurix-tc375-sil](aurix-tc375-sil/README.md) shows the AURIX TC375 Lite Kit in a window while its firmware runs, with LEDs, buttons, CAN, XCP and a plot. It is a separate Cargo project:
+[aurix-tc375-sil](aurix-tc375-sil/README.md) and [aurix-tc334-sil](aurix-tc334-sil/README.md) show the AURIX TC375 and TC334 Lite Kit in a window while the firmware runs, with LEDs, buttons, CAN, XCP, a plot and a list of all IO. Both use the same source, [aurix-sil](aurix-sil/README.md), which is a separate Cargo project:
 
 ```sh
 cd aurix-tc375-sil && cargo run --release
+cd aurix-tc334-sil && cargo run --release
 ```
 
 ## Web page
 
-[The web page](https://dapperfu.github.io/tricore-rs/sil/) is the whole simulator in one HTML file: the board, tricore-rs as WebAssembly, nine of the [examples](examples/README.md) and a CAN bus of its own. It makes no network connection, so a saved copy of `docs/sil/index.html` also works from disk. [The start page](https://dapperfu.github.io/tricore-rs/) has a link to each program.
+[The web page](https://dapperfu.github.io/tricore-rs/sil/) is the whole simulator in one HTML file: the TC375 and the TC334 Lite Kit, tricore-rs as WebAssembly, nine of the [examples](examples/README.md) and a CAN bus of its own. It makes no network connection, so a saved copy of `docs/sil/index.html` also works from disk. [The start page](https://dapperfu.github.io/tricore-rs/) has a link to each program.
 
+- **Board**: the first list at the top. Each program is there for both boards.
 - **Programs**: `Hello_World`, `Multicore_Blink`, `ADC_Pot`, `GTM_PWM_Pot`, `Buttons_Pot_CAN`, `LED_Blink_XCP`, `SMU_Alarm`, `Watchdog_Reset` and `Full_Board_Demo`. **About Demo** in the page says what to try with each. None is an example of Infineon, but all contain drivers of iLLD. **Load file…** runs your own ELF, with its DBC and A2L files.
-- **Controls**: POT, BUTTON1 and RESET, a CAN bus to watch and send on, and an XCP client.
-- **Links**: [`sil/?view=Both&can=signals#Full_Board_Demo`](https://dapperfu.github.io/tricore-rs/sil/?view=Both&can=signals#Full_Board_Demo) opens a program, a view (`Board`, `XCP` or `Both`) and a tab of the CAN panel (`frames` or `signals`).
+- **Controls**: POT, BUTTON1 and RESET, a CAN bus to watch and send on, an XCP client, and a list of all IO.
+- **Links**: [`sil/?view=Both&can=signals#Full_Board_Demo`](https://dapperfu.github.io/tricore-rs/sil/?view=Both&can=signals#Full_Board_Demo) opens a program, a view (`Board`, `XCP` or `Both`) and a tab of the CAN panel (`frames` or `signals`). `board=TC334` selects that board.
 - Programs that wait for interrupts, such as these, run at about real time. One whose CPUs poll without a pause is much slower.
 - There is no serial port, GDB server or recording. The board window has the last two.
 
@@ -147,7 +149,7 @@ make web
 cd docs/wasm && cargo test --release
 ```
 
-`make web-programs TRICORE_GCC=/path/to/bin/tricore-elf-` builds its programs again.
+`make web-programs TRICORE_GCC=/path/to/bin/tricore-elf-` builds its programs again, and `make sil-programs` those of the board windows.
 
 ## Benchmarks
 
