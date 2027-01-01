@@ -1,0 +1,23 @@
+# The timer changes LED1 every 100 ms. T2 loads 9766 counts of 10.24 us, which are 100.004 ms.
+firmware = "../../target/examples/gcc/GPT12_Timer_Interrupt.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "1050ms"
+
+[[expect]]
+pad = "P00.5"
+edges = 10
+
+[[expect]]
+pad = "P00.5"
+from = "90ms"
+to = "1010ms"
+frequency = "5Hz"
+duty = 50.0
+tolerance = 0.1
+
+[[expect]]
+symbol = "timerInterrupts"
+value = 10
+
+[[expect]]
+traps = 0
