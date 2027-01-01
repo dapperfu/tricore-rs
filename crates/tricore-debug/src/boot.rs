@@ -9,7 +9,7 @@ const ID: u16 = 0xB359;
 /// Rationale: `mode` is the plain register-like value. Its bits are described only in the family
 /// manual, which is not available locally, so they are not interpreted here.
 /// Requirements: None
-/// Plans: 55@plans/20270101_013114_tricore-emulator-parallel-build.md
+/// Plans: 82@plans/20270101_013114_tricore-emulator-parallel-build.md
 /// Reference: iLLD BaseSw/Infra/Ssw/TC3xx/Tricore/Ifx_Ssw.h, Ifx_Ssw_Bmhd
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BootHeader {
