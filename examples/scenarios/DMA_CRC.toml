@@ -1,0 +1,56 @@
+# Two good blocks, and two with a changed bit while BUTTON1 is pressed.
+firmware = "../../target/examples/gcc/DMA_CRC.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "550ms"
+
+[[step]]
+at = "250ms"
+press = "BUTTON1"
+
+[[step]]
+at = "450ms"
+release = "BUTTON1"
+
+[[expect]]
+at = "240ms"
+symbol = "goodBlocks"
+value = 2
+
+[[expect]]
+at = "240ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+at = "440ms"
+symbol = "badBlocks"
+value = 2
+
+[[expect]]
+at = "440ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+at = "440ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+symbol = "goodBlocks"
+value = 3
+
+[[expect]]
+symbol = "badBlocks"
+value = 2
+
+[[expect]]
+led = "LED1"
+state = "on"
+
+[[expect]]
+led = "LED2"
+state = "off"
+
+[[expect]]
+traps = 0
