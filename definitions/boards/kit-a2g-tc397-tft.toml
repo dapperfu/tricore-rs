@@ -1,0 +1,81 @@
+# AURIX TC397 TFT application kit, as far as the code examples show it.
+# Format: crates/sim-definition.
+schema = 1
+name = "KIT_A2G_TC397_TFT"
+aliases = ["KIT_A2G_TC397_5V_TFT", "TC397_TFT"]
+device = "TC39x"
+package = "LFBGA292"
+crystal_hz = 20000000
+missing = [
+  "No board manual is available. All facts come from the code examples.",
+  "The exact device of the TC397 family and its package variant. LFBGA292 is the package of all TC397 that are not ADAS parts.",
+  "The CAN transceivers, the Ethernet PHY pads, the display with its touch controller and the potentiometer.",
+  "The supply and I/O voltage. The kit exists as a 3.3 V and a 5 V version.",
+  "The board has no user button in the examples: they short P14.4 to P14.5 on header X102.",
+  "All other pins of X102 and all other connectors.",
+]
+
+[source]
+examples = "AURIX_code_examples, *_KIT_TC397_TFT and iLLD_TC397_ADS_SD_Read_To_Serial"
+
+[[led]]
+name = "D107"
+pad = "P13.0"
+active = "low"
+
+[[led]]
+name = "D108"
+pad = "P13.1"
+active = "low"
+
+[[led]]
+name = "D109"
+pad = "P13.2"
+active = "low"
+
+[[led]]
+name = "D110"
+pad = "P13.3"
+active = "low"
+
+[[component]]
+name = "USB_UART"
+kind = "uart"
+module = "ASCLIN0"
+signals = { TX = "P14.0", RXA = "P14.1" }
+
+[[component]]
+name = "POWER_SUPPLY"
+kind = "spi"
+part = "TLF35584"
+module = "QSPI2"
+signals = { SCLK = "P15.8", MTSR = "P15.6", MRSTB = "P15.7", SLSO1 = "P14.2" }
+
+[[component]]
+name = "RTC"
+kind = "i2c"
+part = "MCP79411"
+module = "I2C0"
+address = 0x57
+signals = { SCL = "P15.4", SDA = "P15.5" }
+note = "The address is that of its EEPROM, which holds the EUI-48 at 0xF2. The clock registers have another address."
+
+[[component]]
+name = "SD_CARD"
+kind = "sd"
+module = "SDMMC0"
+signals = { CLK = "P15.1", CMD = "P15.3", DAT0 = "P20.7", DAT1 = "P20.8", DAT2 = "P20.10", DAT3 = "P20.11" }
+note = "The example names the module only. These are the only pads of its signals."
+
+[[component]]
+name = "BUZZER"
+kind = "buzzer"
+control = { DRIVE = "P33.0" }
+
+[[connector]]
+name = "X102"
+note = "Pin header."
+pin = [
+  { number = 39, net = ["P14.4"] },
+  { number = 40, net = ["P14.5"] },
+]
