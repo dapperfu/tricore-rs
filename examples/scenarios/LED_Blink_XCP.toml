@@ -1,0 +1,43 @@
+# The program without an XCP master: LED1 with 1 Hz, LED2 with 2 Hz, and waves with 1 Hz.
+# sil_test.py in the folder of the example changes all of them over XCP.
+firmware = "../../target/examples/gcc/LED_Blink_XCP.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "2s"
+can = "500k"
+
+[[step]]
+set = "POT"
+to = "1.65V"
+
+[[expect]]
+pad = "P00.5"
+from = "100ms"
+to = "1950ms"
+frequency = "1Hz"
+duty = 50.0
+tolerance = 0.1
+
+[[expect]]
+pad = "P00.6"
+from = "100ms"
+to = "1950ms"
+frequency = "2Hz"
+duty = 50.0
+tolerance = 0.1
+
+# Waves: 0, 1 and -1 at the start, and 1, 1 and -0.5 after a quarter of a period.
+[[expect]]
+can = "170#00001027F0D8"
+
+[[expect]]
+can = "170#1027102778EC"
+
+# Board: both LEDs on, then only LED1, and the potentiometer at 2048.
+[[expect]]
+can = "171#030008"
+
+[[expect]]
+can = "171#010008"
+
+[[expect]]
+traps = 0
