@@ -437,7 +437,7 @@ impl Gtm {
     /// Purpose: Give the result of `next` without a search through all channels each time.
     /// Constraints: Everything that can move a match has to clear or correct `due`.
     /// Requirements: None
-    /// Plans: 35@plans/20270101_154421_faster-gtm.md
+    /// Plans: 31@plans/20270101_154421_faster-gtm.md
     fn due(&mut self) -> u64 {
         let due = self.due.unwrap_or_else(|| self.next());
         debug_assert_eq!(due, self.next(), "a match moved unseen");
