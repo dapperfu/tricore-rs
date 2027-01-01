@@ -7,10 +7,12 @@
 #   make examples      build all ELF files
 #   make NAME          build one ELF file, such as BaseFramework_TC37A
 #   make check         check the description files. Needs no compiler for TriCore
+#   make test -j4      run the ELF files on tricore-sim, see scenarios/
 #   make clean         remove target/examples
 #   make list          show the names of the examples
 #
 # TRICORE_GCC is the prefix of the tools. Default: tricore-elf-, from the PATH.
+# TRICORE_SIM is the simulator of `make test`. Default: target/release/tricore-sim.
 # TOOLCHAIN=name selects mk/toolchain-NAME.mk. Default: gcc.
 # V=1 shows the commands.
 #
@@ -34,7 +36,9 @@ include mk/toolchain-$(TOOLCHAIN).mk
 include mk/illd.mk
 include mk/examples.mk
 
-.PHONY: help all illd examples check clean list
+TRICORE_SIM ?= ../target/release/tricore-sim
+
+.PHONY: help all illd examples check test clean list
 
 help:
 	@sed -n 's/^#   //p' Makefile
@@ -60,6 +64,13 @@ space := $(empty) $(empty)
 check:
 	@$(PYTHON) check --root . $(foreach e,$(EXAMPLES),$(e)=$(subst $(space),:,$(strip $($(e).folders))))
 	@$(PYTHON) -B -m unittest discover -s tools
+
+# One target for each scenario, so that -j runs them at the same time.
+TESTS := $(patsubst scenarios/%.toml,test-%,$(sort $(wildcard scenarios/*.toml)))
+.PHONY: $(TESTS)
+test: $(TESTS)
+$(TESTS): test-%: $(OUT)/%.elf
+	@$(TRICORE_SIM) test scenarios/$*.toml
 
 list:
 	@printf '%s\n' $(EXAMPLES)
