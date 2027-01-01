@@ -25,6 +25,9 @@ pub struct Kit {
     pub start_rotation: u8,
     /// LED1 to LED3 in the order of `chip::LEDS`, then the power LED.
     pub(crate) leds: [Vec2; 4],
+    /// The even pins X2.28 to X2.38, in the order of `chip::HEADER_LEDS`. They are in the inner row,
+    /// which ends with X2.40.
+    pub(crate) header: [Vec2; 6],
     /// BUTTON1 and RESET.
     pub(crate) buttons: [Vec2; 2],
     pub(crate) button_side: f32,
@@ -48,6 +51,14 @@ pub static TC375: Kit = Kit {
         vec2(1165.0, 670.0),
         vec2(1110.5, 565.5),
     ],
+    header: [
+        vec2(799.4, 73.6),
+        vec2(773.5, 73.6),
+        vec2(747.6, 73.6),
+        vec2(721.6, 73.6),
+        vec2(695.7, 73.6),
+        vec2(669.7, 73.6),
+    ],
     buttons: [vec2(1298.5, 59.5), vec2(1298.5, 144.5)],
     button_side: 65.0,
     pot: vec2(1311.0, 369.0),
@@ -68,6 +79,14 @@ pub static TC334: Kit = Kit {
         vec2(724.0, 1290.0),
         vec2(29.0, 1271.0),
         vec2(145.0, 1210.0),
+    ],
+    header: [
+        vec2(694.0, 863.9),
+        vec2(694.0, 835.0),
+        vec2(694.0, 806.1),
+        vec2(694.0, 777.2),
+        vec2(694.0, 748.4),
+        vec2(694.0, 719.5),
     ],
     buttons: [vec2(709.5, 1418.0), vec2(616.0, 1418.0)],
     button_side: 70.0,

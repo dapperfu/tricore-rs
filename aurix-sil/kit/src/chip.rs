@@ -21,6 +21,12 @@ const MIN_PRESS: u64 = 50_000_000;
 pub const BUTTONS: [&str; 2] = ["BUTTON1", "RESET"];
 /// The LEDs that firmware controls, as the board definition names them.
 pub const LEDS: [&str; 3] = ["LED1", "LED2", "LED3"];
+/// Purpose: The pads at which LEDs are plugged into connector X2, from X2.28 to X2.38.
+/// Rationale: They are those of the example Blink6, each from its pin to the ground at X2.40. The
+/// kits do not have them, so the board definitions do not either.
+/// Requirements: None
+/// Plans: 38@plans/20270101_183709_blink6-header-leds-xcp.md
+pub const HEADER_LEDS: [&str; 6] = ["P33.0", "P33.2", "P33.4", "P33.6", "P33.8", "P33.10"];
 
 /// Everything outside the board: a node at the usual rates, with more nodes behind it that
 /// acknowledge its frames.
@@ -45,6 +51,8 @@ pub enum Input {
 pub struct Seen {
     /// Share of the run in which each of `LEDS` was lit, 0 to 1.
     pub leds: [f32; 3],
+    /// The same for `HEADER_LEDS`.
+    pub header: [f32; 6],
     pub button1: bool,
     pub pot: u16,
 }
@@ -83,6 +91,7 @@ impl Lamp {
 /// Requirements: None
 /// Plans: 23@plans/20270101_142045_aurix-tc375-sil-gui.md
 pub struct Lamps {
+    /// `LEDS`, then `HEADER_LEDS`.
     lamps: Vec<Lamp>,
     /// Time of the last reading.
     start: u64,
@@ -111,23 +120,39 @@ impl Lamps {
                 sum: 0,
             })
         };
+        // They light while the pad drives high.
+        let plugged = |pad: &&str| {
+            let state = board.net_state(pad);
+            let state = state.ok_or_else(|| format!("this board has no {pad}"))?;
+            Ok(Lamp {
+                net: board.net_name(pad).unwrap_or(pad).to_owned(),
+                active_high: true,
+                lit: LedState::of(state, true) == LedState::On,
+                since: board.now().0,
+                sum: 0,
+            })
+        };
+        let lamps = LEDS.iter().map(lamp);
         Ok(Self {
-            lamps: LEDS.iter().map(lamp).collect::<Result<_, String>>()?,
+            lamps: lamps
+                .chain(HEADER_LEDS.iter().map(plugged))
+                .collect::<Result<_, String>>()?,
             start: board.now().0,
         })
     }
 
-    /// The lit share since the last call. `None` if no time has passed.
-    fn read(&mut self, now: u64) -> Option<[f32; 3]> {
-        let span = now.checked_sub(self.start).filter(|s| *s > 0)?;
+    /// Puts the lit share since the last call into `seen`, if time has passed.
+    fn read(&mut self, now: u64, seen: &mut Seen) {
+        let Some(span) = now.checked_sub(self.start).filter(|s| *s > 0) else {
+            return;
+        };
         self.start = now;
-        let mut out = [0.0; 3];
-        for (share, lamp) in out.iter_mut().zip(&mut self.lamps) {
+        let shares = seen.leds.iter_mut().chain(&mut seen.header);
+        for (share, lamp) in shares.zip(&mut self.lamps) {
             lamp.turn(now, lamp.lit);
             *share = (lamp.sum as f64 / span as f64).min(1.0) as f32;
             lamp.sum = 0;
         }
-        Some(out)
     }
 }
 
@@ -232,9 +257,7 @@ impl Chip {
     }
 
     pub fn seen(&mut self) -> Seen {
-        if let Some(leds) = self.lamps.read(self.board.now().0) {
-            self.seen.leds = leds;
-        }
+        self.lamps.read(self.board.now().0, &mut self.seen);
         self.seen
     }
 
@@ -332,6 +355,25 @@ mod tests {
         let after = run(&mut c, 100);
         assert!(!after.button1);
         assert!((after.leds[1] - before).abs() > 0.9, "{before} {after:?}");
+    }
+
+    /// Blink6 counts on the LEDs at X2. They stay dark with a program that does not use them, though
+    /// the pull-ups hold the pins high.
+    #[test]
+    fn blink6_counts_on_the_header() {
+        for kit in KITS {
+            let mut c = chip(kit, "Blink6");
+            for count in 0..8 {
+                // In the middle of a step of 500 ms.
+                let header = run(&mut c, if count == 0 { 250 } else { 500 }).header;
+                let lit = std::array::from_fn(|n| f32::from(count >> n & 1u8));
+                assert_eq!(header, lit, "{} {count}", kit.id);
+            }
+            c.input(Input::Button(1, true)).unwrap();
+            assert_eq!(run(&mut c, 20).header, [0.0; 6], "{} in reset", kit.id);
+            let mut c = chip(kit, "Hello_World");
+            assert_eq!(run(&mut c, 20).header, [0.0; 6], "{}", kit.id);
+        }
     }
 
     /// The chip stands still while RESET is pressed. Then the program starts again, the time goes

@@ -6,7 +6,7 @@ use crate::machine::Machine;
 use crate::record::{CalEvent, Recording, Sample};
 use crate::{bus, config, dbc, frames, xcp};
 use aurix_kit::Kit;
-use aurix_kit::chip::{Input, Traffic};
+use aurix_kit::chip::{Input, Seen, Traffic};
 use aurix_kit::io::{Io, States};
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -56,13 +56,17 @@ pub struct Board {
 }
 
 impl Board {
-    /// Brightness of each LED, 0 to 1.
-    pub fn lights(&self) -> [f32; 3] {
+    /// Brightness of each LED, 0 to 1: those of the board, and those at X2.
+    pub fn lights(&self) -> ([f32; 3], [f32; 6]) {
+        (self.mean(|s| s.leds), self.mean(|s| s.header))
+    }
+
+    fn mean<const N: usize>(&self, leds: impl Fn(&Seen) -> [f32; N]) -> [f32; N] {
         let n = self.hist.len().min(EYE);
         let last = self.hist.iter().rev().take(n);
-        let mut mean = [0.0; 3];
+        let mut mean = [0.0; N];
         for sample in last {
-            for (m, led) in mean.iter_mut().zip(sample.seen.leds) {
+            for (m, led) in mean.iter_mut().zip(leds(&sample.seen)) {
                 *m += led / n as f32;
             }
         }
@@ -506,12 +510,13 @@ mod tests {
     #[test]
     fn brightness_and_history() {
         let mut b = Board::default();
-        assert_eq!(b.lights(), [0.0; 3]);
+        assert_eq!(b.lights(), ([0.0; 3], [0.0; 6]));
         for n in 0..70_000 {
             let on = if n % 2 == 0 { 1.0 } else { 0.0 };
             let leds = [1.0, on, 0.0];
             let seen = Seen {
                 leds,
+                header: [0.0, 0.0, 0.0, 0.0, 0.0, on],
                 ..Seen::default()
             };
             b.sync(Sample {
@@ -519,8 +524,9 @@ mod tests {
                 seen,
             });
         }
-        let [a, half, c] = b.lights();
+        let ([a, half, c], [.., last]) = b.lights();
         assert!((a - 1.0).abs() < 1e-3 && (half - 0.5).abs() < 1e-3 && c == 0.0);
+        assert!((last - half).abs() < 1e-3);
         assert_eq!(b.hist.len(), 60_001);
     }
 }

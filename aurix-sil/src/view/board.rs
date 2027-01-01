@@ -8,13 +8,17 @@ impl View {
     /// both places.
     /// Requirements: None
     /// Plans: 37@plans/20270101_180222_tc334-lite-kit-sil.md
-    pub(super) fn board_view(&mut self, ui: &mut egui::Ui, [one, two, three]: [f32; 3]) {
-        let lights = match self.session.ctrl.quitting() {
-            true => [0.0; 4],
-            false => [one, two, three, 1.0],
+    pub(super) fn board_view(
+        &mut self,
+        ui: &mut egui::Ui,
+        ([one, two, three], header): ([f32; 3], [f32; 6]),
+    ) {
+        let (lights, header) = match self.session.ctrl.quitting() {
+            true => ([0.0; 4], [0.0; 6]),
+            false => ([one, two, three, 1.0], header),
         };
         let (held, latched) = (&mut self.held, self.latched);
-        self.picture.show(ui, lights, |i, button| {
+        self.picture.show(ui, lights, header, |i, button| {
             held[i] |= button.is_pointer_button_down_on();
             held[i] || (i == 0 && latched)
         });

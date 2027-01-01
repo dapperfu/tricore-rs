@@ -14,12 +14,23 @@ const LEDS: [(&str, Color32); 4] = [
     ("LED3, ESR0", RED),
     ("LED4, +3.3 V", GREEN),
 ];
+/// The LEDs at X2, with the colors of those at J1 in `devkit-mpc5744p-sil` and one more.
+const HEADER_LEDS: [(&str, Color32); chip::HEADER_LEDS.len()] = [
+    ("LED at X2.28, P33.0", Color32::from_rgb(40, 90, 230)),
+    ("LED at X2.30, P33.2", Color32::from_rgb(30, 200, 50)),
+    ("LED at X2.32, P33.4", Color32::from_rgb(240, 210, 0)),
+    ("LED at X2.34, P33.6", Color32::from_rgb(255, 140, 0)),
+    ("LED at X2.36, P33.8", Color32::from_rgb(220, 30, 30)),
+    ("LED at X2.38, P33.10", Color32::from_rgb(200, 60, 230)),
+];
 const BUTTONS: [&str; chip::BUTTONS.len()] = ["BUTTON1, P00.7", "RESET, /PORST"];
 const POT: &str = "POT, AN0";
 
 /// Radius of a drawn LED. It is larger than the part, to be easy to see, and smaller than half
 /// the way from LED1 to LED2.
 const LED_RADIUS: f32 = 15.0;
+/// The same for an LED at X2. It is smaller than half the way to the next pin of the row.
+const HEADER_RADIUS: f32 = 11.0;
 
 /// Where the picture is in the window.
 #[derive(Clone, Copy)]
@@ -91,17 +102,19 @@ impl Picture {
         self.turns = (self.turns + 1) % 4;
     }
 
-    /// Purpose: Draw the board with its LEDs, each as bright as its part of `lights`, 0 to 1, and
-    /// let the mouse press its buttons.
+    /// Purpose: Draw the board with its LEDs, each as bright as its part of `lights`, 0 to 1, with
+    /// those at X2 in the same way from `header`, and let the mouse press its buttons.
     /// Rationale: The window and the web page keep the state of the buttons in different ways. So
     /// `pressed` gets the number of a button of `chip::BUTTONS` with what the mouse does there, and
     /// returns whether the button is down.
     /// Requirements: None
     /// Plans: 37@plans/20270101_180222_tc334-lite-kit-sil.md
+    /// Plans: 38@plans/20270101_183709_blink6-header-leds-xcp.md
     pub fn show(
         &self,
         ui: &mut egui::Ui,
         lights: [f32; 4],
+        header: [f32; 6],
         mut pressed: impl FnMut(usize, &Response) -> bool,
     ) {
         let kit = self.kit;
@@ -129,7 +142,10 @@ impl Picture {
         ui.painter().add(egui::Shape::mesh(mesh));
 
         for ((led, center), level) in LEDS.into_iter().zip(kit.leds).zip(lights) {
-            paint_led(ui, &place, led, center, level);
+            paint_led(ui, &place, led, center, LED_RADIUS, level);
+        }
+        for ((led, center), level) in HEADER_LEDS.into_iter().zip(kit.header).zip(header) {
+            paint_led(ui, &place, led, center, HEADER_RADIUS, level);
         }
         let pot = place.square(kit.pot, kit.pot_side);
         ui.interact(pot, ui.scope_id().with("pot"), egui::Sense::hover())
@@ -159,10 +175,11 @@ fn paint_led(
     place: &Place,
     (about, color): (&str, Color32),
     center: Vec2,
+    radius: f32,
     level: f32,
 ) {
     let center = place.at(center);
-    let radius = LED_RADIUS * place.scale();
+    let radius = radius * place.scale();
     // The eye sees a tenth of the light as much more than a tenth.
     let seen = level.clamp(0.0, 1.0).sqrt();
     let tint = |alpha: f32| {
@@ -220,6 +237,19 @@ mod tests {
         }
     }
 
+    /// The LEDs at X2 are in one row with one distance, and none covers the next one.
+    #[test]
+    fn the_leds_at_x2_are_in_a_row() {
+        for kit in KITS {
+            let step = (kit.header[5] - kit.header[0]) / 5.0;
+            assert!(step.length() > 2.0 * HEADER_RADIUS, "{}", kit.id);
+            for (i, at) in kit.header.into_iter().enumerate() {
+                let off = at - kit.header[0] - step * i as f32;
+                assert!(off.length() < 0.2, "{} {i}", kit.id);
+            }
+        }
+    }
+
     #[test]
     fn the_picture_has_the_size() {
         for kit in KITS {
@@ -246,6 +276,15 @@ mod tests {
             let pots = board.potentiometer.iter();
             let pots = pots.map(|p| format!("{}, {}", p.name, p.pad));
             assert!(pots.eq([POT]), "{}", kit.id);
+
+            let x2 = board.connector.iter().find(|c| c.name == "X2").unwrap();
+            for (i, (text, _)) in HEADER_LEDS.into_iter().enumerate() {
+                let number = 28 + 2 * i;
+                let pad = chip::HEADER_LEDS[i];
+                assert_eq!(text, format!("LED at X2.{number}, {pad}"));
+                let nets = &x2.pin[number - 1].net;
+                assert!(nets.iter().any(|n| n.to_string() == pad), "{}", kit.id);
+            }
         }
     }
 }

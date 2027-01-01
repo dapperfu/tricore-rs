@@ -391,6 +391,7 @@ mod tests {
                 t: i * 1_000_000,
                 seen: Seen {
                     leds: [0.5, i as f32 / 10.0, 0.0],
+                    header: [0.0; 6],
                     button1: i > 5,
                     pot: (i * 400) as u16,
                 },

@@ -646,7 +646,13 @@ impl View {
 
     /// The board and, if it is docked, the CAN view under it, as wide as the
     /// board's column. It starts with `part` of the height.
-    fn board_and_can(&mut self, ui: &mut egui::Ui, lights: [f32; 3], id: &'static str, part: f32) {
+    fn board_and_can(
+        &mut self,
+        ui: &mut egui::Ui,
+        lights: ([f32; 3], [f32; 6]),
+        id: &'static str,
+        part: f32,
+    ) {
         if self.can_docked() {
             let height = ui.available_height();
             egui::Panel::bottom(id)

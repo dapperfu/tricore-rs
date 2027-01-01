@@ -528,7 +528,7 @@ impl Web {
         let mut m = self.machine.lock().unwrap();
         let [one, two, three] = m.lights;
         let power = f32::from(u8::from(m.loaded()));
-        self.picture.show(ui, [one, two, three, power], |i, button| {
+        self.picture.show(ui, [one, two, three, power], m.header, |i, button| {
             let down = button.is_pointer_button_down_on() && button.ctx.input(|i| i.pointer.primary_pressed());
             // A switch that the toggle holds stays on.
             if (down || button.clicked()) && !m.switches[i] {
