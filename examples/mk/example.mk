@@ -8,6 +8,7 @@
 #                     NAME_TC375.elf, and the A2L and DBC files if it needs them
 #   make tc334        build it for the TC334 Lite Kit only, in build_tc334
 #   make tc375        build it for the TC375 Lite Kit only, in build_tc375
+#   make cmake-tc334  configure and build in build_tc334 with CMake, also cmake-tc375
 #   make a2l          write the A2L files with the addresses of the programs, for XCP
 #   make dbc          check and write the DBC files, for CAN. Needs no compiler
 #   make test         run both on tricore-sim, see scenarios/, and test them over XCP
@@ -33,7 +34,7 @@ NAMES := $(foreach b,$(BOARDS),$(NAME_$(b)))
 tests = $(1:%=test-%) $(if $(wildcard sil_test.py),$(1:%=test-xcp-%))
 
 .DEFAULT_GOAL := all
-.PHONY: all $(BOARDS) a2l dbc test $(BOARDS:%=test-%) clean help
+.PHONY: all $(BOARDS) $(BOARDS:%=cmake-%) a2l dbc test $(BOARDS:%=test-%) clean help
 
 # One make for both boards, so that -j runs in one tree and no file is made twice.
 all:
@@ -41,6 +42,9 @@ all:
 
 $(BOARDS):
 	@$(MAKE) $(IN_EXAMPLES) $(NAME_$@)
+
+$(BOARDS:%=cmake-%): cmake-%:
+	@$(MAKE) $(IN_EXAMPLES) cmake-$(NAME_$*)
 
 # The description files are next to the source. `make check` finds missing ones.
 a2l dbc:

@@ -6,6 +6,8 @@
 #   make all           build everything below and run the checks
 #   make tc334         build the examples for the TC334 Lite Kit
 #   make tc375         build the examples for the TC375 Lite Kit
+#   make cmake-tc334   the same as make tc334 with CMake, also cmake-tc375 and
+#                      cmake-NAME
 #   make illd          build every iLLD module for each device as a library
 #   make examples      build all ELF files, and their A2L and DBC files
 #   make NAME          build one example, such as BaseFramework_TC37A, heartbeat
@@ -62,6 +64,7 @@ ifeq ($(wildcard $(BASESW)),)
 $(error examples/$(ILLD) is empty. Run: git submodule update --init examples/$(ILLD))
 endif
 include mk/rules.mk
+include mk/cmake.mk
 endif
 
 all: illd examples check
