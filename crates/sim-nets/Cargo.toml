@@ -1,0 +1,19 @@
+[package]
+name = "sim-nets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Digital and analog net resolution"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+sim-kernel = { path = "../sim-kernel" }
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true
