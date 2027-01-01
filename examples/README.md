@@ -5,6 +5,7 @@ Firmware for tricore-sim and for SIL tests. Everything is built from source. The
 - `illd_release_tc3x` is the iLLD 1.23.0 release of Infineon as a submodule. It is never changed.
 - `shared` has seventeen examples for both the AURIX TC375 and the TC334 Lite Kit. [`Full_Board_Demo`](shared/applications/Full_Board_Demo) shows the whole board, and [the README](shared/README.md) lists the others. Two in `shared/can` use interrupts: a heartbeat on classic CAN and one on CAN FD.
 - `KIT_A2G_TC334_LITE` has [three examples](KIT_A2G_TC334_LITE/README.md) for the TC334 Lite Kit alone, and `KIT_A2G_TC375_LITE` has [one](KIT_A2G_TC375_LITE/README.md) for the TC375 Lite Kit.
+- `rtos` has [one small program with three operating systems](rtos/SimpleXCPBlink/README.md): FreeRTOS, ChibiOS and Trampoline. Their sources are in `third-party` and their ports in [`ports`](../ports/README.md).
 - `mk` has the build: the toolchain, the devices of iLLD, the list of examples and the rules. `cmake` has what the `CMakeLists.txt` of each example shares.
 
 ## Build
@@ -16,6 +17,8 @@ git submodule update --init examples/illd_release_tc3x
 make -C examples -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
 ```
 
+The examples in `rtos` are part of `all`, `tc334` and `tc375`. They need three more submodules and goil, see [their README](rtos/SimpleXCPBlink/README.md#build). To build without them, name the examples you want.
+
 | Target | Result |
 |---|---|
 | none, `all` | the next two, and `check` |
@@ -24,6 +27,7 @@ make -C examples -j4 TRICORE_GCC=/path/to/bin/tricore-elf-
 | `tc334`, `tc375` | the shared examples for this board and its own, each in its own folder |
 | `cmake-tc334`, `cmake-tc375` | the same with CMake |
 | `NAME`, `NAME_TC334` | one example for the TC375 or the TC334, for example `make -C examples heartbeat_TC334` |
+| `goil` | fetches goil for the examples with Trampoline |
 | `check` | the check for description and build files, and its tests. It needs no compiler for TriCore |
 | `test` | runs the ELF files on tricore-sim and compares them with `scenarios`, and tests those with XCP over XCP |
 | `clean-NAME` | removes the files of one example |
@@ -81,6 +85,7 @@ Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHA
 | `Blink6` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `shared/basics/NAME` |
 | `Full_Board_Demo`, `Buttons_Pot_CAN`, `LED_Blink_XCP` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `shared/applications/NAME` |
 | the other eleven in `shared` | TC37x, TC33x | both Lite Kits | none needed |
+| `SimpleXCPBlink_FreeRTOS`, `SimpleXCPBlink_ChibiOS`, `SimpleXCPBlink_Trampoline` | TC37x, TC33x | both Lite Kits | `SimpleXCPBlink.dbc` and `SimpleXCPBlink.a2l` in `rtos/SimpleXCPBlink/common` |
 | `Multicore_Blink` | TC37x | `KIT_A2G_TC375_LITE` | none needed |
 | `Task_Scheduler`, `Stack_Monitor`, `Flash_Settings` | TC33x | `KIT_A2G_TC334_LITE` | none needed |
 
