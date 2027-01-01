@@ -19,7 +19,7 @@ pub enum TrapClass {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Trap {
     /// A hardware trap. `next` tells that the return address is the following instruction, as
-    /// for SYSCALL and the overflow traps, and not the instruction itself.
+    /// for SYSCALL, and not the instruction itself.
     Hardware {
         class: TrapClass,
         tin: u8,
