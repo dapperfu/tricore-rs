@@ -9,30 +9,30 @@ NS_ :
 
 BS_:
 
-BU_: KIT_TC375 TESTER
+BU_: KIT TESTER
 
-BO_ 368 Waves: 6 KIT_TC375
+BO_ 368 Waves: 6 KIT
  SG_ Sine : 0|16@1- (0.0001,0) [-1|1] "" TESTER
  SG_ Square : 16|16@1- (0.0001,0) [-1|1] "" TESTER
  SG_ Sawtooth : 32|16@1- (0.0001,0) [-1|1] "" TESTER
 
-BO_ 369 Board: 3 KIT_TC375
+BO_ 369 Board: 3 KIT
  SG_ Led1 : 0|1@1+ (1,0) [0|1] "" TESTER
  SG_ Led2 : 1|1@1+ (1,0) [0|1] "" TESTER
  SG_ Button1 : 2|1@1+ (1,0) [0|1] "" TESTER
  SG_ Potentiometer : 8|12@1+ (1,0) [0|4095] "" TESTER
 
 BO_ 2016 XcpCommand: 8 TESTER
- SG_ CommandData0 : 0|32@1+ (1,0) [0|4294967295] "" KIT_TC375
- SG_ CommandData1 : 32|32@1+ (1,0) [0|4294967295] "" KIT_TC375
+ SG_ CommandData0 : 0|32@1+ (1,0) [0|4294967295] "" KIT
+ SG_ CommandData1 : 32|32@1+ (1,0) [0|4294967295] "" KIT
 
-BO_ 2017 XcpResponse: 8 KIT_TC375
+BO_ 2017 XcpResponse: 8 KIT
  SG_ ResponseData0 : 0|32@1+ (1,0) [0|4294967295] "" TESTER
  SG_ ResponseData1 : 32|32@1+ (1,0) [0|4294967295] "" TESTER
 
-CM_ BU_ KIT_TC375 "The board, CAN node 0 at P20.8 and P20.7.";
+CM_ BU_ KIT "The board, CAN node 0 at P20.8 and P20.7.";
 CM_ BU_ TESTER "Whatever is on the other side: a SIL test, an XCP master, a CAN tool or a second board.";
-CM_ "LED_Blink_XCP on KIT_A2G_TC375_LITE. Classic CAN, 500 kbit/s.";
+CM_ "LED_Blink_XCP on an AURIX Lite Kit. Classic CAN, 500 kbit/s.";
 CM_ BO_ 368 "Three waves. An XCP master sets their frequencies.";
 CM_ BO_ 369 "The LEDs, the button and the potentiometer.";
 CM_ SG_ 369 Potentiometer "Result of the converter: 4095 is 3.3 V.";
