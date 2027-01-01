@@ -1,0 +1,20 @@
+[package]
+name = "sim-pads"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+publish.workspace = true
+description = "Silicon pad cells and pin multiplexing"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+sim-kernel = { path = "../sim-kernel" }
+sim-nets = { path = "../sim-nets" }
+
+[dev-dependencies]
+postcard.workspace = true
+proptest.workspace = true

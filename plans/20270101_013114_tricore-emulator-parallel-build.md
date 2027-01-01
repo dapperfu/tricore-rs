@@ -61,7 +61,7 @@ The request asked for the result directly, so these are answered with defaults. 
 ## TODO
 
 - [x] Save this plan in `plans/`
-- [ ] Copy the neutral crates from e200-rs
+- [x] Copy the neutral crates from e200-rs
 - [ ] Create the workspace and shared interfaces
 - [ ] Wave 1: isa-alu
 - [ ] Wave 1: isa-bits
