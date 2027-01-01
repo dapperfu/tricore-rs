@@ -54,7 +54,7 @@ package-clean:
 
 TRICORE_GCC ?= tricore-elf-
 WEB_PROGRAMS := Hello_World Multicore_Blink ADC_Pot GTM_PWM_Pot Buttons_Pot_CAN LED_Blink_XCP \
-                heartbeat Watchdog_Reset Full_Board_Demo
+                SMU_Alarm Watchdog_Reset Full_Board_Demo
 EXAMPLES_OUT := target/examples/gcc
 
 # Without debug information, which is most of their size. The A2L files have the
