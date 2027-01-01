@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 pub enum Family {
     /// TC33x and TC32x.
     Tc33x,
+    Tc36x,
     Tc37x,
+    Tc38x,
     /// TC39x, B step.
     Tc39x,
 }
@@ -70,6 +72,7 @@ pub struct PortDef {
 const ALL: u16 = 0xFFFF;
 const ETHERNET: u16 = 0b0101_1111;
 const SCR: u16 = !(1 << 8);
+const SMU: u16 = 1 << 8;
 
 const TC33X: &[(u8, u8)] = &[
     (0, 16),
@@ -86,6 +89,23 @@ const TC33X: &[(u8, u8)] = &[
     (32, 8),
     (33, 16),
     (34, 4),
+    (40, 12),
+];
+const TC36X: &[(u8, u8)] = &[
+    (0, 16),
+    (2, 12),
+    (10, 12),
+    (11, 16),
+    (12, 4),
+    (13, 4),
+    (14, 12),
+    (15, 12),
+    (20, 16),
+    (21, 8),
+    (22, 4),
+    (23, 8),
+    (32, 8),
+    (33, 16),
     (40, 12),
 ];
 const TC37X: &[(u8, u8)] = &[
@@ -107,6 +127,7 @@ const TC37X: &[(u8, u8)] = &[
     (34, 8),
     (40, 16),
 ];
+/// The TC38x has the ports of the TC39x.
 const TC39X: &[(u8, u8)] = &[
     (0, 16),
     (1, 16),
@@ -138,8 +159,9 @@ impl Family {
     fn widths(self) -> &'static [(u8, u8)] {
         match self {
             Family::Tc33x => TC33X,
+            Family::Tc36x => TC36X,
             Family::Tc37x => TC37X,
-            Family::Tc39x => TC39X,
+            Family::Tc38x | Family::Tc39x => TC39X,
         }
     }
 
@@ -151,12 +173,16 @@ impl Family {
     fn controllers(self, port: u8) -> Vec<(Controller, u16)> {
         use Controller::*;
         match (self, port) {
-            (Family::Tc37x | Family::Tc39x, 0) => vec![(Evadc, 0x0C00)],
-            (Family::Tc37x | Family::Tc39x, 11) => vec![(Ethernet, ETHERNET)],
-            (_, 33) => vec![(Scr, SCR), (Smu, !SCR)],
+            (Family::Tc33x, 0 | 11) => Vec::new(),
+            (_, 0) => vec![(Evadc, 0x0C00)],
+            (_, 11) => vec![(Ethernet, ETHERNET)],
+            // The TC36x has no controller bits for P33.14 and P33.15.
+            (Family::Tc36x, 33) => vec![(Scr, SCR & 0x3FFF), (Smu, SMU)],
+            (_, 33) => vec![(Scr, SCR), (Smu, SMU)],
             (_, 34) => vec![(Scr, 0x0002)],
+            (Family::Tc36x, 40) => vec![(Evadc, 0x002E)],
             (Family::Tc37x, 40) => vec![(Evadc, 0x1C2E)],
-            (Family::Tc39x, 40) => vec![(Evadc, 0x9C2E)],
+            (Family::Tc38x | Family::Tc39x, 40) => vec![(Evadc, 0x9C2E)],
             _ => Vec::new(),
         }
     }
@@ -165,12 +191,16 @@ impl Family {
         use LvdsKind::*;
         let list: &[(u8, LvdsKind)] = match (self, port) {
             (Family::Tc33x, 21) => &[(2, Supply)],
-            (Family::Tc37x, 13) => &[(0, Transmit), (1, Transmit)],
-            (Family::Tc39x, 13) => &[(0, Transmit), (1, Transmit), (2, Transmit), (3, Transmit)],
+            (Family::Tc36x | Family::Tc37x, 13) => &[(0, Transmit), (1, Transmit)],
+            (Family::Tc38x | Family::Tc39x, 13) => {
+                &[(0, Transmit), (1, Transmit), (2, Transmit), (3, Transmit)]
+            }
             (Family::Tc39x, 15) => &[(5, Transmit), (6, Transmit)],
-            (Family::Tc37x | Family::Tc39x, 14) => &[(5, Receive)],
-            (Family::Tc37x | Family::Tc39x, 21) => &[(0, Receive), (1, Receive), (2, Transmit)],
-            (Family::Tc37x | Family::Tc39x, 22) => &[(0, Transmit), (1, Transmit)],
+            (Family::Tc33x, _) => &[],
+            (_, 14) => &[(5, Receive)],
+            (Family::Tc36x, 21) => &[(1, Receive), (2, Transmit)],
+            (_, 21) => &[(0, Receive), (1, Receive), (2, Transmit)],
+            (Family::Tc37x | Family::Tc38x | Family::Tc39x, 22) => &[(0, Transmit), (1, Transmit)],
             _ => &[],
         };
         list.iter()
@@ -192,7 +222,8 @@ impl PortDef {
     /// device definition only has to add which pins the package has.
     /// Requirements: None
     /// Plans: 73@plans/20270101_013114_tricore-emulator-parallel-build.md
-    /// Reference: AURIX TC37x User's Manual V2.0.0, 14.2 and 14.3
+    /// Plans: 31@plans/20270101_114755_tc36x-tc38x-device-models.md
+    /// Reference: AURIX TC36x, TC37x and TC38x User's Manual V2.0.0, 14.2 and 14.3
     /// Reference: AURIX TC39x-B User's Manual V2.0.0, 14.2 and 14.3
     /// Reference: AURIX TC33x/TC32x User's Manual V2.0.0, 14.2 and 14.3
     pub fn new(family: Family, number: u8, bonded: u16) -> Option<Self> {

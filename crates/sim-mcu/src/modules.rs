@@ -65,17 +65,27 @@ struct Parts<'a> {
 }
 
 impl Parts<'_> {
-    fn pick<T>(&self, tc33x: T, tc37x: T, tc39x: T) -> T {
+    /// The choice for this device out of those for TC33x, TC36x, TC37x, TC38x and TC39x.
+    fn pick<T>(&self, choices: [T; 5]) -> T {
+        let [tc33x, tc36x, tc37x, tc38x, tc39x] = choices;
         match self.family {
             Family::Tc33x => tc33x,
+            Family::Tc36x => tc36x,
             Family::Tc37x => tc37x,
+            Family::Tc38x => tc38x,
             Family::Tc39x => tc39x,
         }
     }
 
     fn system(&self) -> periph_system::Device {
         use periph_system::Device as System;
-        let mut system = self.pick(System::tc33x(), System::tc37x(), System::tc39x());
+        let mut system = self.pick([
+            System::tc33x(),
+            System::tc36x(),
+            System::tc37x(),
+            System::tc38x(),
+            System::tc39x(),
+        ]);
         let silicon = &self.device.silicon;
         system.crystal_hz = match self.options.crystal_hz {
             Some(hz) => hz,
@@ -123,45 +133,69 @@ const MODELS: &[(&str, Constructor)] = &[
     ("CONVCTRL", |_, _| plain(Convctrl::new())),
     ("DAM", |_, _| plain(Storage::dam())),
     ("DMA", |p, _| {
-        let config = p.pick(DmaConfig::TC33X, DmaConfig::TC37X, DmaConfig::TC39X);
+        let config = p.pick([
+            DmaConfig::TC33X,
+            DmaConfig::TC36X,
+            DmaConfig::TC37X,
+            DmaConfig::TC38X,
+            DmaConfig::TC39X,
+        ]);
         Some(Model::Dma(Box::new(Dma::new(config))))
     }),
     ("DMU", |p, _| {
-        let banks = p.pick(flash::TC33X_BANKS, flash::TC37X_BANKS, flash::TC39X_BANKS);
+        let banks = p.pick([
+            flash::TC33X_BANKS,
+            flash::TC36X_BANKS,
+            flash::TC37X_BANKS,
+            flash::TC38X_BANKS,
+            flash::TC39X_BANKS,
+        ]);
         Some(Model::Dmu(Box::new(Dmu::new(banks, Timing::DATA_SHEET))))
     }),
     ("DOM", |_, _| plain(Storage::dom())),
     ("EVADC", |p, _| {
         let volts = p.options.vext_microvolts;
-        plain(Evadc::new(p.pick(
+        plain(Evadc::new(p.pick([
             EvadcConfig::tc33x(volts, volts),
+            EvadcConfig::tc36x(volts, volts),
             EvadcConfig::tc37x(volts, volts),
+            EvadcConfig::tc38x(volts, volts),
             EvadcConfig::tc39x(volts, volts),
-        )))
+        ])))
     }),
     ("FCE", |_, _| plain(Fce::new())),
     ("FSI", |_, _| plain(Storage::fsi())),
     ("GPT12", |_, _| plain(Gpt12::new())),
     ("GTM", |p, _| {
-        let device = p.pick(GtmDevice::Tc33x, GtmDevice::Tc37x, GtmDevice::Tc39x);
+        let device = p.pick([
+            GtmDevice::Tc33x,
+            GtmDevice::Tc36x,
+            GtmDevice::Tc37x,
+            GtmDevice::Tc38x,
+            GtmDevice::Tc39x,
+        ]);
         plain(Gtm::new(device))
     }),
     ("INT", |p, _| {
-        let config = p.pick(
+        let config = p.pick([
             RouterConfig::TC33X,
+            RouterConfig::TC36X,
             RouterConfig::TC37X,
+            RouterConfig::TC38X,
             RouterConfig::TC39X,
-        );
+        ]);
         Some(Model::Router(Box::new(Router::new(config))))
     }),
     ("IOM", |_, _| plain(Storage::iom())),
     ("LMU", |_, _| plain(Storage::lmu())),
     ("MTU", |p, _| {
-        let memories = p.pick(
+        let memories = p.pick([
             mtu::TC33X_MEMORIES,
+            mtu::TC36X_MEMORIES,
             mtu::TC37X_MEMORIES,
+            mtu::TC38X_MEMORIES,
             mtu::TC39X_MEMORIES,
-        );
+        ]);
         plain(Mtu::new(memories))
     }),
     ("PFI", |_, _| plain(Pfi::new())),
@@ -179,17 +213,28 @@ const MODELS: &[(&str, Constructor)] = &[
     ("SBCU", |_, _| Some(Model::Sbcu(Box::new(Sbcu::new())))),
     ("SCU", |p, _| plain(Scu::new(p.system()))),
     ("SMU", |p, _| {
-        let alarms = p.pick(smu::TC33X_ALARMS, smu::TC37X_ALARMS, smu::TC39X_ALARMS);
+        let alarms = p.pick([
+            smu::TC33X_ALARMS,
+            smu::TC36X_ALARMS,
+            smu::TC37X_ALARMS,
+            smu::TC38X_ALARMS,
+            smu::TC39X_ALARMS,
+        ]);
         plain(Smu::new(alarms))
     }),
     ("STM", |_, _| plain(Stm::new())),
 ];
 
 /// The family of a device, if the models have its tables.
+///
+/// Requirements: None
+/// Plans: 34@plans/20270101_114755_tc36x-tc38x-device-models.md
 pub(crate) fn family(device: &Device) -> Result<Family, String> {
     match device.name() {
         "TC33x" => Ok(Family::Tc33x),
+        "TC36x" => Ok(Family::Tc36x),
         "TC37x" => Ok(Family::Tc37x),
+        "TC38x" => Ok(Family::Tc38x),
         "TC39x" => Ok(Family::Tc39x),
         other => Err(format!(
             "{other} has a definition, but the peripheral models have no configuration for it"
