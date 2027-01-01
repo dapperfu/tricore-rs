@@ -3,5 +3,8 @@
 
 pub mod fce;
 pub mod flash;
+pub mod mtu;
 pub mod registers;
+pub mod sbcu;
+pub mod storage;
 mod support;
