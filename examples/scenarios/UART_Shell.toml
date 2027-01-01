@@ -1,0 +1,59 @@
+# Commands, an unknown one, and a line that is too long.
+firmware = "../../target/examples/gcc/UART_Shell.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "400ms"
+
+[[step]]
+set = "POT"
+to = "1.65V"
+
+[[step]]
+at = "20ms"
+uart = "led1 on\r"
+
+[[step]]
+at = "40ms"
+uart = "led2 on\r\n"
+
+[[step]]
+at = "60ms"
+press = "BUTTON1"
+
+[[step]]
+at = "70ms"
+uart = "status\r"
+
+[[step]]
+at = "100ms"
+uart = "led1 off\n"
+
+[[step]]
+at = "120ms"
+uart = "led3 on\r"
+
+[[step]]
+at = "140ms"
+uart = "status status status status status\r"
+
+[[step]]
+at = "180ms"
+uart = "help\r"
+
+[[expect]]
+at = "30ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+led = "LED1"
+state = "off"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+[[expect]]
+uart = "TC375 Lite Kit\r\nok\r\nok\r\nled1=1 led2=1 button=1 pot=2048\r\nok\r\nerror\r\nerror\r\nled1|led2 on|off, status, help\r\n"
+
+[[expect]]
+traps = 0
