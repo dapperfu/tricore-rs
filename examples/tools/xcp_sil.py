@@ -90,6 +90,11 @@ class Master:
         """An option of tricore-sim run that acts now, such as ("--press", "BUTTON1")."""
         self.options += [name, f"{value}@{self.now}ms"]
 
+    def press(self, button, milliseconds):
+        """Presses a button now and releases it after that time."""
+        self.options += ["--press", f"{button}@{self.now}ms..{self.now + milliseconds}ms"]
+        self.wait(milliseconds)
+
     def command(self, *data, decode=None):
         answer = Answer(self.now, bytes(data), decode or (lambda data: data))
         self.option("--can-send", f"{self.command_id:03X}#{answer.command.hex()}")
