@@ -5,9 +5,11 @@
 # PACKAGE_STEM        start of the file name, default tricore-rs
 # PACKAGE_TAG         see package-name.sh
 # PACKAGE_MAINTAINER  Maintainer field, default the user on this host
+# LLVM_PROFDATA       see build-guided.sh
 #
 # Requirements: None
 # Plans: 34@plans/20270101_014653_deb-and-windows-packages.md
+# Plans: 33@plans/20270101_170300_guided-packages.md
 set -eu
 
 package=tricore-rs
@@ -22,11 +24,11 @@ version=$(packaging/package-name.sh version "$upstream")
 SOURCE_DATE_EPOCH=$(git log -1 --no-show-signature --format=%ct)
 export SOURCE_DATE_EPOCH
 
-cargo build --release --locked -p tricore-cli --target-dir target
+sim=$(packaging/build-guided.sh)
 
 rm -rf "$stage"
 umask 022
-install -D -m 755 target/release/tricore-sim "$root/usr/bin/tricore-sim"
+install -D -m 755 "$sim" "$root/usr/bin/tricore-sim"
 strip --strip-unneeded "$root/usr/bin/tricore-sim"
 install -D -m 644 LICENSE "$root/usr/share/doc/$package/copyright"
 
