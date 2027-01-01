@@ -85,10 +85,13 @@ class Header(unittest.TestCase):
         fd = 'BA_ "VFrameFormat" BO_ 256 14;'
         self.assertIn("#define M_DLC 15", make(message('S : 0|8@1+ (1,0) [0|0] ""', 64, fd)))
 
+    def test_signed_signal_is_marked(self):
+        self.assertIn("#define M_S 0, 16, 16 /* signed */", make(message('S : 16|16@1- (1,0) [0|0] ""')))
+        self.assertNotIn("signed", make(message('S : 16|16@1+ (1,0) [0|0] ""')))
+
     def test_rejects_what_it_cannot_describe(self):
         for bad in (
             message('S : 7|8@0+ (1,0) [0|0] ""'),
-            message('S : 0|8@1- (1,0) [0|0] ""'),
             message('S : 0|8@1+ (1,5) [0|0] ""'),
             message('S : 0|8@1+ (0.3,0) [0|0] ""'),
             message('S : 28|8@1+ (1,0) [0|0] ""'),

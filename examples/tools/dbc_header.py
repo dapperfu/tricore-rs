@@ -3,8 +3,9 @@
 
 usage: dbc_header.py FILE.dbc
 
-Only what the examples need is read: standard identifiers, and unsigned signals in Intel byte order
-that lie in one 32-bit word. Anything else is an error, not a wrong header.
+Only what the examples need is read: standard identifiers, and signals in Intel byte order that lie in
+one 32-bit word. A signed signal is marked, because Signal_get does not extend its sign. Anything else
+is an error, not a wrong header.
 """
 
 import re
@@ -36,11 +37,12 @@ def signal_lines(message, line):
         raise Unsupported(line)
     name, multiplex, start, length, order, sign, factor, offset, unit = found.groups()
     start, length = int(start), int(length)
-    if multiplex or order != "1" or sign != "+" or Decimal(offset) != 0:
-        raise Unsupported(f"{message}.{name}: only plain unsigned Intel signals without offset")
+    if multiplex or order != "1" or Decimal(offset) != 0:
+        raise Unsupported(f"{message}.{name}: only plain Intel signals without offset")
     if start // 32 != (start + length - 1) // 32:
         raise Unsupported(f"{message}.{name}: crosses a 32-bit word")
-    yield f"#define {macro(message, name)} {start // 32}, {start % 32}, {length}"
+    note = " /* signed */" if sign == "-" else ""
+    yield f"#define {macro(message, name)} {start // 32}, {start % 32}, {length}{note}"
     per_unit = 1 / Decimal(factor)
     if per_unit != per_unit.to_integral_value():
         raise Unsupported(f"{message}.{name}: 1 / {factor} is not a whole number")
