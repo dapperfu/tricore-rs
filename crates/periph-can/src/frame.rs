@@ -112,13 +112,7 @@ impl CanFrame {
     }
 
     pub fn data_len(&self) -> usize {
-        if self.remote {
-            0
-        } else if self.is_fd() {
-            fd_len(self.dlc)
-        } else {
-            usize::from(self.dlc.min(8))
-        }
+        data_len(self.format, self.remote, self.dlc)
     }
 
     pub fn payload(&self) -> &[u8] {
@@ -245,4 +239,15 @@ pub fn stuff(bits: &[bool]) -> Vec<bool> {
         }
     }
     out
+}
+
+/// Data bytes of a frame with these header fields.
+pub(crate) fn data_len(format: CanFormat, remote: bool, dlc: u8) -> usize {
+    if remote {
+        0
+    } else if format != CanFormat::Classic {
+        fd_len(dlc)
+    } else {
+        usize::from(dlc.min(8))
+    }
 }

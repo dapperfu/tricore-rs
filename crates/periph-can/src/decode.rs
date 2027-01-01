@@ -2,7 +2,7 @@
 
 use crate::confine::CanError;
 use crate::crc::{crc_fd, crc15};
-use crate::frame::{CanFormat, CanFrame, crc_width, stuff_count};
+use crate::frame::{CanFormat, CanFrame, crc_width, data_len, stuff_count};
 use serde::{Deserialize, Serialize};
 
 /// Which CAN FD format a node understands.
@@ -96,28 +96,51 @@ impl Decoder {
         self.bits.get(from..to).map_or(0, number)
     }
 
+    fn format(&self) -> CanFormat {
+        let fdf = self.fdf_position();
+        match self.fd {
+            Some(fd) if self.is_fd() => CanFormat::Fd {
+                iso: fd.iso,
+                brs: self.flag(fdf + 2),
+                esi: self.flag(fdf + 3),
+            },
+            _ => CanFormat::Classic,
+        }
+    }
+    fn flag(&self, at: usize) -> bool {
+        self.bits.get(at) == Some(&true)
+    }
+    /// The RTR bit of a classic frame.
+    fn remote(&self, format: CanFormat) -> bool {
+        let rtr = if self.extended() { 32 } else { 12 };
+        self.flag(rtr) && format == CanFormat::Classic
+    }
+    /// Purpose: Give the data length for each bit without the data.
+    /// Requirements: None
+    /// Plans: 33@plans/20270101_155719_faster-can.md
+    fn data_len(&self) -> usize {
+        let header = self.header();
+        let format = self.format();
+        data_len(
+            format,
+            self.remote(format),
+            self.field(header - 4, header) as u8,
+        )
+    }
+
     /// The frame as far as it is known. Complete after [`Step::Done`].
     pub fn frame(&self) -> CanFrame {
         let header = self.header();
-        let (id, rtr) = if self.extended() {
-            (self.field(1, 12) << 18 | self.field(14, 32), 32)
+        let id = if self.extended() {
+            self.field(1, 12) << 18 | self.field(14, 32)
         } else {
-            (self.field(1, 12), 12)
+            self.field(1, 12)
         };
-        let flag = |at: usize| self.bits.get(at) == Some(&true);
-        let fdf = self.fdf_position();
-        let format = match self.fd {
-            Some(fd) if self.is_fd() => CanFormat::Fd {
-                iso: fd.iso,
-                brs: flag(fdf + 2),
-                esi: flag(fdf + 3),
-            },
-            _ => CanFormat::Classic,
-        };
+        let format = self.format();
         let mut frame = CanFrame {
             id,
             extended: self.extended(),
-            remote: flag(rtr) && format == CanFormat::Classic,
+            remote: self.remote(format),
             format,
             dlc: self.field(header - 4, header) as u8,
             ..Default::default()
@@ -135,15 +158,7 @@ impl Decoder {
         if self.bits.len() < header {
             return None;
         }
-        let empty = self.field(header - 4, header) == 0;
-        Some(
-            header
-                + if empty {
-                    0
-                } else {
-                    8 * self.frame().data_len()
-                },
-        )
+        Some(header + 8 * self.data_len())
     }
 
     fn in_fd_crc(&self) -> bool {
@@ -205,7 +220,7 @@ impl Decoder {
         }
         self.sequence.push(bit);
         let iso = self.fd.is_some_and(|fd| fd.iso);
-        let width = crc_width(self.frame().data_len());
+        let width = crc_width(self.data_len());
         let count_bits = if iso { 4 } else { 0 };
         if self.sequence.len() < count_bits + width as usize {
             return Ok(Step::More);
