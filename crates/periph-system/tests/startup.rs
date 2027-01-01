@@ -258,6 +258,13 @@ fn protection_and_reserved_offsets() {
     // ID is known to exist, but not its value.
     let e = b.try_read(Scu, 0x08).unwrap_err();
     assert!(matches!(e.kind, BusErrorKind::Unsupported { .. }));
+    // SYSCON.RAMINTM and SETLUDIS. The other bits stay usable.
+    for bits in [1 << 2, 1 << 3, 1 << 4] {
+        let e = b.try_write(Scu, 0x7C, bits).unwrap_err();
+        assert!(matches!(e.kind, BusErrorKind::Unsupported { .. }));
+    }
+    b.wr(Scu, 0x7C, 0x101);
+    assert_eq!(b.rd(Scu, 0x7C), 0x101);
     // WDTCPU3 and CCUCON9 do not exist on a TC37x.
     assert!(b.try_read(Scu, wdtcpu(3)).is_err());
     assert!(b.try_read(Scu, 0x8C).is_err());
