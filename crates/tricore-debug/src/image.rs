@@ -108,7 +108,11 @@ mod tests {
     fn blocks_are_sorted_and_joined() {
         let image = Image::new(
             None,
-            vec![block(0x12, &[3, 4]), block(0x20, &[9]), block(0x10, &[1, 2])],
+            vec![
+                block(0x12, &[3, 4]),
+                block(0x20, &[9]),
+                block(0x10, &[1, 2]),
+            ],
         )
         .unwrap();
         assert_eq!(
