@@ -1,0 +1,3 @@
+# Check every file out as it is stored. Git for Windows would otherwise write
+# CRLF, which breaks the shell scripts and makes MSYS2's Git see a dirty tree.
+* -text

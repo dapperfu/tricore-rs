@@ -29,7 +29,7 @@ The request asked for the result directly, so these are answered with defaults. 
 ## TODO
 
 - [x] Save this plan in `plans/`
-- [ ] Stop Git from converting line endings, which would mark a Windows checkout dirty
+- [x] Stop Git from converting line endings, which would mark a Windows checkout dirty
 - [ ] Name packages from Git, with tests for every rule in `packaging.md`
 - [ ] Build the .deb
 - [ ] Build the self-extracting .exe
