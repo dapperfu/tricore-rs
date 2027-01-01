@@ -156,3 +156,44 @@ fn the_scu_starts_both_ccu6_at_once() {
         );
     }
 }
+
+/// All periods double, and only the one in which the clocks change is between the two.
+#[test]
+fn running_timers_follow_their_clocks() {
+    let mut rig = Rig::new(&link(include_bytes!("programs/slower.o")));
+    rig.run_to(20 * MS);
+    rig.no_trap();
+    // Lengths of whole periods, from one falling edge to the next. Both edges for the CPU.
+    for (pad, period, count) in [
+        ("P02.0", 100 * US, 100),
+        ("P00.5", MS, 10),
+        ("P00.6", 32_768 * 10_000, 30),
+    ] {
+        let edges = rig.edges(pad).into_iter().skip(2);
+        let times: Vec<u64> = edges
+            .filter(|(_, high)| pad == "P00.6" || !high)
+            .map(|(time, _)| time)
+            .collect();
+        let periods: Vec<u64> = times.windows(2).map(|t| t[1] - t[0]).collect();
+        let is = |length: u64, p: u64| length.abs_diff(p) < US;
+        let fast = periods.iter().take_while(|p| is(**p, period)).count();
+        let slow = periods.iter().rev().take_while(|p| is(**p, 2 * period));
+        let slow = slow.count();
+        assert!(
+            fast > 3 && slow > 5 && periods.len() > count / 2,
+            "{pad} {periods:?}"
+        );
+        assert!(fast + slow + 1 >= periods.len(), "{pad} {periods:?}");
+        let between = periods[fast.min(periods.len() - 1)];
+        assert!(
+            between + US > period && between < 2 * period + US,
+            "{pad} {between}"
+        );
+    }
+    // CPU1 only runs its handler, CPU0 nothing.
+    let done = (rig.mcu.instructions(0), rig.mcu.instructions(1));
+    rig.run_to(30 * MS);
+    assert_eq!(rig.mcu.instructions(0), done.0);
+    let handlers = (rig.mcu.instructions(1) - done.1) / 15;
+    assert!((10..40).contains(&handlers), "{handlers}");
+}
