@@ -68,8 +68,13 @@ $(OUT)/$(1).elf: $$($(1).objects) $(OUT)/lib/$($(1).library)/libilld.a $$(call l
 $(if $($(1).a2l),$(OUT)/$(1).a2l: $(OUT)/$(1).elf $($(1).a2l) $(wildcard $(addsuffix /*.aml,$($(1).folders))) tools/a2l_addresses.py
 	$$(call say,A2L,$$@)
 	$(Q)$(NM) -S $$< | $(PYTHON) tools/a2l_addresses.py $($(1).a2l) > $$@.new && mv $$@.new $$@)
-.PHONY: $(1)
-$(1): $(OUT)/$(1).elf $(if $($(1).a2l),$(OUT)/$(1).a2l)
+$(if $($(1).dbc),$(OUT)/$(1).dbc: $($(1).dbc) $$($(1).header)
+	$$(call say,DBC,$$@)
+	$(Q)cp $$< $$@)
+.PHONY: $(1) a2l-$(1) dbc-$(1)
+$(1): $(OUT)/$(1).elf a2l-$(1) dbc-$(1)
+a2l-$(1): $(if $($(1).a2l),$(OUT)/$(1).a2l)
+dbc-$(1): $(if $($(1).dbc),$(OUT)/$(1).dbc)
 endef
 
 $(foreach c,$(CONFIGURATIONS),$(eval $(call library,$(c))))
