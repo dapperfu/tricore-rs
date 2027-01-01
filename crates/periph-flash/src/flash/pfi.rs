@@ -6,13 +6,15 @@ use sim_periph::{
 use tricore_memory::{BusError, Width};
 
 const ECCS: u32 = 0x20;
+/// Distance of two address records. TC37x User's Manual V2.0.0, table 34.
+const RECORD: u32 = 0x20;
 const TABLE: &[Register] = &[
     word(0x00, "ECCR"),
     word(ECCS, "ECCS"),
-    word(0x2000, "SBAB").row(17, 4),
-    word(0x4000, "DBAB").row(2, 4),
+    word(0x2000, "SBAB").row(17, RECORD),
+    word(0x4000, "DBAB").row(2, RECORD),
     word(0x8000, "MBAB"),
-    word(0xC000, "ZBAB").row(4, 4),
+    word(0xC000, "ZBAB").row(4, RECORD),
 ];
 
 /// Kind of an ECC error in a program flash read, with its address buffer.
@@ -61,7 +63,7 @@ impl Pfi {
         let now = flag | ANY;
         self.0.assign(ECCS, 0xFF | now << 16, now | now << 16);
         let record = VALID | addr & ADDRESS;
-        let slots = (0..len).map(|i| buffer + i * 4);
+        let slots = (0..len).map(|i| buffer + i * RECORD);
         for slot in slots {
             let old = self.0.get(slot);
             if old == record {
@@ -78,7 +80,7 @@ impl Pfi {
     pub fn clear_records(&mut self, error: PfiError) {
         let (_, buffer, len) = error.place();
         for i in 0..len {
-            self.0.set(buffer + i * 4, 0);
+            self.0.set(buffer + i * RECORD, 0);
         }
     }
 }
@@ -140,7 +142,7 @@ mod tests {
             p.data_error(PfiError::Double, addr);
         }
         assert_eq!(
-            (p.0.get(0x4000), p.0.get(0x4004)),
+            (p.0.get(0x4000), p.0.get(0x4020)),
             (0x8000_0100, 0x8000_0120)
         );
         p.data_error(PfiError::Single, 0);
