@@ -286,7 +286,7 @@ impl Peripheral for Fce {
         None
     }
     fn irq_line(&self, name: &str) -> Option<IrqLine> {
-        (name == "SRC_FCE").then_some(IrqLine(0))
+        (name == "SR").then_some(IrqLine(0))
     }
     fn clocks(&self) -> Vec<Clock> {
         vec![Clock::Spb]

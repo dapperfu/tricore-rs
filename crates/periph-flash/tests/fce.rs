@@ -72,7 +72,7 @@ fn a_wrong_check_value_raises_the_mismatch_interrupt_at_the_end() {
     b.start(ILLD_CFG | 1, 25, 0xAC, 0);
     let served: usize = DATA.iter().map(|w| b.write(IR, *w).len()).sum();
     assert_eq!((served, b.read(STS), b.read(0x20)), (1, 1, 1));
-    assert_eq!(b.0.irq_line("SRC_FCE"), Some(IrqLine(0)));
+    assert_eq!(b.0.irq_line("SR"), Some(IrqLine(0)));
     b.write(STS, 1);
     assert_eq!((b.read(STS), b.read(0x20)), (0, 0));
 }
