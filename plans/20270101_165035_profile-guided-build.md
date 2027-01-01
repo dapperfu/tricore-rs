@@ -31,4 +31,4 @@ The compiler can use a record of a run to decide which code is hot. This plan ad
 - [x] Add a script that builds, records and builds again
 - [x] Add `make guided`
 - [x] Describe the build in the README
-- [ ] Measure it, and compare its results with the normal build
+- [x] Measure it, and compare its results with the normal build
