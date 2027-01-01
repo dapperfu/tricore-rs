@@ -215,3 +215,19 @@ fn idle_request_and_wake_up() {
     b.call(Scu, |p, ctx| p.trigger(scu_sink::WAKE + 1, true, ctx));
     assert_eq!(b.rd(Scu, 0xCC), 0x100);
 }
+
+/// SCU_Die_Temp_Sensor_1_KIT_TC375_LK prints at each request.
+#[test]
+fn each_temperature_measurement_requests_service() {
+    let mut b = open();
+    let line = b.call(Pms, |p, _| p.irq_line("DTS"));
+    assert_eq!(line, Some(IrqLine(0)));
+    b.advance(us(2_699));
+    assert!(b.services(Pms).is_empty());
+    // A warm reset does not restart the measurement.
+    b.reset(ResetKind::Application);
+    b.advance(us(1));
+    assert_eq!(b.services(Pms), [0]);
+    b.advance(us(5_400));
+    assert_eq!(b.services(Pms), [0, 0]);
+}

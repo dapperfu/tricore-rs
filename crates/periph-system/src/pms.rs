@@ -21,6 +21,12 @@ const AGFSP_STDBY0: u32 = 0x1A4;
 /// Self test of the monitors. No local source for the duration.
 const BIST_PS: u64 = 10_000_000;
 const BIST: Token = Token(0);
+/// Measurement time of the die temperature sensor, the maximum of the data sheet.
+/// Reference: TC37x data sheet, table 3-25, tM
+const DTS_PS: u64 = 2_700_000_000;
+const DTS: Token = Token(1);
+/// Service request at the end of each measurement.
+const DTS_LINE: IrqLine = IrqLine(0);
 /// TSTOK and TSTDONE
 const BIST_PASSED: u32 = 1 | 1 << 3;
 const BIST_RUNS: u32 = 1 << 2;
@@ -146,21 +152,29 @@ impl Pms {
             file: File::new("PMS", registers(device)),
         }
     }
+
+    fn start_measurement(ctx: &mut Ctx) {
+        if let Ok(at) = ctx.now().after(DTS_PS) {
+            ctx.schedule(at, DTS);
+        }
+    }
 }
 
 impl Peripheral for Pms {
     fn port(&self, _name: &str) -> Option<Port> {
         None
     }
-    /// No fault or limit occurs, so no service request has a line.
-    fn irq_line(&self, _name: &str) -> Option<IrqLine> {
-        None
+    /// No other event occurs: the supplies are good, and standby is not modeled.
+    fn irq_line(&self, name: &str) -> Option<IrqLine> {
+        (name == "DTS").then_some(DTS_LINE)
     }
 
     fn reset(&mut self, kind: ResetKind, ctx: &mut Ctx) {
         self.file.reset(kind);
         if kind == ResetKind::PowerOn {
             ctx.cancel(BIST);
+            // A warm reset does not restart the measurement.
+            Self::start_measurement(ctx);
         }
     }
 
@@ -206,9 +220,14 @@ impl Peripheral for Pms {
         true
     }
 
-    fn event(&mut self, token: Token, _ctx: &mut Ctx) {
-        if token == BIST {
-            self.file.put(MONBISTSTAT, BIST_PASSED);
+    fn event(&mut self, token: Token, ctx: &mut Ctx) {
+        match token {
+            BIST => self.file.put(MONBISTSTAT, BIST_PASSED),
+            DTS => {
+                ctx.service(DTS_LINE);
+                Self::start_measurement(ctx);
+            }
+            _ => {}
         }
     }
 
@@ -223,6 +242,11 @@ impl Peripheral for Pms {
                 "PMS monitor self test",
                 CapabilityStatus::Partial,
                 "Always passes. Duration not verified. ID unsupported.",
+            ),
+            cap(
+                "PMS die temperature",
+                CapabilityStatus::Partial,
+                "Constant 25 degrees Celsius. A measurement ends every 2.7 ms, the maximum of the data sheet, and requests service. The limits have no effect.",
             ),
             cap(
                 "PMS standby",

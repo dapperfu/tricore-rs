@@ -98,6 +98,8 @@ fn start_up_software_finishes_without_an_alarm() {
         b.set_watchdog_disable(WDTS, safety, 0);
         b.set_watchdog_disable(wdtcpu(0), cpu, 0);
     }
+    // The temperature measurements go on during the start-up.
+    b.services(Pms);
     assert!(b.log.is_empty(), "{:?}", b.log);
     // Both watchdogs run in normal mode: no error, not disabled, no time-out mode.
     assert_eq!(b.rd(Scu, wdtcpu(0) + 8) & 0x1F, 0);
