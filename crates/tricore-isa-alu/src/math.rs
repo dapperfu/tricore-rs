@@ -51,7 +51,30 @@ fn map_lanes(lane: Lane, signed: bool, a: u32, b: u32, mut f: impl FnMut(i64, i6
 }
 
 /// Arithmetic per lane. The flags are the OR over the lanes of the exact results.
+#[inline]
 pub fn arith(op: Arith, lane: Lane, range: Range, a: u32, b: u32) -> Outcome {
+    if let (Arith::Add | Arith::Sub | Arith::Rsub, Lane::W, Range::Wrap) = (op, lane, range) {
+        /*
+         * Purpose: Shorten most of what compilers produce.
+         * Requirements: None
+         * Plans: 37@plans/20270101_152202_faster-cpu-execution.md
+         */
+        let (x, y) = (a as i32, b as i32);
+        let (value, overflow) = match op {
+            Arith::Sub => x.overflowing_sub(y),
+            Arith::Rsub => y.overflowing_sub(x),
+            _ => x.overflowing_add(y),
+        };
+        return Outcome {
+            value: value as u32,
+            overflow,
+            advance: (value ^ value << 1) < 0,
+        };
+    }
+    lanes_arith(op, lane, range, a, b)
+}
+
+fn lanes_arith(op: Arith, lane: Lane, range: Range, a: u32, b: u32) -> Outcome {
     let bits = lane as u32;
     let signed = range != Range::Unsigned;
     let (min, max) = limits(bits, signed);
