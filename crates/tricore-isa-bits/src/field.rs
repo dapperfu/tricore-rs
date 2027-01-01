@@ -8,7 +8,8 @@ pub fn extract_unsigned(value: u32, pos: u32, width: u32) -> Option<u32> {
     Some((value & mask(pos, width)?) >> pos)
 }
 
-/// A field of width zero has no sign bit, so its result is undefined too.
+/// A field of width zero has no sign bit. The manual (page 3-106) leaves it undefined for
+/// EXTR.U as well, where zero is the natural result.
 pub fn extract_signed(value: u32, pos: u32, width: u32) -> Option<u32> {
     if width == 0 || pos + width > 32 {
         return None;
