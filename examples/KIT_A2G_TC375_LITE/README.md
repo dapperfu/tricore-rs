@@ -44,11 +44,13 @@ make -C examples test-Hello_World test-xcp-LED_Blink_XCP TRICORE_GCC=/path/to/bi
 
 `test-NAME` runs `scenarios/NAME.toml`, which also turns the potentiometer, presses the button and places the wires. `test-xcp-NAME` runs `sil_test.py` of an application: it connects, measures and calibrates over XCP with frames that are planned in advance. Neither needs a CAN interface.
 
+Each example also has its own Makefile. `make` in its folder builds the ELF file, and for the two applications the A2L and DBC files. `make test` runs all tests of the example, and `make help` shows the other goals.
+
 ## CAN and XCP
 
 Both applications use classic CAN with 500 kbit/s. XCP commands have the identifier 0x7E0, responses and measurements 0x7E1. The time of a measurement is the time at which its frame arrives, because the packets carry no time stamp.
 
-The DBC file of an application describes its frames. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `target/examples/gcc/NAME.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
+The DBC file of an application describes its frames. The build copies it to `target/examples/gcc/NAME.dbc`. The A2L file describes its parameters and measurements, but has no addresses. The build writes the addresses of the program into a copy, `target/examples/gcc/NAME.a2l`. **Use this copy in an XCP tool, and load it again after each build.**
 
 With a SocketCAN interface, an XCP tool connects to the simulated board. This is a session with `xcp-client` of [xcp-tools-rs](https://github.com/dapperfu/xcp-tools-rs):
 
@@ -66,4 +68,4 @@ xcp-client --a2l target/examples/gcc/LED_Blink_XCP.a2l --transport socketcan --t
 
 ## Add an example
 
-`common` has the code that the examples share: `board`, `idle`, `uart`, `pot`, `pwm`, `can` and `xcp`. Create a folder in a category, and add a line to [`examples.mk`](examples.mk) with the folders of `common` that the example needs. Then write `scenarios/NAME.toml`.
+`common` has the code that the examples share: `board`, `idle`, `uart`, `pot`, `pwm`, `can` and `xcp`. Create a folder in a category, and add a line to [`examples.mk`](examples.mk) with the folders of `common` that the example needs. Copy the `Makefile` of another example into the folder. Then write `scenarios/NAME.toml`.
