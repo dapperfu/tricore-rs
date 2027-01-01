@@ -1,0 +1,321 @@
+# GTM connections. Source: AURIX TC33x/TC32x appendix, GTM port, TOUT and EVADC connections.
+# tout N: TOM or ATOM output per TOUTSEL value. "N" at the end is the second output of the dead time unit.
+# tin T.C: input of TIM T channel C per TIMINSEL value. Pads by name.
+# adc T.B: output that drives ADC_TRIGT[B] per ADCTRIGi value. "0" is no trigger, "-" is reserved.
+# pin P: TOUT and TIN number of a pad, from the iLLD pin map.
+pin P02.0: 0
+pin P02.1: 1
+pin P02.2: 2
+pin P02.3: 3
+pin P02.4: 4
+pin P02.5: 5
+pin P02.6: 6
+pin P02.7: 7
+pin P02.8: 8
+pin P00.0: 9
+pin P00.1: 10
+pin P00.2: 11
+pin P00.3: 12
+pin P00.4: 13
+pin P00.5: 14
+pin P00.6: 15
+pin P00.7: 16
+pin P00.8: 17
+pin P00.9: 18
+pin P00.10: 19
+pin P00.11: 20
+pin P00.12: 21
+pin P33.0: 22
+pin P33.1: 23
+pin P33.2: 24
+pin P33.3: 25
+pin P33.4: 26
+pin P33.5: 27
+pin P33.6: 28
+pin P33.7: 29
+pin P33.8: 30
+pin P33.9: 31
+pin P33.10: 32
+pin P33.11: 33
+pin P33.12: 34
+pin P32.4: 40
+pin P23.1: 42
+pin P23.5: 46
+pin P22.0: 47
+pin P22.1: 48
+pin P22.2: 49
+pin P22.3: 50
+pin P21.0: 51
+pin P21.1: 52
+pin P21.2: 53
+pin P21.3: 54
+pin P21.4: 55
+pin P21.5: 56
+pin P21.6: 57
+pin P21.7: 58
+pin P20.0: 59
+pin P20.1: 60
+pin P20.3: 61
+pin P20.6: 62
+pin P20.7: 63
+pin P20.8: 64
+pin P20.9: 65
+pin P20.10: 66
+pin P20.11: 67
+pin P20.12: 68
+pin P20.13: 69
+pin P20.14: 70
+pin P15.0: 71
+pin P15.1: 72
+pin P15.2: 73
+pin P15.3: 74
+pin P15.4: 75
+pin P15.5: 76
+pin P15.6: 77
+pin P15.7: 78
+pin P15.8: 79
+pin P14.0: 80
+pin P14.1: 81
+pin P14.2: 82
+pin P14.3: 83
+pin P14.4: 84
+pin P14.5: 85
+pin P14.6: 86
+pin P14.7: 87
+pin P14.8: 88
+pin P14.9: 89
+pin P14.10: 90
+pin P13.0: 91
+pin P13.1: 92
+pin P13.2: 93
+pin P13.3: 94
+pin P11.2: 95
+pin P11.3: 96
+pin P11.6: 97
+pin P11.9: 98
+pin P11.10: 99
+pin P11.11: 100
+pin P11.12: 101
+pin P10.0: 102
+pin P10.1: 103
+pin P10.2: 104
+pin P10.3: 105
+pin P10.4: 106
+pin P10.5: 107
+pin P10.6: 108
+pin P10.7: 109
+pin P10.8: 110
+pin P11.8: 124
+pin P22.4: 130
+tout 0: TOM0_8 TOM1_8 ATOM0_0 - TOM0_0 TOM1_0 TOM0_4 TOM1_4 ATOM0_5N - - -
+tout 1: TOM0_9 TOM1_9 ATOM0_1 - TOM0_1 TOM1_1 TOM0_4N TOM1_4N ATOM0_6N - - -
+tout 2: TOM0_10 TOM1_10 ATOM0_2 - TOM0_2 TOM1_2 TOM0_5 TOM1_5 ATOM0_7N - - -
+tout 3: TOM0_11 TOM1_11 ATOM0_3 - TOM0_3 TOM1_3 TOM0_5N TOM1_5N ATOM0_4N - - -
+tout 4: TOM0_12 TOM1_12 ATOM0_4 - TOM0_1N TOM1_1N TOM0_6 TOM1_6 ATOM0_1N - - -
+tout 5: TOM0_13 TOM1_13 ATOM0_5 - TOM0_2N TOM1_2N TOM0_6N TOM1_6N ATOM0_2N - - -
+tout 6: TOM0_14 TOM1_14 ATOM0_6 - TOM0_3N TOM1_3N TOM0_7 TOM1_7 ATOM0_3N - - -
+tout 7: TOM0_15 TOM1_15 ATOM0_7 - TOM0_0N TOM1_0N TOM0_7N TOM1_7N ATOM0_0N - - -
+tout 8: TOM0_8 TOM1_0 ATOM0_0 - - - TOM0_4N TOM1_4N ATOM0_5N - - -
+tout 9: TOM0_8 TOM1_0 ATOM0_0 - TOM0_0N TOM1_5N TOM0_4 TOM1_4 ATOM0_5N - - -
+tout 10: TOM0_9 TOM1_1 ATOM0_1 - TOM0_1N TOM1_6N TOM0_4N TOM1_4N ATOM0_6N - - -
+tout 11: TOM0_9 TOM1_1 ATOM0_1 - TOM0_2N TOM1_6N TOM0_5 TOM1_5 ATOM0_6N - - -
+tout 12: TOM0_10 TOM1_2 ATOM0_2 - TOM0_3N TOM1_7N TOM0_5N TOM1_5N ATOM0_7N - - -
+tout 13: TOM0_11 TOM1_3 ATOM0_3 - - TOM1_4N TOM0_6 TOM1_6 ATOM0_4N - - -
+tout 14: TOM0_12 TOM1_4 ATOM0_4 - TOM0_1N TOM1_1N TOM0_6N TOM1_6N ATOM0_1N - - -
+tout 15: TOM0_13 TOM1_5 ATOM0_5 - TOM0_2N TOM1_2N TOM0_7 TOM1_7 ATOM0_2N - - -
+tout 16: TOM0_14 TOM1_6 ATOM0_6 - TOM0_3N TOM1_3N TOM0_7N TOM1_7N ATOM0_3N - - -
+tout 17: TOM0_15 TOM1_7 ATOM0_7 - TOM0_0N TOM1_0N - - ATOM0_0N - - -
+tout 18: TOM0_0 TOM1_0 - - - TOM1_5N - - - - - -
+tout 19: TOM0_1 TOM1_1 - - - TOM1_6N - - - - - -
+tout 20: TOM0_2 TOM1_2 - - - TOM1_7N - - - - - -
+tout 21: TOM0_3 TOM1_3 - - - TOM1_4N - - - - - -
+tout 22: TOM0_4 TOM1_4 - - TOM0_1N TOM1_1N - - - - - -
+tout 23: TOM0_5 TOM1_5 ATOM0_5 - TOM0_2N TOM1_2N - - - - ATOM0_2N -
+tout 24: TOM0_6 TOM1_6 ATOM0_6 - TOM0_3N TOM1_3N - - - - ATOM0_3N -
+tout 25: TOM0_7 TOM1_7 ATOM0_7 - TOM0_0N TOM1_0N - - - - - -
+tout 26: TOM0_0 TOM1_0 - - TOM0_5N TOM1_5N - - - - ATOM0_5N -
+tout 27: TOM0_1 TOM1_1 - - TOM0_6N TOM1_6N TOM0_5 TOM1_5 - - ATOM0_6N -
+tout 28: TOM0_2 TOM1_2 - - TOM0_7N TOM1_7N TOM0_5N TOM1_5N - - ATOM0_7N -
+tout 29: TOM0_3 TOM1_3 - - TOM0_4N TOM1_4N TOM0_6 TOM1_6 - - ATOM0_4 -
+tout 30: TOM0_4 TOM1_4 - - TOM0_1N TOM1_1N TOM0_6N TOM1_6N - - - -
+tout 31: TOM0_1 TOM1_1 ATOM0_1 - TOM0_6N TOM1_6N TOM0_7 TOM1_7 - - - -
+tout 32: TOM0_0 TOM1_0 - - TOM0_5N TOM1_5N TOM0_7N TOM1_7N - - - -
+tout 33: TOM0_2 TOM1_2 ATOM0_2 - TOM0_7N TOM1_7N - - - - - -
+tout 34: TOM1_12 - - - TOM0_0N TOM1_0N - - - - - -
+tout 35: TOM1_13 - - - TOM0_1N TOM1_1N - - - - - -
+tout 36: TOM1_14 - - - TOM0_4N TOM1_4N - - - - - -
+tout 37: TOM1_15 - - - TOM0_4 TOM1_4 TOM0_5N TOM1_5N - - - -
+tout 38: TOM0_3 TOM1_3 ATOM0_3 - TOM0_6N TOM1_6N - - - - - -
+tout 39: TOM0_4 TOM1_4 ATOM0_4 - TOM0_7N TOM1_7N TOM0_1N TOM1_1N - ATOM0_1N - -
+tout 40: TOM0_5 TOM1_5 ATOM0_5 - TOM0_6N TOM1_6N TOM0_2N TOM1_2N - ATOM0_2N - -
+tout 41: TOM0_10 TOM1_5 ATOM0_5 - - TOM1_2N - - ATOM0_1N - ATOM0_2N -
+tout 42: TOM0_6 TOM0_15 ATOM0_6 - TOM0_7N TOM1_7N TOM0_3N - ATOM0_2 - ATOM0_3N -
+tout 43: TOM0_11 TOM1_6 - - - - TOM1_3N - ATOM0_0N - - -
+tout 44: TOM0_12 TOM1_7 - - - - - - ATOM0_2N - - -
+tout 45: TOM0_7 TOM1_7 ATOM0_7 - - - - - ATOM0_3N - - -
+tout 46: TOM0_10 - ATOM0_2 - - - - - - - - -
+tout 47: TOM0_9 - ATOM0_1 - - - - - - - - -
+tout 48: TOM0_8 - ATOM0_0 - - - TOM0_6 TOM1_6 - - - -
+tout 49: TOM0_11 - ATOM0_3 - - - TOM0_6N TOM1_6N - - - -
+tout 50: TOM0_12 - ATOM0_4 - - - TOM0_7 TOM1_7 - - ATOM0_1N -
+tout 51: TOM0_8 - - - - TOM0_0N - - - - - -
+tout 52: TOM0_9 - - - - TOM0_1N - - - - - -
+tout 53: TOM0_0 - ATOM0_0 - TOM0_5N - TOM0_4 TOM1_4 ATOM0_1N - - -
+tout 54: TOM0_1 - ATOM0_1 - TOM0_6N - TOM0_4N TOM1_4N ATOM0_0N - - -
+tout 55: TOM0_2 - ATOM0_2 - TOM0_7N - TOM0_5 TOM1_5 ATOM0_1N - - -
+tout 56: TOM0_3 - ATOM0_3 - TOM0_4N - TOM0_5N TOM1_5N ATOM0_2N - - -
+tout 57: TOM0_4 - ATOM0_4 - TOM0_1N - - - - - ATOM0_1N -
+tout 58: TOM0_5 - ATOM0_5 - TOM0_2N - - - ATOM0_2N - - -
+tout 59: TOM0_6 - ATOM0_6 - TOM0_3N - - - - - ATOM0_3N -
+tout 60: TOM1_11 - ATOM0_3 - TOM0_3N - - - - - - -
+tout 61: TOM1_12 - ATOM0_4 - - TOM0_0N - - - - ATOM0_1N -
+tout 62: TOM1_10 - - - - - - - - - - -
+tout 63: TOM1_11 - - - - - - - - - - -
+tout 64: TOM1_7 - ATOM0_7 - - TOM0_4 TOM1_4 - - - - -
+tout 65: TOM1_13 - - - - TOM0_4N TOM1_4N - - - ATOM0_2N -
+tout 66: TOM1_14 - - - - TOM0_5 TOM1_5 - - - ATOM0_3N -
+tout 67: TOM1_15 - - - - TOM0_5N TOM1_5N - - - - -
+tout 68: TOM1_0 - - - - TOM0_6 TOM1_6 - - - - -
+tout 69: TOM1_1 - - - - TOM0_6N TOM1_6N - - - - -
+tout 70: TOM1_2 - - - - TOM0_7 TOM1_7 - - - - -
+tout 71: TOM1_3 - - - TOM0_3 TOM1_4N TOM0_7N TOM1_7N - - - -
+tout 72: TOM1_4 - - - TOM0_0N TOM1_1N TOM0_4 TOM1_4 - - - -
+tout 73: TOM1_5 - - - TOM0_1N TOM1_2N TOM0_4N TOM1_4N - - - -
+tout 74: TOM1_6 - - - TOM0_2N TOM1_3N TOM0_5 TOM1_5 - - - -
+tout 75: TOM1_7 - - - TOM0_3N TOM1_0N - - - - - -
+tout 76: TOM0_0 TOM1_0 - - - - TOM0_5N TOM1_5N - - - -
+tout 77: TOM0_0 TOM1_0 - - - TOM0_5N TOM1_5N - - - - -
+tout 78: TOM0_1 TOM1_1 - - - TOM0_6N TOM1_6N - - - - -
+tout 79: TOM0_2 TOM1_2 - - - TOM0_7N TOM1_7N - - - - -
+tout 80: TOM0_3 TOM1_3 - - TOM0_6 TOM1_6 - - - - - -
+tout 81: TOM0_4 TOM1_4 ATOM0_4 - TOM0_7 TOM1_7 - - - - - -
+tout 82: TOM0_5 TOM1_5 ATOM0_3 - TOM0_6N TOM1_6N - - - - - -
+tout 83: TOM0_6 TOM1_6 ATOM0_2 - - - - - - - - -
+tout 84: TOM0_7 TOM1_7 ATOM0_1 - TOM0_7N TOM1_7N - - - - - -
+tout 85: TOM0_0 TOM1_0 ATOM0_0 - - - - - - - - -
+tout 86: TOM0_1 TOM1_1 - - TOM0_6N - - - - - - -
+tout 87: TOM0_0 - - - TOM0_5N - - - - - - -
+tout 88: TOM0_2 - - - TOM0_7N - - - - - - -
+tout 89: TOM0_3 - - - TOM0_4N - - - - - - -
+tout 90: TOM0_4 - - - TOM0_1N - - - - - - -
+tout 91: TOM0_5 - - - TOM0_0N - TOM0_6N TOM1_6N - - - -
+tout 92: TOM0_6 - - - TOM0_1N - TOM0_7 TOM1_7 - - - -
+tout 93: TOM0_7 - - - TOM0_2N - TOM0_7N TOM1_7N - - - -
+tout 94: TOM0_8 - - - TOM0_3N - TOM0_4 TOM1_4 - - - -
+tout 95: TOM0_8 - - - - TOM0_4N - TOM1_4N - - - -
+tout 96: TOM0_10 - - - - TOM0_5 TOM0_4N TOM1_5 - - - -
+tout 97: TOM0_11 - - - - TOM0_5N TOM0_6N TOM1_5N - - - -
+tout 98: TOM0_12 - - - - TOM0_6 - TOM1_6 - - - -
+tout 99: TOM0_13 - - - - TOM0_6N - TOM1_6N - - - -
+tout 100: TOM0_14 - - - - TOM0_7N - TOM1_7N - - - -
+tout 101: TOM0_15 - - - - TOM0_7 - TOM1_7 - - - -
+tout 102: TOM0_4 - - - - - - - - - - -
+tout 103: TOM0_1 - - - - - - - - - - -
+tout 104: TOM0_2 - - - - - - - - - - -
+tout 105: TOM0_3 - - - - - - - - - - -
+tout 106: TOM0_6 - ATOM0_6 - TOM0_0N - - - - - - -
+tout 107: TOM0_2 - - - TOM0_1N - - - - - - -
+tout 108: TOM0_3 - - - TOM0_2N - - - - - - -
+tout 109: TOM0_0 - - - TOM0_3N - - - - - - -
+tout 110: TOM0_5 - - - - - - - - - - -
+tout 111: - - - - - - - - - - - -
+tout 112: - - - - - - - - ATOM0_0N - - -
+tout 113: - - - - - - - - ATOM0_1N - - -
+tout 114: - - - - - - - - ATOM0_2N - - -
+tout 115: - - - - - - - - ATOM0_3N - - -
+tout 116: - - - - TOM1_1 - TOM0_1 - ATOM0_6N - ATOM0_1 -
+tout 117: - - - - TOM1_2 - TOM0_2 - ATOM0_7N - ATOM0_2 -
+tout 118: - - - - TOM1_3 - TOM0_3 - ATOM0_4N - ATOM0_3 -
+tout 119: - - - - - - TOM0_7 - - - - -
+tout 120: - - - - - - - - - - - -
+tout 121: - - - - - - TOM0_5N - - - - -
+tout 122: - - - - - - - - - - - -
+tout 123: - - - - - - TOM0_7N - - - - -
+tout 124: - - - - - TOM0_4 - TOM1_4 - - - -
+tout 125: - - - - - - - - - - - -
+tout 126: - - - - - - - - - - - -
+tout 127: - - - - - - - - - - - -
+tout 128: TOM1_8 - - - - - TOM0_5 - - - - -
+tout 129: TOM1_9 - - - - - TOM0_6 - - - - -
+tout 130: - - - - - - TOM0_7N TOM1_7N - - - -
+tout 131: - - - - - - - - - - - -
+tout 132: - - - - - - - - - - - -
+tout 133: - - - - - - - - - - - -
+tout 134: - - - - - - - - - - - -
+tout 135: - - - - - - - - ATOM0_4N - - -
+tin 0.0: - P00.9 P02.0 P10.7 P14.5 P14.7 P15.6 P21.2 P22.1 P33.10 P33.4 - PDOUT0 - - C0SR0
+tin 0.1: - - P02.1 P10.1 P14.6 P15.7 P21.3 P22.0 P33.5 P33.9 - - PDOUT1 INT_O12 - C1SR0
+tin 0.2: - - P02.2 P10.2 P10.5 P15.8 P21.4 P23.5 P33.11 P33.6 - - PDOUT2 INT_O13 - C0SR1
+tin 0.3: - P00.12 P02.3 P10.3 P10.6 P14.0 P21.5 P22.2 - P33.7 - - PDOUT3 INT_O14 - C1SR1
+tin 0.4: - P02.4 P10.0 P14.1 P22.3 - P33.0 P33.8 P21.6 - T6OFL - PDOUT4 INT_O15 - C0SR2
+tin 0.5: - P02.5 P10.8 P14.2 - P32.4 P33.1 P21.7 - - T6OFL - PDOUT5 - - C1SR2
+tin 0.6: - P02.6 P10.4 P14.3 P23.1 - P33.2 P20.0 - - - - PDOUT6 - - C0SR3
+tin 0.7: - P02.7 P14.4 P20.8 - - P33.3 - P11.15 WUTUFLOW - - PDOUT7 MT0 - C1SR3
+tin 1.0: - P00.9 P02.0 P10.7 P14.5 P14.7 P15.6 P21.2 P22.1 P33.10 P33.4 - C0SR2 - - -
+tin 1.1: - - P02.1 P10.1 P14.6 P15.7 P21.3 P22.0 P33.5 P33.9 - - C1SR2 INT_O12 - -
+tin 1.2: - - P02.2 P10.2 P10.5 P15.8 P21.4 P23.5 P33.11 P33.6 - - C0SR3 INT_O13 - -
+tin 1.3: - P00.12 P02.3 P10.3 P10.6 P14.0 P21.5 P22.2 - P33.7 - - - INT_O14 - C1SR3
+tin 1.4: - P02.4 P10.0 P14.1 P22.3 - P33.0 P33.8 P21.6 P20.0 C0SR0 - - INT_O15 - -
+tin 1.5: - P02.5 P10.8 P14.2 - P32.4 P33.1 P21.7 P20.7 - C1SR0 - - - - -
+tin 1.6: - P02.6 P10.4 P14.3 P23.1 - P33.2 P20.0 - - C0SR1 - - - - -
+tin 1.7: - P02.7 P14.4 P20.8 - - P33.3 - - - C1SR1 - - MT0 - -
+adc 0.0: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 - - - - - - -
+adc 0.1: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 - - - - - - -
+adc 0.2: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 - - - - - - -
+adc 0.3: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 TOM1_6 TOM1_7 - - - - -
+adc 0.4: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 TOM1_6 TOM1_7 - - - - -
+adc 0.5: 0 - - TOM0_13 TOM0_14 - - - - TOM0_6 TOM0_7 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 -
+adc 0.6: 0 - - TOM0_13 TOM0_14 - - - - TOM0_6 TOM0_7 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 -
+adc 0.7: 0 - - TOM0_13 TOM0_14 - - - - TOM0_6 TOM0_7 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 -
+adc 0.8: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 TOM0_6 TOM0_7 - - - - TOM0_15
+adc 0.9: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 TOM0_6 TOM0_7 - - - - TOM0_15
+adc 0.10: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 TOM0_6 TOM0_7 - - - - TOM0_15
+adc 0.11: 0 TOM0_6 TOM0_7 TOM0_13 TOM0_14 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 TOM0_6 TOM0_7 - - - - TOM0_15
+adc 1.0: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM0_14 TOM0_15 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 -
+adc 1.1: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM0_14 TOM0_15 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 -
+adc 1.2: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM0_14 TOM0_15 ATOM0_4 ATOM0_5 ATOM0_6 ATOM0_7 -
+adc 1.3: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM1_14 TOM1_15 - - - - -
+adc 1.4: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM1_14 TOM1_15 - - - - -
+adc 1.5: 0 - - TOM1_13 TOM1_14 - - - - TOM1_6 TOM1_7 - - - - -
+adc 1.6: 0 - - TOM1_13 TOM1_14 - - - - TOM1_6 TOM1_7 - - - - -
+adc 1.7: 0 - - TOM1_13 TOM1_14 - - - - TOM1_6 TOM1_7 - - - - -
+adc 1.8: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM0_14 TOM0_15 - - - - -
+adc 1.9: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM0_14 TOM0_15 - - - - -
+adc 1.10: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM0_14 TOM0_15 - - - - -
+adc 1.11: 0 TOM1_6 TOM1_7 TOM1_13 TOM1_14 - - - - TOM0_14 TOM0_15 - - - - -
+adc 2.0: 0 TOM0_3 TOM0_4 TOM0_5N TOM0_6N TOM0_7 TOM0_11 TOM0_15 TOM1_3 TOM1_4 TOM1_5N TOM1_6N TOM1_7 TOM1_11 TOM1_15 -
+adc 2.1: 0 TOM0_3 TOM0_4 TOM0_5N TOM0_6N TOM0_7 TOM0_11 TOM0_15 TOM1_3 TOM1_4 TOM1_5N TOM1_6N TOM1_7 TOM1_11 TOM1_15 -
+adc 2.2: 0 TOM0_3 TOM0_4 TOM0_5N TOM0_6N TOM0_7 TOM0_11 TOM0_15 TOM1_3 TOM1_4 TOM1_5N TOM1_6N TOM1_7 TOM1_11 TOM1_15 -
+adc 2.3: 0 TOM0_3 TOM0_4 TOM0_5N TOM0_6N TOM0_7 TOM0_11 TOM0_15 TOM1_3 TOM1_4 TOM1_5N TOM1_6N TOM1_7 TOM1_11 TOM1_15 -
+adc 2.4: 0 TOM0_3 TOM0_4 TOM0_5N TOM0_6N TOM0_7 TOM0_11 TOM0_15 TOM1_3 TOM1_4 TOM1_5N TOM1_6N TOM1_7 TOM1_11 TOM1_15 -
+adc 2.5: 0 TOM0_3 TOM0_4 TOM0_5N TOM1_3 TOM1_4 TOM1_5N - - - - - - - - -
+adc 2.6: 0 TOM0_3 TOM0_4 TOM0_5N TOM1_3 TOM1_4 TOM1_5N - - - - - - - - -
+adc 2.7: 0 TOM0_3 TOM0_4 TOM0_5N TOM1_3 TOM1_4 TOM1_5N - - - - - - - - -
+adc 2.8: 0 TOM0_3 TOM0_4 TOM0_5N TOM1_3 TOM1_4 TOM1_5N - - - - - - - - -
+adc 2.9: 0 TOM0_3 TOM0_4 TOM0_5N TOM1_3 TOM1_4 TOM1_5N - - - - - - - - -
+adc 2.10: 0 TOM0_3 TOM0_4 TOM0_5N TOM1_3 TOM1_4 TOM1_5N - - - - - - - - -
+adc 2.11: 0 TOM0_3 TOM0_4 TOM0_5N TOM1_3 TOM1_4 TOM1_5N - - - - - - - - -
+adc 3.0: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.1: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.2: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.3: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.4: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.5: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.6: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.7: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.8: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.9: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.10: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 3.11: 0 ATOM0_3 ATOM0_5N - - - - - - - - - - - - -
+adc 4.0: 0 - - - - - - - - - - - - - - -
+adc 4.1: 0 - - - - - - - - - - - - - - -
+adc 4.2: 0 - - - - - - - - - - - - - - -
+adc 4.3: 0 - - - - - - - - - - - - - - -
+adc 4.4: 0 - - - - - - - - - - - - - - -
+adc 4.5: 0 - - - - - - - - - - - - - - -
+adc 4.6: 0 - - - - - - - - - - - - - - -
+adc 4.7: 0 - - - - - - - - - - - - - - -
+adc 4.8: 0 - - - - - - - - - - - - - - -
+adc 4.9: 0 - - - - - - - - - - - - - - -
+adc 4.10: 0 - - - - - - - - - - - - - - -
+adc 4.11: 0 - - - - - - - - - - - - - - -
