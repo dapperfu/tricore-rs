@@ -95,6 +95,10 @@ pub struct Gtm {
     /// Consumers of each output level: TOUT numbers, and ADC triggers after them. Derived from
     /// the select registers.
     users: Vec<Vec<u16>>,
+    /// The TIMs that select each input, as bit masks. Derived from the input selection.
+    followers: Vec<u32>,
+    /// The result of `next`, while it is known.
+    due: Option<u64>,
 }
 
 impl State {
@@ -149,8 +153,11 @@ impl Gtm {
             config,
             connections,
             users: Vec::new(),
+            followers: Vec::new(),
+            due: None,
         };
         gtm.index_users();
+        gtm.index_followers();
         gtm
     }
 
@@ -427,18 +434,32 @@ impl Gtm {
             .min()
             .unwrap_or(NEVER)
     }
-    /// Does all matches up to `tick`.
-    fn advance(&mut self, tick: u64, ctx: &mut Ctx) {
+    /// Purpose: Give the result of `next` without a search through all channels each time.
+    /// Constraints: Everything that can move a match has to clear or correct `due`.
+    /// Requirements: None
+    /// Plans: 35@plans/20270101_154421_faster-gtm.md
+    fn due(&mut self) -> u64 {
+        let due = self.due.unwrap_or_else(|| self.next());
+        debug_assert_eq!(due, self.next(), "a match moved unseen");
+        self.due = Some(due);
+        due
+    }
+    /// Does all matches up to `tick`. The result tells whether there was one.
+    fn advance(&mut self, tick: u64, ctx: &mut Ctx) -> bool {
+        let mut any = false;
         loop {
-            let next = self.next();
+            let next = self.due();
             if next > tick {
                 break;
             }
             self.matches(next, ctx);
+            any = true;
         }
         self.state.now = tick;
+        any
     }
     fn matches(&mut self, tick: u64, ctx: &mut Ctx) {
+        self.due = None;
         let timed: Vec<usize> = (0..self.state.groups.len())
             .filter(|&g| self.time_trigger(g) == Some(tick))
             .collect();
@@ -494,12 +515,12 @@ impl Gtm {
         groups
     }
 
-    fn catch_up(&mut self, now: SimTime, ctx: &mut Ctx) {
+    fn catch_up(&mut self, now: SimTime, ctx: &mut Ctx) -> bool {
         let tick = self.state.time.tick(now);
-        self.advance(tick, ctx);
+        self.advance(tick, ctx)
     }
     fn arm(&mut self, ctx: &mut Ctx) {
-        let next = self.next();
+        let next = self.due();
         self.state.time.arm(next, ctx);
     }
     /// Changes the clock tree. All counters keep their values.
@@ -521,6 +542,7 @@ impl Gtm {
         result
     }
     fn gate(&mut self, ctx: &mut Ctx) {
+        self.due = None;
         let s = &mut self.state;
         s.time.set_source(ctx.now(), s.rate);
         s.time.set_running(ctx.now(), s.kernel.clocked());
@@ -538,6 +560,7 @@ impl Gtm {
             self.state.kernel = old.kernel;
         }
         self.index_users();
+        self.index_followers();
         for n in 0..self.state.outputs.len() {
             self.restart_edges(n);
         }
@@ -583,8 +606,10 @@ impl Peripheral for Gtm {
         self.arm(ctx);
     }
     fn read(&mut self, offset: u32, width: Width, ctx: &mut Ctx) -> Result<u32, BusError> {
-        self.catch_up(ctx.now(), ctx);
-        self.arm(ctx);
+        // Without a match the wake-up stays where it is.
+        if self.catch_up(ctx.now(), ctx) {
+            self.arm(ctx);
+        }
         self.load_register(offset, width)
             .map_err(|f| f.at(offset, width, Access::Read))
     }
@@ -596,6 +621,7 @@ impl Peripheral for Gtm {
         ctx: &mut Ctx,
     ) -> Result<(), BusError> {
         self.catch_up(ctx.now(), ctx);
+        self.due = None;
         let result = self.store_register(offset, width, data, ctx);
         self.refresh_aux(ctx);
         self.arm(ctx);
@@ -630,9 +656,12 @@ impl Peripheral for Gtm {
         };
         if *input != high {
             *input = high;
+            let before = self.due;
             self.catch_up(ctx.now(), ctx);
-            self.refresh_tims(ctx);
-            self.arm(ctx);
+            self.refresh_followers(usize::from(port.0 - FIRST_INPUT), ctx);
+            if before.is_none() || self.due != before {
+                self.arm(ctx);
+            }
         }
     }
     /// The sink numbers are the numbers of the input ports.
@@ -665,7 +694,9 @@ impl Peripheral for Gtm {
             return Err(StateError("state of another device".into()));
         }
         self.state = state;
+        self.due = None;
         self.index_users();
+        self.index_followers();
         Ok(())
     }
 }

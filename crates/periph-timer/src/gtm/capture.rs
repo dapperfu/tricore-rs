@@ -100,14 +100,34 @@ impl State {
 }
 
 impl Gtm {
+    /// The input that a TIM channel selects.
+    fn selected_input(&self, tim: usize, k: usize) -> Option<usize> {
+        let select = self.state.tims.get(tim)?.select;
+        let mux = self.connections.tin.get(tim * TIM_CHANNELS + k)?;
+        mux.select(field(select, 4 * k as u32, 4))
+            .flatten()
+            .map(usize::from)
+    }
+    /// Purpose: Find the TIMs that a change of an input can reach.
+    /// Requirements: None
+    /// Plans: 35@plans/20270101_154421_faster-gtm.md
+    pub(super) fn index_followers(&mut self) {
+        let mut followers = vec![0; self.state.inputs.len()];
+        for tim in 0..self.state.tims.len() {
+            for input in (0..TIM_CHANNELS).filter_map(|k| self.selected_input(tim, k)) {
+                if let Some(tims) = followers.get_mut(input) {
+                    *tims |= 1 << tim;
+                }
+            }
+        }
+        self.followers = followers;
+    }
     /// TIM_IN of all channels of a TIM, from TIMnINSEL.
     fn tim_pins(&self, tim: usize) -> u32 {
-        let select = self.state.tims.get(tim).map_or(0, |m| m.select);
         (0..TIM_CHANNELS)
             .map(|k| {
-                let mux = self.connections.tin.get(tim * TIM_CHANNELS + k);
-                let input = mux.and_then(|m| m.select(field(select, 4 * k as u32, 4)).flatten());
-                let level = input.and_then(|n| self.state.inputs.get(usize::from(n)));
+                let input = self.selected_input(tim, k);
+                let level = input.and_then(|n| self.state.inputs.get(n));
                 u32::from(level.copied().unwrap_or(false)) << k
             })
             .sum()
@@ -164,6 +184,26 @@ impl Gtm {
             }
         }
     }
+    /// The same after the change of one input. The other TIMs do not see it.
+    pub(super) fn refresh_followers(&mut self, input: usize, ctx: &mut Ctx) {
+        if !self.state.kernel.clocked() {
+            return;
+        }
+        let mut tims = self.followers.get(input).copied().unwrap_or(0);
+        while tims != 0 {
+            self.refresh_tim(tims.trailing_zeros() as usize, ctx);
+            tims &= tims - 1;
+        }
+        debug_assert!((0..self.state.tims.len()).all(|tim| self.follows(tim)));
+    }
+    /// Whether all channels of a TIM have taken their inputs.
+    fn follows(&self, tim: usize) -> bool {
+        let pins = self.tim_pins(tim);
+        let channels = self.state.tims[tim].channels.iter().enumerate();
+        channels
+            .into_iter()
+            .all(|(k, s)| s.channel.filter_levels().0 == self.tim_input(tim, k, pins))
+    }
     /// The same after an output change, which only matters for inputs on AUX_IN.
     pub(super) fn refresh_aux(&mut self, ctx: &mut Ctx) {
         for tim in 0..self.state.tims.len() {
@@ -189,7 +229,12 @@ impl Gtm {
         let mut slot = module.channels[k].clone();
         let pending = slot.irq.read(IrqReg::Notify);
         let flags = step(&mut slot.channel, s.view(), pending, inputs);
-        slot.next = slot.channel.next(s.view());
+        let old = std::mem::replace(&mut slot.next, slot.channel.next(s.view()));
+        self.due = match self.due {
+            Some(due) if slot.next <= due => Some(slot.next),
+            Some(due) if old > due => Some(due),
+            _ => None,
+        };
         let before = slot.irq.level();
         let pulse = flags != 0 && slot.irq.raise(flags);
         if pulse || (slot.irq.level() && !before) {
@@ -281,6 +326,7 @@ impl Gtm {
     pub(super) fn store_tim_select(&mut self, tim: usize, value: u32, ctx: &mut Ctx) {
         if let Some(module) = self.state.tims.get_mut(tim) {
             module.select = value;
+            self.index_followers();
             self.refresh_tim(tim, ctx);
         }
     }
