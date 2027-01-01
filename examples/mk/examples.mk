@@ -10,6 +10,9 @@
 #   NAME.library  its configuration
 #   NAME.folders  folders of its own sources. All C files in them are built.
 #   NAME.dbc      database of its CAN frames. The build makes a header from it.
+#   NAME.a2l      its values for an XCP master. The build makes a copy with the
+#                 addresses of the ELF file.
+#   NAME.xcp_test script that tests it over XCP, for make test
 # What an example leaves out comes from the base framework of its device: a file
 # of the example replaces the file of the same name there.
 
@@ -28,7 +31,9 @@ BlinkyLed_TC39x.defines := -DDEVICE_TC39XB=1 -DIFX_PIN_PACKAGE_516=1
 can.device := TC37A
 can.config := can/common
 
-EXAMPLES := $(DEVICES:%=BaseFramework_%) BlinkyLed_TC39x heartbeat heartbeat_fd
+include KIT_A2G_TC375_LITE/examples.mk
+
+EXAMPLES := $(DEVICES:%=BaseFramework_%) BlinkyLed_TC39x heartbeat heartbeat_fd $(KIT_EXAMPLES)
 
 $(foreach d,$(DEVICES),\
     $(eval BaseFramework_$(d).library := $(d))\
