@@ -61,3 +61,4 @@ endef
 
 $(eval $(call rtos_example,rtos/SimpleXCPBlink,FreeRTOS))
 $(eval $(call rtos_example,rtos/SimpleXCPBlink,ChibiOS))
+$(eval $(call rtos_example,rtos/SimpleXCPBlink,Trampoline))

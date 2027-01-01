@@ -48,6 +48,6 @@ Each of the three systems in `third-party` gets a port for the TC3xx, and the sa
 - [x] `examples/rtos/SimpleXCPBlink`: the code in common, its A2L and DBC file and its tests
 - [x] `examples/rtos/SimpleXCPBlink/FreeRTOS`
 - [x] `examples/rtos/SimpleXCPBlink/ChibiOS`
-- [ ] `examples/rtos/SimpleXCPBlink/Trampoline`
+- [x] `examples/rtos/SimpleXCPBlink/Trampoline`
 - [ ] READMEs
 - [ ] Build with make and CMake, and run all tests

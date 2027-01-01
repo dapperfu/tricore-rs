@@ -1,0 +1,13 @@
+# LED1 blinks with 1 Hz under Trampoline, without an XCP master.
+# common/sil_test.py in the folder of the example switches it off and on over XCP.
+firmware = "../rtos/SimpleXCPBlink/Trampoline/SimpleXCPBlink_Trampoline_TC375.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "4s"
+
+[[expect]]
+pad = "P00.5"
+from = "100ms"
+to = "3950ms"
+frequency = "1Hz"
+duty = 50.0
+tolerance = 0.1

@@ -1,0 +1,47 @@
+/*
+ * The tasks of SimpleXCPBlink, and when they run. goil makes the tables of Trampoline from this file.
+ *
+ * Part of tricore-rs, see LICENSE.
+ */
+OIL_VERSION = "2.5";
+
+IMPLEMENTATION trampoline {
+};
+
+CPU SimpleXCPBlink {
+  OS config {
+    STATUS = EXTENDED;
+    BUILD = FALSE;
+  };
+
+  APPMODE std {
+  };
+
+  /* SystemCounter counts milliseconds, see tc3xx/config.oil. */
+  ALARM BlinkAlarm {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = Blink; };
+    AUTOSTART = TRUE { APPMODE = std; ALARMTIME = 1; CYCLETIME = 500; };
+  };
+
+  ALARM XcpAlarm {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = Xcp; };
+    AUTOSTART = TRUE { APPMODE = std; ALARMTIME = 1; CYCLETIME = 1; };
+  };
+
+  TASK Blink {
+    PRIORITY = 2;
+    SCHEDULE = FULL;
+    ACTIVATION = 1;
+    AUTOSTART = FALSE;
+  };
+
+  TASK Xcp {
+    PRIORITY = 1;
+    SCHEDULE = FULL;
+    ACTIVATION = 1;
+    AUTOSTART = FALSE;
+    STACKSIZE = 1024;
+  };
+};
