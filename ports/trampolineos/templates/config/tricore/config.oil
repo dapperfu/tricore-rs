@@ -1,0 +1,19 @@
+/*
+ * Trampoline on TriCore: what an OIL file can say beyond the standard.
+ *
+ * Part of tricore-rs, see LICENSE.
+ */
+IMPLEMENTATION tricore {
+  OS {
+    BOOLEAN SYSTEM_CALL = TRUE;
+  };
+
+  /* Registers are not on the stack. A multiple of 8. */
+  TASK [] {
+    UINT32 STACKSIZE = 512;
+  };
+
+  ISR [] {
+    UINT32 STACKSIZE = 512;
+  };
+};
