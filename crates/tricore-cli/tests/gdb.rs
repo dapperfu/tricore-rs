@@ -1,5 +1,7 @@
 //! A debugging session over TCP with a small client of the GDB remote protocol.
 
+use sim_board::parse_frame;
+use sim_native::{CanPort, HostCan, HostEvent, SocketCan};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::path::Path;
@@ -31,6 +33,9 @@ fn unhex(text: &str) -> Vec<u8> {
 
 impl Client {
     fn new(name: &str) -> Self {
+        Self::with(name, &[])
+    }
+    fn with(name: &str, options: &[&str]) -> Self {
         let elf = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../tricore-firmware/elf/{name}.elf"));
         let firmware = Firmware::parse(&std::fs::read(&elf).unwrap()).unwrap();
@@ -38,6 +43,7 @@ impl Client {
             .arg("gdb")
             .arg(&elf)
             .args(["--port", "0"])
+            .args(options)
             .stderr(Stdio::piped())
             .spawn()
             .unwrap();
@@ -159,5 +165,39 @@ fn a_lost_connection_ends_the_server() {
     assert!(c.ask("?").starts_with("T05"));
     c.send("c");
     c.stream.shutdown(std::net::Shutdown::Both).unwrap();
+    assert!(c.server.wait().unwrap().success());
+}
+
+/// The frame leaves while GDB lets the program run, and not before.
+#[test]
+fn a_debugged_program_reaches_the_host_bus() {
+    let port = SocketCan::open("vcan1", HostCan::VirtualOnly);
+    let mut port = match port {
+        Ok(port) => port,
+        Err(e) => return eprintln!("NOT RUN: {e}"),
+    };
+    let wanted = parse_frame("777#1AC0CAC011BA5EBA").unwrap();
+    let mut seen = || {
+        let mut count = 0;
+        while let Some(event) = port.receive().unwrap() {
+            count += usize::from(event == HostEvent::Frame(wanted));
+        }
+        count
+    };
+    let options = [
+        "--can=CAN=vcan1",
+        "--unplug=USB_UART",
+        "--transceiver=P14.0,P14.1",
+    ];
+    let mut c = Client::with("can_pads", &options);
+    assert!(c.ask("?").starts_with("T05"));
+    std::thread::sleep(Duration::from_millis(50));
+    assert_eq!(seen(), 0);
+    c.send("c");
+    std::thread::sleep(Duration::from_millis(300));
+    c.stream.write_all(&[3]).unwrap();
+    assert!(c.receive().starts_with("T02"));
+    assert_eq!(seen(), 1);
+    c.send("k");
     assert!(c.server.wait().unwrap().success());
 }
