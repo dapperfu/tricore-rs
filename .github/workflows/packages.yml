@@ -43,6 +43,9 @@ jobs:
       - name: Test the package names
         run: make package-test
 
+      - name: Install the tool for the profile
+        run: rustup component add llvm-tools
+
       - name: Build the package
         run: make deb PACKAGE_STEM=tricore-rs-ubuntu${{ matrix.ubuntu }}
 
