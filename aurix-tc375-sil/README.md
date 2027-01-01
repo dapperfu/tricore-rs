@@ -13,7 +13,7 @@ cargo run --release -- programs/Buttons_Pot_CAN.elf
 cargo run --release -- examples/calibration.toml
 ```
 
-Rust 1.92 or later, a C compiler and CMake are required. The first build takes several minutes, because it builds HDF5. Cargo fetches the XCP client from <https://github.com/dapperfu/xcp-tools-rs>.
+Rust 1.95 or later, a C compiler and CMake are required. The first build takes several minutes, because it builds HDF5. Cargo fetches the XCP client from <https://github.com/dapperfu/xcp-tools-rs>.
 
 ## The board
 

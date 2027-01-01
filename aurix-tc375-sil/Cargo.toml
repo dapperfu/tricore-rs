@@ -2,7 +2,7 @@
 name = "aurix-tc375-sil"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.92"
+rust-version = "1.95"
 description = "Board view of the AURIX TC375 Lite Kit. Runs the firmware on the tricore-rs simulator."
 license-file = "../LICENSE"
 publish = false
