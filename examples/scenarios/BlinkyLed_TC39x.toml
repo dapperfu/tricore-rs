@@ -1,0 +1,70 @@
+# Each CPU drives its own pad. All are high from the start, and go low one second after the first interrupt.
+# All six CPUs write to their ports without a pause, so a run takes more than a minute.
+firmware = "../../target/examples/gcc/BlinkyLed_TC39x.elf"
+board = "KIT_A2G_TC397_TFT"
+time = "1003ms"
+# The example reads CBS_OSTATE, which has no model yet. It reads 0, as without a debugger.
+allow_unsupported = true
+
+[[expect]]
+at = "1ms"
+pad = "P33.4"
+level = "high"
+mode = "push-pull"
+
+[[expect]]
+pad = "P33.4"
+level = "low"
+
+[[expect]]
+at = "1ms"
+pad = "P33.5"
+level = "high"
+mode = "push-pull"
+
+[[expect]]
+pad = "P33.5"
+level = "low"
+
+[[expect]]
+at = "1ms"
+pad = "P33.6"
+level = "high"
+mode = "push-pull"
+
+[[expect]]
+pad = "P33.6"
+level = "low"
+
+[[expect]]
+at = "1ms"
+pad = "P33.7"
+level = "high"
+mode = "push-pull"
+
+[[expect]]
+pad = "P33.7"
+level = "low"
+
+[[expect]]
+at = "1ms"
+pad = "P20.11"
+level = "high"
+mode = "push-pull"
+
+[[expect]]
+pad = "P20.11"
+level = "low"
+
+[[expect]]
+at = "1ms"
+pad = "P20.12"
+level = "high"
+mode = "push-pull"
+
+[[expect]]
+pad = "P20.12"
+level = "low"
+
+[[expect]]
+traps = 0
