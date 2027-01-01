@@ -434,6 +434,14 @@ fn names_resolve() {
     assert_eq!(gtm.port("TIN0"), gtm.port("P02.0"));
     assert!(gtm.port("PDOUT1").is_some());
     assert!(gtm.irq_line("TOM2SR7").is_some());
+    for (definition, short) in [
+        ("TOM1_3", "TOM1SR3"),
+        ("ATOM2_1", "ATOM2SR1"),
+        ("TIM0_6", "TIM0SR6"),
+    ] {
+        assert!(gtm.irq_line(definition).is_some());
+        assert_eq!(gtm.irq_line(definition), gtm.irq_line(short));
+    }
     assert_eq!(gtm.irq_line("TOM3SR0"), None);
     assert!(gtm.irq_line("ATOM5SR3").is_some());
     assert!(gtm.irq_line("TIM5SR7").is_some());

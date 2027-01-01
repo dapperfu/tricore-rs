@@ -546,8 +546,10 @@ impl Gtm {
     }
 }
 
+/// The device definitions write `TOM0_1` for the request at SRC_GTMTOM01. `TOM0SR1` is the same.
 fn numbered(name: &str, kind: &str) -> Option<(usize, usize)> {
-    let (module, line) = name.strip_prefix(kind)?.split_once("SR")?;
+    let rest = name.strip_prefix(kind)?;
+    let (module, line) = rest.split_once('_').or_else(|| rest.split_once("SR"))?;
     Some((module.parse().ok()?, line.parse().ok()?))
 }
 
