@@ -9,8 +9,6 @@ const DCX: u16 = 0xFD44;
 const DBGTCR: u16 = 0xFD48;
 /// DBGSR.DE, debug mode enabled.
 const DEBUG_ENABLED: u32 = 1;
-/// DBGTCR.DTA, debug trap active.
-const DEBUG_TRAP_ACTIVE: u32 = 1;
 /// SYSCON.U1_IED takes the interrupt instructions away from user 1.
 const SYSCON_U1_IED: u32 = 1 << 16;
 const SUPERVISOR: u32 = 2;
@@ -94,15 +92,16 @@ fn after_save<E: Env + ?Sized>(
     }
 }
 
+/// Reference: TC1.6.2 architecture manual volume 2, page 3-321
 fn return_from_monitor<E: Env + ?Sized>(regs: &mut Regs, env: &mut E) -> Result<Flow, Trap> {
     require_supervisor(regs)?;
-    let status = env.read_csfr(regs, DBGTCR)?;
-    if status & DEBUG_TRAP_ACTIVE == 0 {
+    if env.read_csfr(regs, DBGSR)? & DEBUG_ENABLED == 0 {
         return Ok(Flow::Next);
     }
     let dcx = env.read_csfr(regs, DCX)?;
     let target = context::rfm(dcx, regs, env)?;
-    env.write_csfr(regs, DBGTCR, status & !DEBUG_TRAP_ACTIVE)?;
+    // The debug trap active bit, DTA, is the only one of this register.
+    env.write_csfr(regs, DBGTCR, 0)?;
     Ok(Flow::Jump(target))
 }
 

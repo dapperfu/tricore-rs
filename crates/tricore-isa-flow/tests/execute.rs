@@ -264,8 +264,12 @@ fn debug_wait_and_barriers() {
 fn return_from_the_debug_monitor() {
     const RFM: u32 = 0x0140_000D;
     let (mut r, mut m) = machine(0);
-    assert_eq!(step(RFM, &mut r, &mut m), Ok(Flow::Next));
+    // Only DBGSR.DE decides, not an active debug trap.
     m.csfr.extend([(0xFD48, 1), (0xFD44, 0x7000_1000)]);
+    let before = r.a;
+    assert_eq!(step(RFM, &mut r, &mut m), Ok(Flow::Next));
+    assert_eq!((r.a, m.csfr[&0xFD48]), (before, 1));
+    m.csfr.insert(0xFD00, 1);
     m.words.extend([
         (0x7000_1000, 0x11),
         (0x7000_1004, 0x0B80),

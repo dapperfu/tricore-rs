@@ -303,7 +303,7 @@ pub(crate) fn rfe<E: Env + ?Sized>(regs: &mut Regs, env: &mut E) -> Result<u32, 
     Ok(target)
 }
 
-/// RFM with an active debug trap. The debug context at DCX has only four words and is not part
+/// RFM with debug mode enabled. The debug context at DCX has only four words and is not part
 /// of the lists. Returns the return address.
 pub(crate) fn rfm<E: Env + ?Sized>(dcx: u32, regs: &mut Regs, env: &mut E) -> Result<u32, Trap> {
     let base = dcx & !0x3F;
