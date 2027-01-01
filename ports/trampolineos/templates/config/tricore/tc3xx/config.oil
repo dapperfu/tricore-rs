@@ -1,0 +1,13 @@
+/*
+ * Trampoline on the AURIX TC3xx.
+ *
+ * Part of tricore-rs, see LICENSE.
+ */
+IMPLEMENTATION tc3xx {
+  /* Compare 0 of STM0, every millisecond. */
+  COUNTER [] {
+    ENUM [
+      SystemTick
+    ] SOURCE = SystemTick;
+  };
+};
