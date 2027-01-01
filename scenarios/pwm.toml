@@ -1,0 +1,16 @@
+# TOM0 channel 4 on P00.5.
+firmware = "../crates/tricore-firmware/elf/pwm.elf"
+time = "50ms"
+
+[[expect]]
+pad = "P00.5"
+from = "5ms"
+to = "50ms"
+frequency = "1kHz"
+duty = 24.99
+tolerance = 0.05
+
+[[expect]]
+pad = "P00.5"
+function = "ALT1 GTM.TOUT14"
+mode = "push-pull"
