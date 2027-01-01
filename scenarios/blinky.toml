@@ -1,0 +1,34 @@
+# LED1 on P00.5 changes every 500 ms.
+firmware = "../crates/tricore-firmware/elf/blinky.elf"
+time = "1.6s"
+
+[[expect]]
+at = "1ms"
+pad = "P00.5"
+level = "high"
+mode = "push-pull"
+function = "GPIO"
+
+[[expect]]
+at = "750ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+at = "1250ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+pad = "P00.5"
+edges = 3
+frequency = "1Hz"
+duty = 50
+tolerance = 0.1
+
+[[expect]]
+symbol = "led_toggles"
+value = 3
+
+[[expect]]
+traps = 0
