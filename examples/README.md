@@ -22,6 +22,7 @@ make -C examples -j4 all TRICORE_GCC=/path/to/bin/tricore-elf-
 | `examples` | all ELF files, `target/examples/gcc/NAME.elf` |
 | `NAME` | one ELF file, for example `make -C examples heartbeat` |
 | `check` | the check for description files and its tests. It needs no compiler for TriCore |
+| `test` | runs the ELF files on tricore-sim and compares them with `scenarios` |
 | `list`, `clean`, `help` | |
 
 Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHAIN=NAME`. It sets the tools, the flags and the linker script.
@@ -57,6 +58,14 @@ tricore-sim run $E/BlinkyLed_TC39x.elf --board KIT_A2G_TC397_TFT --time 3s --wat
 ```
 
 A base framework starts all cores, synchronizes them and then loops. BlinkyLed toggles one pin for each core every second. The LEDs of the TC397 kit are on other pins, so `--watch` shows these.
+
+### Test
+
+```sh
+make -C examples -j4 test TRICORE_GCC=/path/to/bin/tricore-elf- TRICORE_SIM=/path/to/tricore-sim
+```
+
+Each file in `scenarios` runs the ELF file of the same name and states what must happen: all CPUs start, the LEDs change, and the CAN frames have these bytes. `test-NAME` runs one of them. BlinkyLed needs more than a minute, because its six CPUs write to the ports without a pause. The others need a few seconds.
 
 ### CAN
 
