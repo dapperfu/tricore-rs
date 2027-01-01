@@ -74,7 +74,7 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Wave 1: system
 - [x] Wave 1: irq
 - [x] Wave 1: serial
-- [ ] Wave 1: can
+- [x] Wave 1: can
 - [ ] Wave 1: timer
 - [x] Wave 1: analog
 - [x] Wave 1: flash
