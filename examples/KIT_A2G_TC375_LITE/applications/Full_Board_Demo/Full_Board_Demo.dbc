@@ -9,9 +9,9 @@ NS_ :
 
 BS_:
 
-BU_: KIT_TC375 TESTER
+BU_: KIT TESTER
 
-BO_ 336 Inputs: 7 KIT_TC375
+BO_ 336 Inputs: 7 KIT
  SG_ Counter : 0|8@1+ (1,0) [0|255] "" TESTER
  SG_ Button1 : 8|1@1+ (1,0) [0|1] "" TESTER
  SG_ Led2 : 9|1@1+ (1,0) [0|1] "" TESTER
@@ -20,34 +20,34 @@ BO_ 336 Inputs: 7 KIT_TC375
  SG_ Led1Brightness : 32|10@1+ (0.1,0) [0|100] "%" TESTER
  SG_ ButtonPresses : 48|8@1+ (1,0) [0|255] "" TESTER
 
-BO_ 337 Health: 7 KIT_TC375
+BO_ 337 Health: 7 KIT
  SG_ DieTemperature : 0|16@1- (0.1,0) [-40|170] "degC" TESTER
  SG_ Wave : 16|16@1- (0.0001,0) [-1|1] "" TESTER
  SG_ PotentiometerSmooth : 32|12@1+ (1,0) [0|4095] "" TESTER
  SG_ CommandCounter : 48|8@1+ (1,0) [0|255] "" TESTER
 
 BO_ 338 Command: 4 TESTER
- SG_ Led2Request : 0|2@1+ (1,0) [0|3] "" KIT_TC375
- SG_ Led1Manual : 8|1@1+ (1,0) [0|1] "" KIT_TC375
- SG_ Led1Request : 16|10@1+ (0.1,0) [0|100] "%" KIT_TC375
+ SG_ Led2Request : 0|2@1+ (1,0) [0|3] "" KIT
+ SG_ Led1Manual : 8|1@1+ (1,0) [0|1] "" KIT
+ SG_ Led1Request : 16|10@1+ (0.1,0) [0|100] "%" KIT
 
-BO_ 339 Board: 8 KIT_TC375
+BO_ 339 Board: 8 KIT
  SG_ Eui48Vendor : 0|24@1+ (1,0) [0|16777215] "" TESTER
  SG_ EepromState : 24|2@1+ (1,0) [0|2] "" TESTER
  SG_ Eui48Serial : 32|24@1+ (1,0) [0|16777215] "" TESTER
  SG_ Starts : 56|8@1+ (1,0) [0|255] "" TESTER
 
 BO_ 2016 XcpCommand: 8 TESTER
- SG_ CommandData0 : 0|32@1+ (1,0) [0|4294967295] "" KIT_TC375
- SG_ CommandData1 : 32|32@1+ (1,0) [0|4294967295] "" KIT_TC375
+ SG_ CommandData0 : 0|32@1+ (1,0) [0|4294967295] "" KIT
+ SG_ CommandData1 : 32|32@1+ (1,0) [0|4294967295] "" KIT
 
-BO_ 2017 XcpResponse: 8 KIT_TC375
+BO_ 2017 XcpResponse: 8 KIT
  SG_ ResponseData0 : 0|32@1+ (1,0) [0|4294967295] "" TESTER
  SG_ ResponseData1 : 32|32@1+ (1,0) [0|4294967295] "" TESTER
 
-CM_ BU_ KIT_TC375 "The board, CAN node 0 at P20.8 and P20.7.";
+CM_ BU_ KIT "The board, CAN node 0 at P20.8 and P20.7.";
 CM_ BU_ TESTER "Whatever is on the other side: a SIL test, an XCP master, a CAN tool or a second board.";
-CM_ "Full_Board_Demo on KIT_A2G_TC375_LITE. Classic CAN, 500 kbit/s.";
+CM_ "Full_Board_Demo on an AURIX Lite Kit. Classic CAN, 500 kbit/s.";
 CM_ BO_ 336 "The button, the potentiometer and the LEDs.";
 CM_ BO_ 337 "The temperature of the chip and the results of CPU1 and CPU2.";
 CM_ BO_ 338 "Sets both LEDs. Sent once for each change. There is no timeout.";
