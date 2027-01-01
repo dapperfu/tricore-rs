@@ -1,0 +1,88 @@
+# The jumper wire from D5 to D2 is there from 50 ms to 200 ms. BUTTON1 selects the second signal.
+firmware = "../../target/examples/gcc/GTM_PWM_Measure.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "250ms"
+
+[[step]]
+at = "50ms"
+connect = ["X304.6", "X304.3"]
+
+[[step]]
+at = "120ms"
+press = "BUTTON1"
+
+[[step]]
+at = "140ms"
+release = "BUTTON1"
+
+[[step]]
+at = "200ms"
+disconnect = ["X304.6", "X304.3"]
+
+[[expect]]
+at = "45ms"
+symbol = "measuredFrequencyHz"
+value = 0
+
+[[expect]]
+at = "45ms"
+led = "LED2"
+state = "on"
+
+[[expect]]
+at = "110ms"
+symbol = "measuredFrequencyHz"
+value = 1000
+
+[[expect]]
+at = "110ms"
+symbol = "measuredDutyPermille"
+value = 250
+
+[[expect]]
+at = "110ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+at = "110ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "190ms"
+symbol = "measuredFrequencyHz"
+value = 2000
+
+[[expect]]
+at = "190ms"
+symbol = "measuredDutyPermille"
+value = 600
+
+[[expect]]
+at = "190ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+pad = "P02.3"
+from = "145ms"
+to = "195ms"
+frequency = "2kHz"
+duty = 60.0
+tolerance = 0.1
+
+[[expect]]
+symbol = "measuredFrequencyHz"
+value = 0
+
+[[expect]]
+led = "LED1"
+state = "off"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+[[expect]]
+traps = 0
