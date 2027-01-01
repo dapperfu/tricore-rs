@@ -266,7 +266,7 @@ impl Smu {
         let status = AG + group * 4;
         let again = self.regs.get(status) & mask != 0;
         self.regs.assign(status, mask, mask);
-        if self.state.machine == SmuState::Start {
+        if self.state.machine == SmuState::Start && !always_active(number) {
             return;
         }
         if again {
@@ -405,6 +405,12 @@ impl Smu {
     pub const FSP1: Port = Port(1);
     pub const FSP_STS0: Port = Port(2);
     pub const FSP_STS1: Port = Port(3);
+}
+
+/// The time-outs of the watchdogs and of the recovery timers have their reaction before software
+/// starts the state machine too.
+fn always_active(number: u16) -> bool {
+    (alarm(8, 10)..=alarm(8, 17)).contains(&number) || (TIMEOUT0..=TIMEOUT0 + 1).contains(&number)
 }
 
 /// Increments a counter field. At its end it stays and sets the overflow flag.
@@ -560,8 +566,9 @@ impl Peripheral for Smu {
             capability(
                 "SMU recovery timers",
                 Partial,
-                "RTD counts the clock after PRE1. The reset values of RTC and RTAC have no local \
-                 source, so the timers are off after a reset",
+                "RTD counts the clock after PRE1. A watchdog time-out resets the device by default \
+                 through them, but the time until then is assumed: the reset values of RTC and RTAC \
+                 have no local source",
             ),
             capability(
                 "SMU register monitor and alive test",

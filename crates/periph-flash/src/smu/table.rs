@@ -30,7 +30,18 @@ const fn flags(group: u32, number: u32, name: &'static str) -> Register {
     word(AGCF + group * 12 + number * 4, name).writable(SAFE, !0)
 }
 
+/// A recovery timer register that has two alarms of group 8 after a reset.
+const fn recovery(number: u32, first: u32, second: u32, name: &'static str) -> Register {
+    word(RTAC + number * 4, name)
+        .writable(SAFE, 0x01FF_01FF)
+        .reset((second << 4 | 8) << 16 | first << 4 | 8)
+}
+
 /// After a reset the watchdog alarms request an NMI and the recovery timer alarms a reset.
+/// A watchdog that nobody serves resets the device without any SMU set-up, so the recovery timers
+/// must start with the watchdog alarms. The values of RTC and RTAC that do this are assumed: the
+/// time is that of FSP, and the appendix refers to the family manual.
+/// Reference: Watchdog_1_KIT_TC375_LK, README, AURIX_code_examples
 pub const TABLE: &[Register] = &[
     word(0x00, "CLC").writable(SV | P, 9),
     word(0x08, "ID").unsupported("the family manual is not available locally"),
@@ -44,7 +55,9 @@ pub const TABLE: &[Register] = &[
         .reset(0x003F_FF00)
         .kept_until(ResetKind::PowerOn),
     word(AGC, "AGC").writable(SAFE, 0x3F3F_0777),
-    word(RTC, "RTC").writable(SAFE, 0xFFFF_FF03),
+    word(RTC, "RTC")
+        .writable(SAFE, 0xFFFF_FF03)
+        .reset(0x003F_FF03),
     word(KEYS, "KEYS").writable(SAFE, 0xFFFF),
     word(DBG, "DBG"),
     word(PCTL, "PCTL")
@@ -52,7 +65,10 @@ pub const TABLE: &[Register] = &[
         .unmodeled(0x30)
         .kept_until(ResetKind::PowerOn),
     word(AFCNT, "AFCNT").kept_until(ResetKind::PowerOn),
-    word(RTAC, "RTAC").writable(SAFE, 0x01FF_01FF).row(4, 4),
+    recovery(0, 10, 11, "RTAC00"),
+    recovery(1, 12, 13, "RTAC01"),
+    recovery(2, 14, 15, "RTAC10"),
+    recovery(3, 16, 16, "RTAC11"),
     word(AEX, "AEX"),
     word(AEXCLR, "AEXCLR").writable(SAFE, 0),
     word(AGCF, "AG0_7CF").writable(SAFE, !0).row(24, 4),

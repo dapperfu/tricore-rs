@@ -162,16 +162,27 @@ fn reset_nmi_and_emergency_stop_go_to_the_scu() {
     assert_eq!(b.write(CMD, 3), pulse(smu_source::EMERGENCY_STOP));
 }
 
+/// Watchdog_1_KIT_TC375_LK never starts the SMU, and its README says that the device resets when
+/// the program does not serve the watchdog. CF0 and CF2 of group 8 are set after a reset (TC37x
+/// appendix), which is the NMI, and the time-out of a recovery timer requests the reset.
 #[test]
-fn watchdog_alarms_reset_by_default_but_only_in_run() {
+fn a_watchdog_alarm_resets_the_device_by_default() {
+    for index in [10, 11, 12, 16] {
+        let mut b = Bench::new();
+        let first = b.alarm(8, index);
+        assert!(first.ends_with(&pulse(smu_source::NMI)), "{first:?}");
+        let timer = first.iter().find_map(|e| match e {
+            Effect::Schedule { token, .. } => Some(*token),
+            _ => None,
+        });
+        let timer = timer.expect("a recovery timer runs");
+        let late = b.with(|s, ctx| s.event(timer, ctx));
+        assert!(late.contains(&signal(smu_source::RESET, true)), "{late:?}");
+    }
+    // Other alarms wait for the RUN state.
     let mut b = Bench::new();
-    assert_eq!(b.alarm(8, 10), []);
-    assert_eq!(b.read(0x1C0 + 32), 1 << 10);
-    b.write(CMD, 5);
-    b.write(0x1C0 + 32, 1 << 10);
-    b.write(CMD, 0);
-    // CF0 and CF2 are set: action 5 is the NMI.
-    assert_eq!(b.alarm(8, 10), pulse(smu_source::NMI));
+    b.action(8, 5, 6);
+    assert_eq!(b.alarm(8, 5), []);
 }
 
 #[test]
