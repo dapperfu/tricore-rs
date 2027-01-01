@@ -317,18 +317,22 @@ pub fn tagged(path: &Path, elf: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tests::home;
+    use aurix_kit::KITS;
 
     #[test]
     fn examples_parse() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
-        let mut n = 0;
-        for e in std::fs::read_dir(&dir).unwrap().flatten() {
-            if e.path().extension().is_some_and(|x| x == "toml") {
-                Config::load(&e.path()).unwrap();
-                n += 1;
+        for kit in KITS {
+            let mut n = 0;
+            for e in std::fs::read_dir(home(kit).join("examples")).unwrap() {
+                let path = e.unwrap().path();
+                if path.extension().is_some_and(|x| x == "toml") {
+                    Config::load(&path).unwrap();
+                    n += 1;
+                }
             }
+            assert!(n > 0, "{}", kit.id);
         }
-        assert!(n > 0);
     }
 
     #[test]

@@ -276,7 +276,7 @@ mod tests {
     use super::*;
     use crate::hostcan::CanBind;
     use crate::session::{Session, Setup};
-    use crate::tests::program;
+    use crate::tests::{KIT, program};
     use std::time::{Duration, Instant};
 
     const LIMIT: Duration = Duration::from_secs(40);
@@ -331,6 +331,7 @@ mod tests {
 
     fn start(elf: &Path) -> Session {
         Session::start(Setup {
+            kit: KIT,
             elf: elf.to_path_buf(),
             can: CanBind::Off,
             gdb: None,

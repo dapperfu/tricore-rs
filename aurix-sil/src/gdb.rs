@@ -1,7 +1,7 @@
 //! The GDB server: a debugger on a port of this computer controls the simulated CPUs while the
 //! window goes on.
 
-use crate::chip::{Chip, PS_PER_NS, ended};
+use aurix_kit::chip::{Chip, PS_PER_NS, ended};
 use sim_board::{Action, LedState};
 use sim_kernel::SimTime;
 use sim_mcu::Stop as Halt;

@@ -7,9 +7,6 @@
 //! Requirements: None
 //! Plans: 34@plans/20270101_170748_web-sil.md
 
-#[path = "../../../aurix-tc375-sil/src/chip.rs"]
-#[allow(dead_code)]
-mod chip;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod dbc;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
@@ -45,15 +42,4 @@ fn main() {
 #[cfg(not(target_arch = "wasm32"))]
 fn main() {
     eprintln!("build for the web: make web (see README)");
-}
-
-#[cfg(test)]
-mod tests {
-    use std::path::PathBuf;
-
-    /// A program in the page, for the tests of chip.rs.
-    pub fn program(name: &str) -> PathBuf {
-        let programs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("programs");
-        programs.join(name).with_extension("elf")
-    }
 }

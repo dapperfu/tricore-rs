@@ -1,0 +1,22 @@
+[package]
+name = "aurix-kit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "The AURIX Lite Kits for the board window and the web page: simulation, picture and IO."
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+# Everything here also builds for wasm32-unknown-unknown.
+[dependencies]
+egui = { version = "0.38", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png"] }
+sim-board = { path = "../../crates/sim-board" }
+sim-definition = { path = "../../crates/sim-definition" }
+sim-kernel = { path = "../../crates/sim-kernel" }
+sim-mcu = { path = "../../crates/sim-mcu" }
+sim-nets = { path = "../../crates/sim-nets" }
+tricore-debug = { path = "../../crates/tricore-debug" }

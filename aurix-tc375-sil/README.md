@@ -77,4 +77,4 @@ Signals for the plot and the recording are `LED1`, `LED2`, `LED3` (% of the time
 
 ## Origin of the picture
 
-`assets/board.png` is `LiteKit_V2_Top.png` of the example `OneEye_UART_Mux_1_KIT_TC375_LK` in [AURIX_code_examples](https://github.com/Infineon/AURIX_code_examples) of Infineon, on a white background. That repository has no licence file, and the sources of the example are under the Boost Software License 1.0. Nothing there says which licence the pictures have.
+[`tc375.png`](../aurix-sil/kit/assets/tc375.png) is `LiteKit_V2_Top.png` of the example `OneEye_UART_Mux_1_KIT_TC375_LK` in [AURIX_code_examples](https://github.com/Infineon/AURIX_code_examples) of Infineon, on a white background. That repository has no licence file, and the sources of the example are under the Boost Software License 1.0. Nothing there says which licence the pictures have.

@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, VecDeque};
 
 use sim_board::{CAN_NETWORK, CanEntry, CanFormat, CanFrame};
 
-use crate::chip::{Chip, Traffic};
+use aurix_kit::chip::{Chip, Traffic};
 use crate::dbc::Dbc;
 
 /// Lines kept before the oldest go.

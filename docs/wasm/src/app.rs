@@ -5,6 +5,8 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use aurix_kit::chip::{BUTTONS, POT_MAX};
+use aurix_kit::picture::Picture;
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use wasm_bindgen::prelude::Closure;
 use wasm_bindgen::JsCast;
@@ -13,39 +15,16 @@ use xcp_a2l::Module;
 use xcp_client::session::Command;
 use xcp_client::ui::XcpApp;
 
-use crate::chip::{BUTTONS, POT_MAX};
 use crate::dbc::Dbc;
 use crate::fonts::{self, Font};
 use crate::link::{self, CanView, Link, View};
 use crate::sim::{has_xcp, label, Machine, Program, PROGRAMS};
 use crate::xcp;
 
-const BOARD: &[u8] = include_bytes!("../../../aurix-tc375-sil/assets/board.png");
 /// What each program does, for About Demo.
 const ABOUT: &str = include_str!("../about.md");
 /// Host time for the simulation in each frame of the page.
 const BUDGET: Duration = Duration::from_millis(13);
-/// Size of the picture in pixels. The places below are in these pixels, and the same as in
-/// aurix-tc375-sil/src/view/board.rs.
-const SIZE: egui::Vec2 = egui::vec2(1396.0, 725.0);
-/// Quarter turns clockwise at the start: upright, with POT, the LEDs and the buttons at the top.
-const START_ROTATION: u8 = 3;
-/// Centers of BUTTON1 and RESET, and what they are.
-const PLACES: [(egui::Vec2, &str); BUTTONS.len()] =
-    [(egui::vec2(1298.5, 59.5), "BUTTON1, P00.7"), (egui::vec2(1298.5, 144.5), "RESET, /PORST")];
-const BUTTON_SIDE: f32 = 65.0;
-const GREEN: [u8; 3] = [40, 255, 90];
-const RED: [u8; 3] = [255, 60, 40];
-/// LED1 to LED3 in the order of `chip::LEDS`, then the power LED.
-const LEDS: [(egui::Vec2, [u8; 3], &str); 4] = [
-    (egui::vec2(1217.0, 47.0), GREEN, "LED1, P00.5"),
-    (egui::vec2(1183.0, 47.0), GREEN, "LED2, P00.6"),
-    (egui::vec2(1165.0, 670.0), RED, "LED3, ESR0"),
-    (egui::vec2(1110.5, 565.5), GREEN, "LED4, +3.3 V"),
-];
-/// Larger than the part, to be easy to see, and smaller than half the way from LED1 to LED2.
-const LED_RADIUS: f32 = 15.0;
-
 /// Files that the user has picked, once they are read.
 type Picked = Rc<RefCell<Vec<(String, Vec<u8>)>>>;
 
@@ -69,9 +48,7 @@ pub struct Web {
     period: u32,
     /// What was wrong with the frame to send.
     refused: Option<String>,
-    texture: egui::TextureHandle,
-    /// Quarter turns clockwise of the board view, 0..4.
-    rotation: u8,
+    picture: Picture,
     /// The mouse holds BUTTON1 or RESET on the picture.
     pressed: [bool; BUTTONS.len()],
     /// About Demo is open.
@@ -87,11 +64,6 @@ pub struct Web {
 
 impl Web {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        let rgba = image::load_from_memory(BOARD).expect("board png").to_rgba8();
-        let size = [rgba.width() as usize, rgba.height() as usize];
-        let color = egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
-        // It is drawn smaller than it is.
-        let options = egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear));
         let machine = Arc::new(Mutex::new(Machine::new()));
         let (module, _) = xcp::module_of_program(&PROGRAMS[0]);
         let session = xcp::session(&machine, PROGRAMS[0].name, module);
@@ -110,8 +82,7 @@ impl Web {
             frame: "7E0#FF00".into(),
             period: 100,
             refused: None,
-            texture: cc.egui_ctx.load_texture("board", color, options),
-            rotation: START_ROTATION,
+            picture: Picture::new(&cc.egui_ctx, &aurix_kit::TC375),
             pressed: [false; BUTTONS.len()],
             about: false,
             markdown: CommonMarkCache::default(),
@@ -406,7 +377,7 @@ impl Web {
                 }
                 ui.separator();
                 if ui.button("⟳ Rotate").on_hover_text("Rotate the board 90° clockwise").clicked() {
-                    self.rotation = (self.rotation + 1) % 4;
+                    self.picture.rotate();
                 }
             });
         });
@@ -484,74 +455,18 @@ impl Web {
 
     fn board(&mut self, ui: &mut egui::Ui) {
         let mut m = self.machine.lock().unwrap();
-        let avail = ui.available_size();
-        let sideways = self.rotation % 2 == 1;
-        let mut img = self.texture.resolution_vec2();
-        if sideways {
-            img = egui::vec2(img.y, img.x);
-        }
-        let size = img * (avail.x / img.x).min(avail.y / img.y);
-        let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-        let scale = size.x / img.x;
-        // Image fraction (x, y) to a point on screen, turned with the board.
-        let at = |mut x: f32, mut y: f32| {
-            for _ in 0..self.rotation {
-                (x, y) = (1.0 - y, x);
-            }
-            rect.min + rect.size() * egui::vec2(x, y)
-        };
-        let mut mesh = egui::Mesh::with_texture(self.texture.id());
-        for (x, y) in [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)] {
-            mesh.vertices.push(egui::epaint::Vertex { pos: at(x, y), uv: egui::pos2(x, y), color: egui::Color32::WHITE });
-        }
-        mesh.add_triangle(0, 1, 2);
-        mesh.add_triangle(0, 2, 3);
-        ui.painter().add(egui::Shape::mesh(mesh));
-        let place = |center: egui::Vec2, side: f32| {
-            egui::Rect::from_center_size(at(center.x / SIZE.x, center.y / SIZE.y), egui::Vec2::splat(side * scale))
-        };
-        for (i, (center, about)) in PLACES.into_iter().enumerate() {
-            let area = place(center, BUTTON_SIDE);
-            let button = ui
-                .interact(area, ui.scope_id().with(("button", i)), egui::Sense::click_and_drag())
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .on_hover_text(about);
-            let down = button.is_pointer_button_down_on() && ui.input(|i| i.pointer.primary_pressed());
+        let [one, two, three] = m.lights;
+        let power = f32::from(u8::from(m.loaded()));
+        self.picture.show(ui, [one, two, three, power], |i, button| {
+            let down = button.is_pointer_button_down_on() && button.ctx.input(|i| i.pointer.primary_pressed());
             // A switch that the toggle holds stays on.
             if (down || button.clicked()) && !m.switches[i] {
                 m.set_switch(i, true);
                 self.pressed[i] = true;
             }
-            let line = if m.switches[i] {
-                ui.painter().rect_filled(area, 3.0, egui::Color32::from_rgba_unmultiplied(90, 190, 255, 110));
-                egui::Stroke::new(2.0, egui::Color32::from_rgb(90, 190, 255))
-            } else if button.hovered() {
-                egui::Stroke::new(1.5, egui::Color32::WHITE)
-            } else {
-                continue;
-            };
-            ui.painter().rect_stroke(area, 3.0, line, egui::StrokeKind::Inside);
-        }
-        let [one, two, three] = m.lights;
-        let power = f32::from(u8::from(m.loaded()));
-        for ((center, color, about), level) in LEDS.into_iter().zip([one, two, three, power]) {
-            let area = place(center, 2.0 * LED_RADIUS);
-            lamp(ui.painter(), area, color, level);
-            ui.interact(area, ui.scope_id().with(about), egui::Sense::hover())
-                .on_hover_text(format!("{about}: lit {:.0} %", level * 100.0));
-        }
+            m.switches[i]
+        });
     }
-}
-
-/// An LED as a disc that is as bright as `level`, 0 to 1.
-fn lamp(painter: &egui::Painter, area: egui::Rect, [r, g, b]: [u8; 3], level: f32) {
-    // The eye sees a tenth of the light as much more than a tenth.
-    let seen = level.clamp(0.0, 1.0).sqrt();
-    let tint = |alpha: f32| egui::Color32::from_rgba_unmultiplied(r, g, b, alpha as u8);
-    let (center, radius) = (area.center(), area.width() / 2.0);
-    painter.circle_filled(center, radius * 1.7, tint(90.0 * seen));
-    painter.circle_filled(center, radius, tint(40.0 + 215.0 * seen));
-    painter.circle_stroke(center, radius, egui::Stroke::new(1.0, egui::Color32::WHITE));
 }
 
 /// Every frame, with what it says if there is a DBC file.

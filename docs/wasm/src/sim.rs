@@ -1,8 +1,9 @@
 //! The simulation behind the page: the board, its inputs and `vcan0`.
 
+use aurix_kit::TC375;
+use aurix_kit::chip::{BUTTONS, Chip, Input, LEDS, OUTSIDE};
 use sim_board::CAN_NETWORK;
 
-use crate::chip::{BUTTONS, Chip, Input, LEDS, OUTSIDE};
 use crate::vcan::{Vcan, data_frame, parse};
 
 /// Virtual time (ns) between two looks at the host clock: short enough that a slow program does
@@ -178,7 +179,7 @@ impl Machine {
         self.debt = 0;
         self.ahead = 0;
         self.chip = None;
-        let chip = Chip::new(&self.elf).and_then(|mut c| c.board.join_can(Some(CAN_NETWORK), OUTSIDE).map(|()| c));
+        let chip = Chip::new(&TC375, &self.elf).and_then(|mut c| c.board.join_can(Some(CAN_NETWORK), OUTSIDE).map(|()| c));
         match chip {
             Ok(chip) => {
                 self.chip = Some(chip);

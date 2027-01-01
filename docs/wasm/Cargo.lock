@@ -74,19 +74,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
-name = "aurix-tc375-sil-web"
+name = "aurix-kit"
 version = "0.1.0"
 dependencies = [
- "eframe",
  "egui",
- "egui_commonmark",
  "image",
- "js-sys",
  "sim-board",
+ "sim-definition",
  "sim-kernel",
  "sim-mcu",
  "sim-nets",
  "tricore-debug",
+]
+
+[[package]]
+name = "aurix-tc375-sil-web"
+version = "0.1.0"
+dependencies = [
+ "aurix-kit",
+ "eframe",
+ "egui",
+ "egui_commonmark",
+ "js-sys",
+ "sim-board",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

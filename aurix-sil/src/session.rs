@@ -1,11 +1,12 @@
 //! One run of a program: the harness thread that advances the simulation, and what it shares with
 //! the window.
 
-use crate::chip::{Input, Traffic};
 use crate::hostcan::{self, CanBind};
 use crate::machine::Machine;
 use crate::record::{CalEvent, Recording, Sample};
 use crate::{bus, config, dbc, frames, xcp};
+use aurix_kit::Kit;
+use aurix_kit::chip::{Input, Traffic};
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex};
@@ -219,6 +220,7 @@ impl Ctrl {
 
 /// What a session simulates and what it is joined to.
 pub struct Setup {
+    pub kit: &'static Kit,
     pub elf: PathBuf,
     pub can: CanBind,
     /// Port of the GDB server.
@@ -313,7 +315,7 @@ fn machine(board: &Mutex<Board>, setup: &Setup) -> Result<Machine, String> {
             (None, Err(e))
         }
     };
-    let machine = Machine::new(&setup.elf, port, setup.gdb)?;
+    let machine = Machine::new(setup.kit, &setup.elf, port, setup.gdb)?;
     let mut b = board.lock().expect("board lock");
     b.status = match &host {
         Ok(Some(name)) => format!("running, CAN bridged to {name}"),
@@ -413,8 +415,8 @@ fn simulate_inner(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::chip::Seen;
-    use crate::tests::{free_port, program};
+    use crate::tests::{KIT, free_port, program};
+    use aurix_kit::chip::Seen;
 
     /// Power off and on at once: the GDB port must be free again.
     #[test]
@@ -422,6 +424,7 @@ mod tests {
         let port = free_port();
         for _ in 0..3 {
             let mut s = Session::start(Setup {
+                kit: KIT,
                 elf: program("Hello_World"),
                 can: CanBind::Off,
                 gdb: Some(port),
@@ -442,6 +445,7 @@ mod tests {
     #[test]
     fn a_wrong_file_is_named() {
         let mut s = Session::start(Setup {
+            kit: KIT,
             elf: "missing.elf".into(),
             can: CanBind::Off,
             gdb: None,

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::chip::Traffic;
+use aurix_kit::chip::Traffic;
 use sim_board::{CanEntry, CanFormat, CanFrame};
 use xcp_a2l::Module;
 use xcp_client::session::Session;

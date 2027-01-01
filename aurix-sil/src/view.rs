@@ -5,13 +5,14 @@ mod board;
 mod can;
 mod capture;
 
-use crate::chip::Input;
 use crate::config::{self, Config, Format};
 use crate::hostcan::CanBind;
 use crate::panes::{self, Screen};
 use crate::record::Recording;
 use crate::session::{HIST_S, Session, Setup, set_status};
 use crate::{dbc, is_elf, plot, project, xcp};
+use aurix_kit::chip::Input;
+use aurix_kit::{Kit, picture::Picture};
 use can::CanView;
 use capture::{Clip, Shot, Tour};
 use std::path::{Path, PathBuf};
@@ -51,12 +52,12 @@ pub struct View {
     can_bind: CanBind,
     /// Text of the custom interface field in Settings.
     can_custom: String,
-    texture: egui::TextureHandle,
+    /// The board that is simulated.
+    kit: &'static Kit,
+    picture: Picture,
     show_can: bool,
     /// The CAN view floats in a window of its own instead of under the board.
     can_popped: bool,
-    /// Quarter turns clockwise of the board view, 0..4.
-    rotation: u8,
     /// The loaded DBC; the CAN view shows its signals in a table.
     decoder: Option<dbc::Decoder>,
     /// What the CAN view shows. Loading a DBC chooses the messages.
@@ -168,7 +169,7 @@ impl View {
         // Point xcp-client at the CAN interface this board is bound to.
         if let Ok(Some(iface)) = self.can_bind.resolve() {
             let session =
-                std::env::temp_dir().join(format!("tc375-sil-xcp-{}.toml", std::process::id()));
+                std::env::temp_dir().join(format!("aurix-sil-xcp-{}.toml", std::process::id()));
             let text = format!("[connection]\ntransport = \"socketcan\"\ntarget = \"{iface}\"\n");
             if std::fs::write(&session, text).is_ok() {
                 cmd.arg("--config").arg(&session);
@@ -194,6 +195,7 @@ impl View {
 
     fn start_session(&mut self) {
         self.session = Session::start(Setup {
+            kit: self.kit,
             elf: self.elf.clone(),
             can: self.can_bind.clone(),
             gdb: self.gdb.then_some(self.gdb_port),
@@ -297,7 +299,10 @@ impl View {
 
     fn start_recording(&self) {
         let mut board = self.session.board.lock().expect("board lock");
-        board.rec = Some(Recording::new(self.elf.display().to_string()));
+        board.rec = Some(Recording::new(
+            self.kit.board,
+            self.elf.display().to_string(),
+        ));
         board.status = "recording".into();
     }
 
@@ -375,8 +380,12 @@ impl View {
         self.session.ctrl.update(|s| s.steps += 1);
     }
 
-    pub fn new(cc: &eframe::CreationContext<'_>, cfg: Config, peers: Vec<PathBuf>) -> Self {
-        let texture = board::texture(&cc.egui_ctx);
+    pub fn new(
+        cc: &eframe::CreationContext<'_>,
+        kit: &'static Kit,
+        cfg: Config,
+        peers: Vec<PathBuf>,
+    ) -> Self {
         let can = CanBind::parse(&cfg.sim.can);
         let mut plot = plot::Plot::new(cfg.plot.window.clamp(0.01, HIST_S));
         for s in &cfg.plot.signals {
@@ -401,10 +410,10 @@ impl View {
                 CanBind::Off => "slcan0".into(),
             },
             can_bind: can,
-            texture,
+            kit,
+            picture: Picture::new(&cc.egui_ctx, kit),
             show_can: true,
             can_popped: false,
-            rotation: board::START_ROTATION,
             decoder: None,
             can_view: CanView::Frames,
             can_diff: false,
@@ -647,7 +656,7 @@ impl View {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tests::program;
+    use crate::tests::{KIT, program};
 
     /// Draws one frame and returns the texts in it.
     fn texts(v: &mut View, ctx: &egui::Context) -> String {
@@ -686,7 +695,7 @@ mod tests {
     #[test]
     fn select_an_elf() {
         let from = program("Buttons_Pot_CAN");
-        let root = std::env::temp_dir().join(format!("tc375-sil-select-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("aurix-sil-select-{}", std::process::id()));
         for d in ["full", "bare"] {
             std::fs::create_dir_all(root.join(d)).unwrap();
             std::fs::copy(&from, root.join(d).join("App.elf")).unwrap();
@@ -704,6 +713,7 @@ mod tests {
         (cfg.sim.can, cfg.sim.start) = ("off".into(), false);
         let mut v = View::new(
             &eframe::CreationContext::_new_kittest(ctx.clone()),
+            KIT,
             cfg,
             Vec::new(),
         );
@@ -754,6 +764,7 @@ mod tests {
         (cfg.sim.can, cfg.sim.start, cfg.panes.xcp) = ("off".into(), false, true);
         let mut v = View::new(
             &eframe::CreationContext::_new_kittest(ctx.clone()),
+            KIT,
             cfg,
             Vec::new(),
         );
@@ -797,6 +808,7 @@ mod tests {
         (cfg.sim.can, cfg.sim.start, cfg.panes.xcp) = ("off".into(), false, true);
         let mut v = View::new(
             &eframe::CreationContext::_new_kittest(ctx.clone()),
+            KIT,
             cfg,
             Vec::new(),
         );
@@ -831,7 +843,7 @@ mod tests {
     #[test]
     fn captures_every_view() {
         let elf = program("Buttons_Pot_CAN");
-        let dir = std::env::temp_dir().join(format!("tc375-sil-views-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("aurix-sil-views-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let ctx = egui::Context::default();
         let mut cfg = Config::default();
@@ -839,6 +851,7 @@ mod tests {
         (cfg.sim.can, cfg.sim.start, cfg.panes.xcp) = ("off".into(), false, true);
         let mut v = View::new(
             &eframe::CreationContext::_new_kittest(ctx.clone()),
+            KIT,
             cfg,
             Vec::new(),
         );
@@ -880,7 +893,7 @@ mod tests {
         cfg.sim.elf.push(program("Buttons_Pot_CAN"));
         (cfg.sim.can, cfg.sim.start) = ("off".into(), false);
         let cc = eframe::CreationContext::_new_kittest(ctx.clone());
-        let mut v = View::new(&cc, cfg, Vec::new());
+        let mut v = View::new(&cc, KIT, cfg, Vec::new());
         let mut frame = eframe::Frame::_new_kittest();
         let size = egui::vec2(1400.0, 820.0);
         let mut draw = |v: &mut View, events: Vec<egui::Event>| {
@@ -891,7 +904,9 @@ mod tests {
             };
             let out = ctx.run_ui(input, |ui| eframe::App::ui(v, ui, &mut frame));
             let picture = out.shapes.iter().find_map(|s| match &s.shape {
-                egui::Shape::Mesh(m) if m.texture_id == v.texture.id() => Some(m.calc_bounds()),
+                egui::Shape::Mesh(m) if m.texture_id == v.picture.texture() => {
+                    Some(m.calc_bounds())
+                }
                 _ => None,
             });
             out.drop_without_applying_deltas();

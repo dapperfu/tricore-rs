@@ -1,5 +1,6 @@
 //! The board on tricore-rs: firmware, LEDs, buttons, potentiometer and CAN.
 
+use crate::Kit;
 use sim_board::{
     Action, Board, BoardOptions, CAN_NETWORK, CanEntry, CanFrame, CanNode, LedState, Stimulus,
 };
@@ -8,8 +9,6 @@ use sim_mcu::{Boot, Observer, Stop};
 use sim_nets::NetState;
 use tricore_debug::Firmware;
 
-/// Name of the board in tricore-rs.
-pub const BOARD: &str = "KIT_A2G_TC375_LITE";
 /// Full travel of the potentiometer, as the converter of the chip sees it.
 pub const POT_MAX: u16 = 4095;
 /// Voltage at the end of the potentiometer.
@@ -103,7 +102,7 @@ impl Lamps {
         let known = board.leds();
         let lamp = |name: &&str| {
             let led = known.iter().find(|l| l.name == **name);
-            let led = led.ok_or_else(|| format!("{BOARD} has no {name}"))?;
+            let led = led.ok_or_else(|| format!("this board has no {name}"))?;
             Ok(Lamp {
                 net: board.net_name(&led.net).unwrap_or(&led.net).to_owned(),
                 active_high: led.active_high.unwrap_or(false),
@@ -147,14 +146,14 @@ pub struct Chip {
 
 impl Chip {
     /// Loads an ELF file and starts it at its entry, as `tricore-sim run` does.
-    pub fn new(elf: &[u8]) -> Result<Self, String> {
+    pub fn new(kit: &Kit, elf: &[u8]) -> Result<Self, String> {
         let firmware = Firmware::parse(elf).map_err(|e| e.to_string())?;
         let boot = firmware.image.entry.map_or(Boot::Header, Boot::Entry);
         let options = BoardOptions {
             boot,
             ..BoardOptions::default()
         };
-        let mut board = Board::new(BOARD, options)?;
+        let mut board = Board::new(kit.board, options)?;
         for block in firmware.image.blocks() {
             let loaded = board.mcu_mut().load(block.address, &block.data);
             loaded.map_err(|e| e.to_string())?;
@@ -286,12 +285,13 @@ pub fn ended(stop: &Stop) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tests::program;
+    use crate::{KITS, tests::program};
 
     const MS: u64 = 1_000_000;
 
-    fn chip(name: &str) -> Chip {
-        let mut chip = Chip::new(&std::fs::read(program(name)).unwrap()).unwrap();
+    fn chip(kit: &Kit, name: &str) -> Chip {
+        let elf = std::fs::read(program(kit, name)).unwrap();
+        let mut chip = Chip::new(kit, &elf).unwrap();
         chip.board.join_can(Some(CAN_NETWORK), OUTSIDE).unwrap();
         chip
     }
@@ -310,7 +310,11 @@ mod tests {
     /// LED1 follows the potentiometer, with PWM, and BUTTON1 switches LED2.
     #[test]
     fn inputs_reach_the_leds() {
-        let mut c = chip("Buttons_Pot_CAN");
+        KITS.into_iter().for_each(inputs_reach_the_leds_of);
+    }
+
+    fn inputs_reach_the_leds_of(kit: &Kit) {
+        let mut c = chip(kit, "Buttons_Pot_CAN");
         c.input(Input::Pot(POT_MAX)).unwrap();
         assert!(run(&mut c, 200).leds[0] > 0.95);
         c.input(Input::Pot(0)).unwrap();
@@ -334,7 +338,11 @@ mod tests {
     /// on, and the inputs stay as they are.
     #[test]
     fn reset_button() {
-        let mut c = chip("Buttons_Pot_CAN");
+        KITS.into_iter().for_each(reset_button_of);
+    }
+
+    fn reset_button_of(kit: &Kit) {
+        let mut c = chip(kit, "Buttons_Pot_CAN");
         c.input(Input::Pot(POT_MAX)).unwrap();
         run(&mut c, 200);
         let count = |c: &mut Chip| {

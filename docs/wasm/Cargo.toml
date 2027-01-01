@@ -17,11 +17,9 @@ unsafe_code = "forbid"
 all = { level = "deny", priority = -1 }
 
 [dependencies]
+# The simulated board and its picture, the same as in the native window.
+aurix-kit = { path = "../../aurix-sil/kit" }
 sim-board = { path = "../../crates/sim-board" }
-sim-kernel = { path = "../../crates/sim-kernel" }
-sim-mcu = { path = "../../crates/sim-mcu" }
-sim-nets = { path = "../../crates/sim-nets" }
-tricore-debug = { path = "../../crates/tricore-debug" }
 # The XCP client, at the commit in Cargo.lock.
 xcp-a2l = { git = "https://github.com/dapperfu/xcp-tools-rs", branch = "web-client" }
 xcp-proto = { git = "https://github.com/dapperfu/xcp-tools-rs", branch = "web-client", default-features = false }
@@ -31,7 +29,6 @@ xcp-client = { git = "https://github.com/dapperfu/xcp-tools-rs", branch = "web-c
 eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "web_screen_reader"] }
 egui = "0.38"
 egui_commonmark = { version = "0.27", default-features = false, features = ["pulldown_cmark"] }
-image = { version = "0.25", default-features = false, features = ["png"] }
 # The wasm-bindgen program must have the same version, see the Makefile.
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "0.4"

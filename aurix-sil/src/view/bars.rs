@@ -2,8 +2,8 @@
 
 use super::View;
 use super::capture::{Clip, Shot};
-use crate::chip::{self, Input};
 use crate::hostcan::{self, CanBind};
+use aurix_kit::chip::{self, Input};
 
 const RED: egui::Color32 = egui::Color32::from_rgb(220, 40, 40);
 
@@ -118,7 +118,7 @@ impl View {
                     );
                     ui.separator();
                     if ui.add_enabled(self.show_board, egui::Button::new("⟳ Rotate board")).clicked() {
-                        self.rotation = (self.rotation + 1) % 4;
+                        self.picture.rotate();
                     }
                 });
             });
@@ -205,7 +205,7 @@ impl View {
                     .on_hover_text("Rotate the board 90° clockwise")
                     .clicked()
                 {
-                    self.rotation = (self.rotation + 1) % 4;
+                    self.picture.rotate();
                 }
                 ui.separator();
                 if ui

@@ -1,8 +1,9 @@
 //! The board with its connections: a CAN interface of the host and a debugger. The harness thread
 //! in session.rs advances it in quanta of 1 ms.
 
-use crate::chip::{Chip, Input, OUTSIDE, Seen, Traffic};
 use crate::{gdb, hostcan};
+use aurix_kit::Kit;
+use aurix_kit::chip::{Chip, Input, OUTSIDE, Seen, Traffic};
 use sim_board::{CAN_NETWORK, CanFrame};
 use sim_native::{CanBridge, SocketCan};
 use std::path::Path;
@@ -19,10 +20,15 @@ pub struct Machine {
 impl Machine {
     /// Loads the ELF. `can` is an interface of the host. A debugger can connect to the port `gdb`
     /// on 127.0.0.1 at any time.
-    pub fn new(elf: &Path, can: Option<SocketCan>, gdb: Option<u16>) -> Result<Self, String> {
+    pub fn new(
+        kit: &Kit,
+        elf: &Path,
+        can: Option<SocketCan>,
+        gdb: Option<u16>,
+    ) -> Result<Self, String> {
         let name = elf.display();
         let bytes = std::fs::read(elf).map_err(|e| format!("{name}: {e}"))?;
-        let mut chip = Chip::new(&bytes).map_err(|e| format!("{name}: {e}"))?;
+        let mut chip = Chip::new(kit, &bytes).map_err(|e| format!("{name}: {e}"))?;
         let can = match can {
             Some(port) => {
                 let bridge = CanBridge::new(&mut chip.board, CAN_NETWORK, OUTSIDE, port, None);
@@ -124,7 +130,7 @@ impl Machine {
 mod tests {
     use super::*;
     use crate::session::QUANTUM;
-    use crate::tests::program;
+    use crate::tests::{KIT, program};
     use std::io::{Read, Write};
     use std::net::TcpStream;
     use std::time::{Duration, Instant};
@@ -132,7 +138,7 @@ mod tests {
     /// The demo blinks.
     #[test]
     fn hello_world_blinks() {
-        let mut m = Machine::new(&program("Hello_World"), None, None).unwrap();
+        let mut m = Machine::new(KIT, &program("Hello_World"), None, None).unwrap();
         m.input(Input::Pot(2048)).unwrap();
         let mut changes = 0;
         let mut last = m.seen().leds;
@@ -155,7 +161,7 @@ mod tests {
     #[test]
     fn a_debugger_holds_and_releases() {
         let port = crate::tests::free_port();
-        let mut m = Machine::new(&program("Hello_World"), None, Some(port)).unwrap();
+        let mut m = Machine::new(KIT, &program("Hello_World"), None, Some(port)).unwrap();
         assert!(m.run(QUANTUM).unwrap());
         let mut gdb = TcpStream::connect(("127.0.0.1", port)).unwrap();
         gdb.set_nonblocking(true).unwrap();

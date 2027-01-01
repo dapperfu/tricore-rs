@@ -1,7 +1,7 @@
 //! CAN traffic as text, in the form of `candump -ta`, and for the DBC decoder.
 
-use crate::chip::Traffic;
 use crate::dbc::{EXT_FLAG, Frame};
+use aurix_kit::chip::Traffic;
 use sim_board::{CanEntry, CanFormat};
 
 /// `(1.234567)  can0  123   [2]  11 22`, stamped with virtual time.

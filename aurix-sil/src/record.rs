@@ -17,9 +17,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::chip::{BOARD, Seen};
 use crate::config::Format;
 pub use crate::xcp::CalEvent;
+use aurix_kit::chip::Seen;
 
 /// One sample, taken at a SYNC.
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
@@ -57,14 +57,17 @@ pub struct Recording {
     pub cal: Vec<CalEvent>,
     /// ELF the samples came from, stored as file metadata.
     pub source: String,
+    /// Name of the board in tricore-rs.
+    pub board: &'static str,
 }
 
 impl Recording {
-    pub fn new(source: String) -> Self {
+    pub fn new(board: &'static str, source: String) -> Self {
         Self {
             samples: Vec::new(),
             cal: Vec::new(),
             source,
+            board,
         }
     }
 
@@ -118,7 +121,7 @@ impl Recording {
                 .map_err(e)
         };
         attr(&file, "source", &self.source)?;
-        attr(&file, "board", BOARD)?;
+        attr(&file, "board", self.board)?;
         let group = file.create_group("signals").map_err(e)?;
         let time: Vec<f64> = self.samples.iter().map(|s| s.t as f64 / 1e9).collect();
         let ds = group
@@ -212,7 +215,7 @@ impl Recording {
         const REC: u32 = 24;
         let mut w = Mf4::default();
         // ID block.
-        w.buf.extend_from_slice(b"MDF     4.10    TC375SIL");
+        w.buf.extend_from_slice(b"MDF     4.10    AURIXSIL");
         w.buf.extend_from_slice(&[0; 4]);
         w.buf.extend_from_slice(&410u16.to_le_bytes());
         w.buf.extend_from_slice(&[0; 34]);
@@ -222,7 +225,8 @@ impl Recording {
         let comment = w.text(
             b"##MD",
             &format!(
-                "<HDcomment><TX>{BOARD} SIL: {}</TX></HDcomment>",
+                "<HDcomment><TX>{} SIL: {}</TX></HDcomment>",
+                self.board,
                 xml_escape(&self.source)
             ),
         );
@@ -381,7 +385,7 @@ mod tests {
     use super::*;
 
     fn sample_run() -> Recording {
-        let mut r = Recording::new("test.elf".into());
+        let mut r = Recording::new("KIT", "test.elf".into());
         for i in 0..10u64 {
             r.samples.push(Sample {
                 t: i * 1_000_000,
@@ -417,7 +421,7 @@ mod tests {
 
     /// Purpose: Read each signal back through the description in the file, as a viewer does.
     /// Requirements: None
-    /// Plans: 37@plans/20270101_142045_aurix-tc375-sil-gui.md
+    /// Plans: 37@plans/20270101_142045_aurix-aurix-sil-gui.md
     #[test]
     fn mf4_signals() {
         let (run, b) = (sample_run(), sample_run().to_mf4());
@@ -460,7 +464,7 @@ mod tests {
 
     #[test]
     fn writes_both_formats() {
-        let dir = std::env::temp_dir().join(format!("tc375-sil-rec-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("aurix-sil-rec-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let r = sample_run();
         r.save(&dir.join("t.mf4")).unwrap();

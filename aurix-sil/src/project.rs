@@ -52,7 +52,7 @@ mod tests {
 
     #[test]
     fn files_beside_the_elf() {
-        let dir = std::env::temp_dir().join(format!("tc375-sil-project-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("aurix-sil-project-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("below")).unwrap();
         let file = |name: &str| {
             std::fs::write(dir.join(name), "").unwrap();

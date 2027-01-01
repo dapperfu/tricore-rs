@@ -433,9 +433,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "aurix-tc375-sil"
+name = "aurix-kit"
 version = "0.1.0"
 dependencies = [
+ "egui",
+ "image",
+ "sim-board",
+ "sim-definition",
+ "sim-kernel",
+ "sim-mcu",
+ "sim-nets",
+ "tricore-debug",
+]
+
+[[package]]
+name = "aurix-sil"
+version = "0.1.0"
+dependencies = [
+ "aurix-kit",
  "eframe",
  "egui",
  "egui_extras",
@@ -454,6 +469,15 @@ dependencies = [
  "xcp-a2l",
  "xcp-client",
  "xcp-proto",
+]
+
+[[package]]
+name = "aurix-tc375-sil"
+version = "0.1.0"
+dependencies = [
+ "aurix-kit",
+ "aurix-sil",
+ "eframe",
 ]
 
 [[package]]
