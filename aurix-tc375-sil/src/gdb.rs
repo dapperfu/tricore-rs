@@ -36,7 +36,7 @@ struct Link {
 /// Purpose: Debug the firmware in the window with GDB.
 /// Constraints: Listens only on this computer, because the protocol has no login.
 /// Requirements: None
-/// Plans: 29@plans/20270101_142045_aurix-tc375-sil-gui.md
+/// Plans: 27@plans/20270101_142045_aurix-tc375-sil-gui.md
 pub struct Server {
     listener: TcpListener,
     link: Option<Link>,
