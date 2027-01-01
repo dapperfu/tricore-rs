@@ -35,4 +35,4 @@ A level change goes from a module through the pads and nets to the parts of the 
 - [x] Reuse the list of effects of a model call
 - [x] Reuse the list of notices, and search the timer table once
 - [x] Look up a changed net once on the board
-- [ ] Run all tests, and compare firmware and random changes with the old version
+- [x] Run all tests, and compare firmware and random changes with the old version
