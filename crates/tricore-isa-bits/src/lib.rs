@@ -5,8 +5,8 @@
 //! serves all formats of an instruction.
 //! Constraints: The architecture manual, volume 2, is not available locally. Semantics, status
 //! flags and undefined cases are from knowledge of the architecture, not from a local source.
-//! Local sources confirm only the low 5 bits of the DEXTR position, the zero seed of CRC32B.W
-//! and the parameter word of CRCN.
+//! Local sources confirm only the low 5 bits of the DEXTR position, the results of CRC32B.W
+//! (checksums of boot mode headers) and the parameter word of CRCN.
 //! Requirements: None
 //! Plans: 67@plans/20270101_013114_tricore-emulator-parallel-build.md
 //! Reference: reference/llvm-tricore/lib/Target/TriCore/TriCoreInstrFormats.td, formats
