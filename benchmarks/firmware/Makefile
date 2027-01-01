@@ -2,7 +2,7 @@
 #
 #   make TRICORE_GCC=/path/to/bin/tricore-elf-
 #
-# The rounds give 100 to 250 million instructions.
+# The rounds give 20 to 250 million instructions.
 #
 # Requirements: None
 # Plans: 34@plans/20270101_173157_benchmarks-and-style.md
@@ -14,8 +14,8 @@ KERNELS := empty integer memory calls float branches pad_tc375 pad_qemu
 empty:     DEFINES := -DKERNEL=0 -DROUNDS=7
 integer:   DEFINES := -DKERNEL=1 -DROUNDS=20000000
 memory:    DEFINES := -DKERNEL=2 -DROUNDS=40000
-calls:     DEFINES := -DKERNEL=3 -DROUNDS=800
-float:     DEFINES := -DKERNEL=4 -DROUNDS=25000000
+calls:     DEFINES := -DKERNEL=3 -DROUNDS=200
+float:     DEFINES := -DKERNEL=4 -DROUNDS=12000000
 branches:  DEFINES := -DKERNEL=5 -DROUNDS=25000
 pad_tc375: DEFINES := -DKERNEL=6 -DROUNDS=5000000 -DREGISTER=0xF003A024
 pad_qemu:  DEFINES := -DKERNEL=6 -DROUNDS=5000000 -DREGISTER=0xF0000000
