@@ -33,5 +33,5 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Name packages from Git, with tests for every rule in `packaging.md`
 - [x] Build the .deb
 - [x] Build the self-extracting .exe
-- [ ] Add the Makefile
+- [x] Add the Makefile
 - [ ] Add the GitHub Actions workflow
