@@ -171,8 +171,20 @@ fn a_call_without_counting_turns_counting_on() {
     step(CALL, &mut r, &mut m).unwrap();
     assert!(r.psw.cde());
     assert_eq!(r.psw.cdc(), 0b011_1111);
+    // The saved PSW has CDE set as well, so counting stays on in the caller.
+    assert_eq!(first_area(&m)[1], 0x0000_0BBF);
     step(RET, &mut r, &mut m).unwrap();
-    assert!(!r.psw.cde());
+    assert_eq!(r.psw.0, 0x0000_0BBF);
+}
+
+#[test]
+fn a_call_that_fails_keeps_the_count_enable() {
+    let (mut r, mut m) = machine(4);
+    r.psw.set_cde(false);
+    m.writes_left = Some(3);
+    let before = r.clone();
+    step(CALL, &mut r, &mut m).unwrap_err();
+    assert_eq!(r, before);
 }
 
 #[test]

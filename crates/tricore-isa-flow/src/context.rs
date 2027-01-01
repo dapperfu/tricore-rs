@@ -259,6 +259,11 @@ fn check_nesting(psw: Psw) -> Result<(), Trap> {
 
 /// CALL, CALLA and CALLI. Returns the address where execution continues, which is the trap
 /// vector if the call used up the free list.
+///
+/// The saved PSW has CDE set. Its count is still that of the caller, although the manual
+/// increments the count before it writes the area: RET restores the saved PSW as a whole, so an
+/// incremented count would grow with every call that returns.
+/// Reference: TC1.6.2 architecture manual volume 2, pages 3-63 to 3-66 and 3-317
 pub(crate) fn call<E: Env + ?Sized>(
     target: u32,
     return_pc: u32,
@@ -268,9 +273,11 @@ pub(crate) fn call<E: Env + ?Sized>(
     if regs.fcx & LINK == 0 {
         return Err(TRAP_FCU);
     }
-    let callee = deeper(regs.psw)?;
-    let free = save(Kind::Upper, regs, env)?;
-    regs.psw = callee;
+    let (caller, callee) = (regs.psw, deeper(regs.psw)?);
+    regs.psw.set_cde(true);
+    let saved = save(Kind::Upper, regs, env);
+    regs.psw = if saved.is_ok() { callee } else { caller };
+    let free = saved?;
     regs.a[LINK_REGISTER] = return_pc;
     Ok(finish_save(free, target, regs, env))
 }
