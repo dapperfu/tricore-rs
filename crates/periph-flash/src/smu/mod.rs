@@ -1,7 +1,9 @@
 //! Safety management unit, core domain: alarms, reactions and the fault signaling pin.
 mod table;
 
-pub use table::{Alarms, TC33X_ALARMS, TC37X_ALARMS, TC39X_ALARMS, alarm, smu_source};
+pub use table::{
+    Alarms, TC33X_ALARMS, TC36X_ALARMS, TC37X_ALARMS, TC38X_ALARMS, TC39X_ALARMS, alarm, smu_source,
+};
 
 use crate::registers::{Common, RegisterBlock, Write};
 use crate::support::{capability, load, save};

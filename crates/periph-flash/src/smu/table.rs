@@ -113,6 +113,36 @@ pub const TC37X_ALARMS: &Alarms = &[
     0x0077_FFFF,
     0x0000_373F,
 ];
+/// Alarm configuration registers and alarm tables of the TC36x manual, 15.3.1.1 and 15.4.2.
+pub const TC36X_ALARMS: &Alarms = &[
+    0x01C0_7FF7,
+    0x01C0_7FF7,
+    0,
+    0,
+    0,
+    0,
+    0x03BF_FDF7,
+    0xFFD2_0007,
+    0xFEFF_0FFF,
+    0x0003_802B,
+    0x0077_FFFF,
+    0x0000_363C,
+];
+/// Alarm configuration registers and alarm tables of the TC38x manual, 15.3.1.1 and 15.4.2.
+pub const TC38X_ALARMS: &Alarms = &[
+    0x01C0_7FF7,
+    0x01C0_7FF7,
+    0x01C0_7FF7,
+    0x01C0_7FF7,
+    0,
+    0,
+    0x03BF_FDF7,
+    0xFFD3_F007,
+    0xFEFF_3FFF,
+    0x0003_802B,
+    0x0077_FFFF,
+    0x0000_373F,
+];
 /// Alarm names of iLLD for the TC33x.
 pub const TC33X_ALARMS: &Alarms = &[
     0x01C1_FFFF,
