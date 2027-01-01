@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Check that every example has the description files of the buses it uses.
+
+usage: check [--root FOLDER] NAME=FOLDER[:FOLDER...] ...
+
+NAME is an example and FOLDERs hold its own sources, without the driver library. An example that uses
+CAN needs a .dbc file in one of them, LIN an .ldf, XCP or CCP an .a2l, FlexRay a FIBEX .xml or .arxml.
+With --root, a folder below it with a core0_main that belongs to no NAME is an error too.
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+SOURCES = {".c", ".h", ".cpp", ".hpp", ".s"}
+
+# Protocol, its use in a source, the suffixes of its description, and what such a file contains.
+# The sources name the driver of iLLD (IfxCan_), or its registers (MODULE_CAN0, CAN0_N0_CCCR).
+RULES = [
+    ("CAN", r"\bIfx(Multi)?can_|\bMODULE_CAN\d|\bCAN\d?_\w+\.[UIB]\b", [".dbc"], r"^BO_ \d+ "),
+    ("LIN", r"\bIfxAsclin_Lin|\bIfxLin", [".ldf"], r"^\s*LIN_description_file\b"),
+    ("XCP or CCP", r"\b(Xcp|Ccp)(?=[A-Z_]|\b)", [".a2l"], r"/begin\s+PROJECT\b"),
+    ("FlexRay", r"\bIfxEray|\bMODULE_ERAY\d", [".xml", ".arxml"], r"<(\w+:)?(FIBEX|AUTOSAR)\b"),
+]
+COMMENT = re.compile(r'//[^\n]*|/\*.*?\*/|("(?:\\.|[^"\\\n])*")', re.S)
+
+
+def read(path):
+    return path.read_text(encoding="latin-1")
+
+
+def code(path):
+    """A source without its comments."""
+    return COMMENT.sub(lambda found: found.group(1) or " ", read(path))
+
+
+def files(folders, suffixes):
+    return [p for f in folders for p in sorted(f.rglob("*")) if p.suffix.lower() in suffixes and p.is_file()]
+
+
+# Purpose: Keep the rule that a SIL tool can read every bus of every example.
+# Requirements: None
+# Plans: 34@plans/20270101_023010_examples-gcc-socketcan-dbc.md
+def problems(name, folders):
+    for missing in (f for f in folders if not f.is_dir()):
+        yield f"{name}: no folder {missing}"
+    sources = files(folders, SOURCES)
+    if not sources:
+        yield f"{name}: no sources"
+    for protocol, use, suffixes, content in RULES:
+        user = next((p for p in sources if re.search(use, code(p), re.I)), None)
+        if user is None:
+            continue
+        found = files(folders, suffixes)
+        good = [p for p in found if re.search(content, read(p), re.M)]
+        if not good:
+            wrong = f" ({found[0].name} has no content of one)" if found else ""
+            yield f"{name}: {user} uses {protocol}, but there is no {' or '.join(suffixes)} file{wrong}"
+
+
+def unlisted(root, listed):
+    """Folders with a main function that no example owns."""
+    for source in files([root], {".c"}):
+        owned = any(folder.resolve() in source.resolve().parents for folder in listed)
+        if not owned and re.search(r"\bcore0_main\s*\([^)]*\)\s*\{", code(source)):
+            yield f"{source}: core0_main of an example that is not in the list"
+
+
+def main():
+    about, _, details = __doc__.split("\n\n", 2)
+    parser = argparse.ArgumentParser(prog="check", description=about, epilog=details)
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("examples", nargs="+", metavar="NAME=FOLDER[:FOLDER...]")
+    args = parser.parse_args()
+    found, listed = [], []
+    for example in args.examples:
+        name, _, folders = example.partition("=")
+        folders = [Path(f) for f in folders.split(":")]
+        listed += folders
+        found += problems(name, folders)
+    if args.root:
+        found += unlisted(args.root, listed)
+    for problem in found:
+        print(f"check: {problem}", file=sys.stderr)
+    if found:
+        return 1
+    print(f"check: {len(args.examples)} examples have the description files they need")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
