@@ -1,6 +1,6 @@
 # aurix-tc375-sil
 
-A window that shows the AURIX TC375 Lite Kit (`KIT_A2G_TC375_LITE`) and runs its firmware on tricore-rs. It has the layout of `devkit-mpc5744p-sil`.
+A window that shows the AURIX TC375 Lite Kit (`KIT_A2G_TC375_LITE`) and runs its firmware on tricore-rs. It has the layout of `devkit-mpc5744p-sil`. [aurix-tc334-sil](../aurix-tc334-sil/README.md) is the same for the TC334.
 
 ![The window with LED_Blink_XCP](docs/window.png)
 
@@ -28,6 +28,8 @@ The picture stands upright, with the potentiometer, the buttons, LED1, LED2 and 
 | Potentiometer (AN0) | The slider above the picture. 4095 is 3.3 V |
 | CAN | Below the picture: all frames, or the signals of a DBC file |
 
+[docs/io.md](docs/io.md) lists all IO of the board, and **IO** in the toolbar shows it with the state of each pad.
+
 A click counts as at least 50 ms of virtual time, so that firmware with a filter for its button sees it.
 
 **Reset** in the toolbar loads the ELF file again. RESET on the board resets only the chip.
@@ -42,38 +44,9 @@ A click counts as at least 50 ms of virtual time, so that firmware with a filter
 
 They are built from [the examples for this kit](../examples/KIT_A2G_TC375_LITE/README.md). **Select ELF…** loads any other program, with the DBC and A2L files in its folder.
 
-## CAN, XCP and GDB
+## More
 
-The CAN bus of the board is joined to `vcan0` of the host, if it exists:
-
-```sh
-sudo modprobe vcan && sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
-candump vcan0
-```
-
-**Settings** or `[sim] can` selects another interface. A real one, such as `can0`, is only used if you name it. Frames then reach real devices.
-
-**XCP** opens xcp-client on the simulated bus. It needs no interface of the host.
-
-**GDB server** restarts the program with a server on port 1234 of this computer. The CPUs wait for commands once a debugger connects:
-
-```sh
-tricore-elf-gdb -ex 'target remote 127.0.0.1:1234' programs/Hello_World.elf
-```
-
-## Settings in a file
-
-[examples/full.toml](examples/full.toml) has every setting. The other files there take screenshots and videos, record signals as MDF4 and HDF5, and open two boards on one bus. Videos need `ffmpeg`.
-
-Signals for the plot and the recording are `LED1`, `LED2`, `LED3` (% of the time lit), `BUTTON1` and `POT`.
-
-## Limits
-
-- The [limits of tricore-rs](../README.md#limits) hold here too. A register without a model ends the simulation, and the line at the bottom names it.
-- LED3 stays dark during a reset. tricore-rs has no model of the reset output at ESR0.
-- LED5 and LED6 belong to the debugger chip of the kit, which has no model.
-- Serial output is not shown. `tricore-sim run` prints it.
-- Unlike `devkit-mpc5744p-sil` there is no Debugger pane, because it needs an LLDB for TriCore, and no connection to a simulation in another process.
+[aurix-sil](../aurix-sil/README.md) describes CAN, XCP, GDB, the settings files and the limits, which are the same for both boards. [examples/full.toml](examples/full.toml) has every setting.
 
 ## Origin of the picture
 
