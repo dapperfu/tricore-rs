@@ -147,7 +147,7 @@ impl View {
     /// Rationale: The input bar has both buttons too. `send_buttons` gives the board one state of
     /// both places.
     /// Requirements: None
-    /// Plans: 23@plans/20270101_142045_aurix-tc375-sil-gui.md
+    /// Plans: 21@plans/20270101_142045_aurix-tc375-sil-gui.md
     fn buttons(&mut self, ui: &mut egui::Ui, place: &Place) {
         for (i, (center, about)) in BUTTONS.iter().enumerate() {
             let area = place.square(*center, BUTTON_SIDE);
