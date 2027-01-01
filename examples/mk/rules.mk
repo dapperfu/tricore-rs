@@ -65,8 +65,11 @@ $(OUT)/$(1).elf: $$($(1).objects) $(OUT)/lib/$($(1).library)/libilld.a $$(call l
 	$(Q)$(CC) $(LDFLAGS) -T $$(call linker_script,$$($(1).device)) -Wl,-Map=$$(@:.elf=.map) \
 	    $$($(1).objects) -Wl,--whole-archive $(OUT)/lib/$($(1).library)/libilld.a \
 	    -Wl,--no-whole-archive $(LDLIBS) -o $$@
+$(if $($(1).a2l),$(OUT)/$(1).a2l: $(OUT)/$(1).elf $($(1).a2l) $(wildcard $(addsuffix /*.aml,$($(1).folders))) tools/a2l_addresses.py
+	$$(call say,A2L,$$@)
+	$(Q)$(NM) -S $$< | $(PYTHON) tools/a2l_addresses.py $($(1).a2l) > $$@.new && mv $$@.new $$@)
 .PHONY: $(1)
-$(1): $(OUT)/$(1).elf
+$(1): $(OUT)/$(1).elf $(if $($(1).a2l),$(OUT)/$(1).a2l)
 endef
 
 $(foreach c,$(CONFIGURATIONS),$(eval $(call library,$(c))))
