@@ -7,7 +7,8 @@
 #   make examples      build all ELF files
 #   make NAME          build one ELF file, such as BaseFramework_TC37A
 #   make check         check the description files. Needs no compiler for TriCore
-#   make test -j4      run the ELF files on tricore-sim, see scenarios/
+#   make test -j4      run the ELF files on tricore-sim, see scenarios/, and test
+#                      those with XCP over XCP
 #   make clean         remove target/examples
 #   make list          show the names of the examples
 #
@@ -55,7 +56,7 @@ all: illd examples check
 
 illd: $(DEVICES:%=$(OUT)/lib/%/libilld.a)
 
-examples: $(EXAMPLES:%=$(OUT)/%.elf)
+examples: $(EXAMPLES:%=$(OUT)/%.elf) $(foreach e,$(EXAMPLES),$(if $($(e).a2l),$(OUT)/$(e).a2l))
 
 # Folders joined with a colon, from a list with spaces.
 empty :=
@@ -67,10 +68,13 @@ check:
 
 # One target for each scenario, so that -j runs them at the same time.
 TESTS := $(patsubst scenarios/%.toml,test-%,$(sort $(wildcard scenarios/*.toml)))
-.PHONY: $(TESTS)
-test: $(TESTS)
+XCP_TESTS := $(foreach e,$(EXAMPLES),$(if $($(e).xcp_test),test-xcp-$(e)))
+.PHONY: $(TESTS) $(XCP_TESTS)
+test: $(TESTS) $(XCP_TESTS)
 $(TESTS): test-%: $(OUT)/%.elf
 	@$(TRICORE_SIM) test scenarios/$*.toml
+$(XCP_TESTS): test-xcp-%: $(OUT)/%.elf $(OUT)/%.a2l
+	@PYTHONPATH=tools $(PYTHON) -B $($*.xcp_test) $(TRICORE_SIM) $^
 
 list:
 	@printf '%s\n' $(EXAMPLES)
