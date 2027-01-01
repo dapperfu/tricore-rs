@@ -103,7 +103,9 @@ impl Board {
         };
         let config = status.config;
         let drivers = self.drivers(pad, status.net);
-        let inputs = definition.into_iter().flat_map(|d| d.inputs.iter());
+        let inputs = definition
+            .into_iter()
+            .flat_map(|d| d.inputs.iter().chain(&d.analog));
         let single = matches!(mode, PadMode::PushPull | PadMode::OpenDrain);
         Some(PadRow {
             pad: pad.to_owned(),
@@ -133,9 +135,12 @@ impl Board {
     fn function(&self, pad: &str, mode: PadMode, select: u8) -> String {
         let definition = self.device().pad(pad);
         if !mode.is_output() {
-            let analog = definition.and_then(|p| p.analog.first());
-            let analog = analog.filter(|_| mode == PadMode::Analog);
-            return analog.map_or_else(String::new, ToString::to_string);
+            let channels = definition.map_or(&[][..], |p| &p.analog);
+            // Most firmware uses the EVADC. The details show the other channels.
+            let evadc = channels.iter().find(|c| c.module == "EVADC");
+            let channel = evadc.or(channels.first());
+            let channel = channel.filter(|_| mode == PadMode::Analog);
+            return channel.map_or_else(String::new, ToString::to_string);
         }
         let signals: Vec<String> = match definition {
             // ESR0 and ESR1 have no port.
