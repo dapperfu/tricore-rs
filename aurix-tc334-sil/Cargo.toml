@@ -1,0 +1,18 @@
+[package]
+name = "aurix-tc334-sil"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Board view of the AURIX TC334 Lite Kit. Runs the firmware on the tricore-rs simulator."
+license-file.workspace = true
+publish.workspace = true
+# Has the version of every library, and the target folder.
+workspace = "../aurix-sil"
+
+[lints]
+workspace = true
+
+[dependencies]
+aurix-kit.workspace = true
+aurix-sil.workspace = true
+eframe.workspace = true

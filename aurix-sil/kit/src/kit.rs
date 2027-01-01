@@ -33,7 +33,7 @@ pub struct Kit {
 }
 
 /// Every kit, in the order of the lists. The first one is the default.
-pub const KITS: [&Kit; 1] = [&TC375];
+pub const KITS: [&Kit; 2] = [&TC375, &TC334];
 
 pub static TC375: Kit = Kit {
     id: "TC375",
@@ -51,6 +51,27 @@ pub static TC375: Kit = Kit {
     buttons: [vec2(1298.5, 59.5), vec2(1298.5, 144.5)],
     button_side: 65.0,
     pot: vec2(1311.0, 369.0),
+    pot_side: 60.0,
+};
+
+/// Requirements: None
+/// Plans: 38@plans/20270101_180222_tc334-lite-kit-sil.md
+pub static TC334: Kit = Kit {
+    id: "TC334",
+    title: "AURIX TC334 Lite Kit",
+    board: "KIT_A2G_TC334_LITE",
+    picture: include_bytes!("../assets/tc334.png"),
+    size: vec2(752.0, 1509.0),
+    start_rotation: 2,
+    leds: [
+        vec2(724.0, 1329.0),
+        vec2(724.0, 1290.0),
+        vec2(29.0, 1271.0),
+        vec2(145.0, 1210.0),
+    ],
+    buttons: [vec2(709.5, 1418.0), vec2(616.0, 1418.0)],
+    button_side: 70.0,
+    pot: vec2(366.0, 1435.0),
     pot_side: 60.0,
 };
 

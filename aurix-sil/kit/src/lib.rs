@@ -10,7 +10,7 @@ pub mod chip;
 mod kit;
 pub mod picture;
 
-pub use kit::{KITS, Kit, TC375};
+pub use kit::{KITS, Kit, TC334, TC375};
 
 #[cfg(test)]
 mod tests {

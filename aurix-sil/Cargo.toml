@@ -1,7 +1,7 @@
 # The window of the board programs. Each board has a small program of its own beside this folder,
 # and all are built into one target folder, so the libraries are built only once.
 [workspace]
-members = ["kit", "../aurix-tc375-sil"]
+members = ["kit", "../aurix-tc334-sil", "../aurix-tc375-sil"]
 resolver = "3"
 
 # Not part of the workspace above: the libraries for windows and HDF5 would slow down every

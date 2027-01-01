@@ -1,0 +1,7 @@
+# Two boards, each with its own window, on one CAN bus: vcan0 of the host.
+#   aurix-tc334-sil examples/two_boards.toml
+
+[sim]
+elf = ["../programs/Buttons_Pot_CAN.elf", "../programs/LED_Blink_XCP.elf"]
+can = "vcan0"
+gdb = 1234            # the second board gets 1235

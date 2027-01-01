@@ -472,6 +472,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "aurix-tc334-sil"
+version = "0.1.0"
+dependencies = [
+ "aurix-kit",
+ "aurix-sil",
+ "eframe",
+]
+
+[[package]]
 name = "aurix-tc375-sil"
 version = "0.1.0"
 dependencies = [

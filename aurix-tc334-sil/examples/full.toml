@@ -1,0 +1,50 @@
+# Every setting, with its default. Paths are relative to this file.
+# Run: aurix-tc334-sil examples/full.toml
+
+[sim]
+elf = "../programs/Hello_World.elf"  # or a list: one board per ELF
+can = "vcan0"         # an interface of SocketCAN, or "off"
+# gdb = 1234          # GDB server on 127.0.0.1; further boards get the next ports
+start = true          # start the simulation when the window opens
+speed = 1.0           # multiple of real time: 2.0 = twice as fast
+max = false           # as fast as the host allows (speed is ignored)
+# stop_at = 20.0      # stop at this virtual time, in seconds
+exit = false          # close once stop_at is reached and all captures are written
+# dbc = "board.dbc"   # for the CAN view; default: those beside the ELF
+
+[record]              # leave out to not record at start
+file = "out/run"      # each format adds its extension: out/run.mf4, out/run.h5
+formats = ["mf4", "h5"]
+calibrations = true   # XCP calibration reads and changes
+
+[calibration]
+# a2l = "board.a2l"   # default: the ELF with .a2l
+cmd_id = 0x7E0        # XCP on CAN: master -> board
+res_id = 0x7E1        #             board -> master
+
+[plot]
+show = true
+window = 1.0          # time scale: seconds of virtual time across the plot, up to 60
+# LED1, LED2, LED3 (% of the time lit), BUTTON1, POT (4095 = 3.3 V), and calibrations by name
+signals = [
+  { name = "POT",  axis = "L1" },
+  { name = "LED1", axis = "R1" },
+  { name = "LED2", axis = "R2" },
+]
+
+[panes]               # what is open at the start
+board = true          # the board with its plot
+xcp = false           # xcp-client, on the simulated CAN bus
+
+# Images: [image] for one, [[image]] for several. time (s) or step (1 ms quanta).
+[[image]]
+file = "out/t10.png"
+time = 10.0
+
+# Videos: .webm (VP9) or .mp4 (H.264).
+[[video]]
+file = "out/t5-10.webm"
+start = 5.0
+stop = 10.0
+fps = 30
+scaled = true         # frames on virtual time: plays at 1x whatever the run speed
