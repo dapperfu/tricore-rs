@@ -30,7 +30,7 @@ Adds `docs/style.css` in the colors of Infineon, and `benchmarks/`, which measur
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] Style sheet `docs/style.css`, used by `docs/index.html`
+- [x] Style sheet `docs/style.css`, used by `docs/index.html`
 - [ ] Programs for the benchmarks in `benchmarks/`
 - [ ] Measurement of the library: speed, single steps and reads of a pad
 - [ ] `benchmarks/run.py`, which measures both and writes the results and the page
