@@ -70,6 +70,10 @@ impl SpiEndpoint {
     pub fn loaded(&self) -> bool {
         self.answer.is_some()
     }
+    /// The level of the clock input.
+    pub fn level(&self) -> bool {
+        self.clock
+    }
     /// Bits of the unfinished word.
     pub fn partial(&self) -> u8 {
         self.latched
