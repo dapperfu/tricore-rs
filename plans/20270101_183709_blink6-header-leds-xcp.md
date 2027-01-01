@@ -39,4 +39,4 @@ One program for both Lite Kits blinks six LEDs at X2.28 to X2.38. An XCP master 
 - [x] Blink6 is a program of both board windows
 - [x] Blink6 is a program of the web page, and the page is built again
 - [x] READMEs and the start page
-- [ ] Build with make and CMake, and run all tests
+- [x] Build with make and CMake, and run all tests
