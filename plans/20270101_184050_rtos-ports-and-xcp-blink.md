@@ -40,7 +40,7 @@ Each of the three systems in `third-party` gets a port for the TC3xx, and the sa
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] `ports/common`: contexts, entries and tick
+- [x] `ports/common`: contexts, entries and tick
 - [ ] `ports/FreeRTOS`
 - [ ] `ports/ChibiOS`
 - [ ] `ports/trampolineos` with the templates for goil
