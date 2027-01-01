@@ -2,8 +2,11 @@
 //!
 //! FS (31) tells whether the last FPU instruction raised anything. FI, FV, FZ, FU and FX
 //! (30 to 26) are sticky. The positions of the exception bits agree with the captured bits of
-//! FPU_TRAP_CON in `Ifx*Cpu_regdef.h` of iLLD. FS, the sticky rule, the position of RM and its
-//! encoding have no local source (architecture manual not available locally).
+//! FPU_TRAP_CON in `Ifx*Cpu_regdef.h` of iLLD.
+//!
+//! Reference: TC1.6.2 architecture manual volume 2, the flag tables of chapter 3.2 for FS and the
+//! sticky rule, page 3-426 for UPDFL and the position of RM with 01 as up, page 3-408 for 11 as
+//! toward zero. 00 as nearest and 10 as down are not in this volume.
 
 use tricore_base::Psw;
 
