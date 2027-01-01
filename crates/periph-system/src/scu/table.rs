@@ -47,7 +47,8 @@ const COMMON: &[Reg] = &[
     rw("ESRCFG0", ESRCFG0, 0, 0x180, Endinit, Sys),
     rw("ESRCFG1", ESRCFG0 + 4, 0, 0x180, Endinit, Sys),
     rw("ESROCFG", 0x078, 0, 0, Endinit, Sys),
-    rw("SYSCON", SYSCON, 0, 0x101, Any, Sys),
+    // RAMINTM and SETLUDIS have no model.
+    rw("SYSCON", SYSCON, 0, 0x101, Any, Sys).traps(0x1C),
     rw("PDR", 0x09C, 0, 0xFF, Endinit, Sys),
     rw("IOCR", IOCR, 0x0000_20E0, 0xF0F0, Any, Sys),
     rw("OUT", OUT, 0, 0x3, Any, Sys),
