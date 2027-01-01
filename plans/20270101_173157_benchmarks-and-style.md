@@ -36,4 +36,4 @@ Adds `docs/style.css` in the colors of Infineon, and `benchmarks/`, which measur
 - [x] `benchmarks/run.py`, which measures both and writes the results and the page
 - [x] Results and `docs/benchmarks.html`
 - [x] Links from the start page and the README
-- [ ] Check the pages in a browser
+- [x] Check the pages in a browser
