@@ -370,13 +370,44 @@ impl PadBank {
         if self.signals.insert(signal, drive) == Some(drive) {
             return Ok(out);
         }
-        for pad in self.signal_pads.get(&signal).cloned().unwrap_or_default() {
+        /*
+         * Purpose: Update only the pads and inputs that select the signal.
+         * Requirements: None
+         * Plans: 34@plans/20270101_161436_faster-pins-and-wires.md
+         */
+        let pads = self.signal_pads.get(&signal).into_iter().flatten().copied();
+        let on = |p: &PadId| self.pads[p.index()].source() == Some(signal);
+        debug_assert!(
+            pads.clone()
+                .filter(|p| !on(p))
+                .all(|p| self.settled(now, p))
+        );
+        let pads: Vec<PadId> = pads.filter(on).collect();
+        for pad in pads {
             self.refresh(now, pad, &mut out)?;
         }
-        for input in self.signal_inputs.get(&signal).cloned().unwrap_or_default() {
+        let inputs = self.signal_inputs.get(&signal).into_iter().flatten();
+        let on = |id: &&InputId| {
+            let i = &self.inputs[id.index()];
+            i.def.sources.get(&i.config.select) == Some(&InputSource::Signal(signal))
+        };
+        let inputs: Vec<InputId> = inputs.filter(on).copied().collect();
+        for input in inputs {
             self.route(input, &mut out);
         }
         Ok(out)
+    }
+
+    /// Whether an update of the pad would change nothing.
+    fn settled(&self, now: SimTime, id: PadId) -> bool {
+        let mut pad = self.pads[id.index()].clone();
+        let signal = self.source_drive(&pad);
+        let other = self.partners.get(&id).map(|p| self.pads[p.index()].seen);
+        let mut delta = PadDelta::default();
+        let done = pad
+            .update_output(now, signal, self.safe_mode, self.delays, &mut delta)
+            .and_then(|()| pad.update_input(now, other, self.delays, &mut delta));
+        done.is_ok() && delta == PadDelta::default()
     }
 
     /// Turns off the drivers of all pads without `safe_mode_output`, or restores them.
@@ -396,8 +427,20 @@ impl PadBank {
         pad: PadId,
         state: NetState,
     ) -> Result<Vec<PadEvent>, PadError> {
-        self.pad(pad)?;
         let mut out = Vec::new();
+        self.show(now, pad, state, &mut out)?;
+        Ok(out)
+    }
+
+    /// Like [`PadBank::net_changed`], into a list of the caller.
+    pub(crate) fn show(
+        &mut self,
+        now: SimTime,
+        pad: PadId,
+        state: NetState,
+        out: &mut Vec<PadEvent>,
+    ) -> Result<(), PadError> {
+        self.pad(pad)?;
         self.pads[pad.index()].seen = state;
         let partner = self.partners.get(&pad).copied().filter(|p| {
             let lvds = self.pads[p.index()].config.lvds;
@@ -406,9 +449,9 @@ impl PadBank {
         for id in std::iter::once(pad).chain(partner) {
             let mut delta = PadDelta::default();
             self.update_input(now, id, &mut delta)?;
-            self.publish(id, delta, &mut out);
+            self.publish(id, delta, out);
         }
-        Ok(out)
+        Ok(())
     }
 
     /// Continues a delayed change after [`PadEvent::Wake`].
@@ -436,10 +479,8 @@ impl PadBank {
     }
 
     fn source_drive(&self, pad: &Pad) -> Drive {
-        pad.def
-            .sources
-            .get(&pad.config.select)
-            .and_then(|s| self.signals.get(&s.signal))
+        pad.source()
+            .and_then(|s| self.signals.get(&s))
             .copied()
             .unwrap_or_default()
     }
@@ -484,7 +525,9 @@ impl PadBank {
                 pad,
                 level: p.level,
             });
-            for input in self.pad_inputs.get(&pad).cloned().unwrap_or_default() {
+            // All of them: during a reset, an input can have a new selection and the old level.
+            let inputs = self.pad_inputs.get(&pad).into_iter().flatten().copied();
+            for input in inputs.collect::<Vec<_>>() {
                 self.route(input, out);
             }
         }

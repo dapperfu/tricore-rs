@@ -1,4 +1,4 @@
-use crate::config::{DriverMode, Lvds, PadConfig, PadDef, Pull, UnresolvedPolicy};
+use crate::config::{DriverMode, Lvds, PadConfig, PadDef, Pull, SignalId, UnresolvedPolicy};
 use serde::{Deserialize, Serialize};
 use sim_kernel::{SimTime, TimeOverflow};
 use sim_nets::{Drive, Level, Logic, NetState, NetValue, Strength};
@@ -24,7 +24,7 @@ impl<T: Copy> Line<T> {
 }
 
 /// What changed in a pad.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct PadDelta {
     pub drive: bool,
     pub level: bool,
@@ -75,6 +75,11 @@ impl Pad {
             sensing: Line::new(),
             level,
         }
+    }
+
+    /// The signal behind the output multiplexer.
+    pub fn source(&self) -> Option<SignalId> {
+        self.def.sources.get(&self.config.select).map(|s| s.signal)
     }
 
     /// The select value has no source.

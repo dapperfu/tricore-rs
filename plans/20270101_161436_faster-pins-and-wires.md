@@ -31,7 +31,7 @@ A level change goes from a module through the pads and nets to the parts of the 
 
 - [x] Save and commit this plan
 - [x] Resolve a drive change in the net graph without maps and sets
-- [ ] Update only pads that select a changed signal, and pass net changes to pads without sets, with a test of random changes
+- [x] Update only pads that select a changed signal, and pass net changes to pads without sets, with a test of random changes
 - [ ] Reuse the list of effects of a model call
 - [ ] Reuse the list of notices, and search the timer table once
 - [ ] Look up a changed net once on the board

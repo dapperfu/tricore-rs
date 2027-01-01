@@ -7,7 +7,7 @@ use sim_kernel::SimTime;
 use sim_nets::{
     Change, Drive, EndpointId, Fault, FaultId, NetGraph, NetId, NetState, Report, Update,
 };
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 /// The pads of one device in a [`Fabric`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -219,7 +219,7 @@ impl Fabric {
             reports: Vec::new(),
             pads: Vec::new(),
         };
-        self.deliver(update, BTreeSet::new(), &mut out)?;
+        self.deliver(update, Vec::with_capacity(8), &mut out)?;
         Ok(out)
     }
 
@@ -227,12 +227,15 @@ impl Fabric {
     fn deliver(
         &mut self,
         update: Update,
-        mut pins: BTreeSet<EndpointId>,
+        mut pins: Vec<EndpointId>,
         out: &mut FabricUpdate,
     ) -> Result<(), PadError> {
         for c in &update.changes {
             pins.extend(self.nets.observers(c.node));
         }
+        pins.sort_unstable();
+        pins.dedup();
+        let mut events = Vec::new();
         for pin in pins {
             let Some(&(bank, pad)) = self.owners.get(&pin) else {
                 continue;
@@ -240,8 +243,8 @@ impl Fabric {
             let state = self.nets.endpoint_state(pin).unwrap_or(NetState::FLOATING);
             let owner = &mut self.banks[bank.index()].pads;
             // An input change never changes a drive, so one pass settles everything.
-            let events = owner.net_changed(update.time, pad, state)?;
-            out.pads.extend(events.into_iter().map(|e| (bank, e)));
+            owner.show(update.time, pad, state, &mut events)?;
+            out.pads.extend(events.drain(..).map(|e| (bank, e)));
         }
         out.changes.extend(update.changes);
         out.reports.extend(update.reports);
