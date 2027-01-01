@@ -83,7 +83,7 @@ fn run_shows_text_frames_and_traps() {
     let bus = [
         "--unplug=USB_UART",
         "--transceiver=P14.0,P14.1",
-        "--can=500k,silent",
+        "--can-rate=500k,silent",
     ];
     let can = elf("can_pads");
     let args = [&["run", &can, "--time=3ms"][..], &bus].concat();

@@ -29,7 +29,7 @@ pub struct Scenario {
     /// Pairs of `TXD` and `RXD` pads.
     #[serde(default)]
     pub transceivers: Vec<(String, String)>,
-    /// As the option `--can`.
+    /// As the option `--can-rate`, for the network of the board.
     pub can: Option<String>,
     #[serde(default)]
     pub unplug: Vec<String>,
@@ -79,7 +79,7 @@ impl Step {
             all.extend(pair.map(|(a, b)| Action::Wire(a, b, closed)));
         }
         if let Some(frame) = &self.can {
-            all.push(Action::Can(parse_frame(frame)?));
+            all.push(Action::Can(None, parse_frame(frame)?));
         }
         match (&self.set, self.to) {
             (Some(pad), Some(to)) => all.push(Action::Set(pad.clone(), to)),

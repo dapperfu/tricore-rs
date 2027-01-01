@@ -119,7 +119,8 @@ pub enum Action {
     /// Joins two pads with a wire, or removes the wire.
     Wire(String, String, bool),
     Uart(Vec<u8>),
-    Can(CanFrame),
+    /// A frame of the outside node on a CAN network, or on the default one.
+    Can(Option<String>, CanFrame),
     /// Power-on reset.
     Reset,
 }

@@ -2,7 +2,8 @@
 //! The expected values are those of crates/tricore-firmware/README.md.
 
 use sim_board::{
-    Action, Board, BoardOptions, CanEntry, LedState, Level, PadMode, Stimulus, parse_frame,
+    Action, Board, BoardOptions, CAN_NETWORK, CanEntry, CanNode, CanPads, LedState, Level, PadMode,
+    Stimulus, parse_frame,
 };
 use sim_kernel::SimTime;
 use sim_mcu::{Boot, Observer, Silent, Stop};
@@ -199,7 +200,11 @@ fn the_potentiometer_selects_the_leds() {
 fn two_nodes() -> BoardOptions {
     BoardOptions {
         unplugged: vec!["USB_UART".into()],
-        transceivers: vec![("P14.0".into(), "P14.1".into())],
+        transceivers: vec![CanPads {
+            network: CAN_NETWORK.into(),
+            txd: "P14.0".into(),
+            rxd: "P14.1".into(),
+        }],
         ..BoardOptions::default()
     }
 }
@@ -207,7 +212,13 @@ fn two_nodes() -> BoardOptions {
 #[test]
 fn can_nodes_meet_on_the_bus() {
     let mut b = bench_with(images::CAN_PADS, two_nodes());
-    b.board.join_can(500_000, None, true).unwrap();
+    let node = CanNode {
+        bit_rate: 500_000,
+        data_rate: None,
+        silent: true,
+        crowd: false,
+    };
+    b.board.join_can(None, node).unwrap();
     for pad in ["P20.8", "P14.0"] {
         b.board.watch(pad).unwrap();
     }

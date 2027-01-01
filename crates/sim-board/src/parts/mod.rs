@@ -4,7 +4,7 @@ mod can;
 mod serial;
 mod spi;
 
-pub use can::{CanBus, CanEntry};
+pub use can::{CanBus, CanEntry, CanNode};
 pub use serial::{Received, Terminal};
 pub use spi::SpiDevice;
 

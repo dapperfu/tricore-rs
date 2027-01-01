@@ -2,11 +2,10 @@
 
 use crate::action::{Action, PadFault, Stimulus};
 use crate::names;
-use crate::parts::{AnyPart, CanBus, SpiDevice, Terminal, digital};
+use crate::parts::{AnyPart, CanBus, CanNode, SpiDevice, Terminal, digital};
 use crate::quantity;
 use crate::state::{Listener, Pin, Slot, State, Tap};
 use crate::wave::{Trace, Wave};
-use periph_can::ParticipantConfig;
 use periph_serial::wire::SpiFormat;
 use sim_definition::{Device, Net};
 use sim_kernel::{Rate, SimTime};
@@ -19,7 +18,6 @@ use std::collections::BTreeMap;
 /// How often parts may answer each other at one instant.
 const MAX_ROUNDS: u32 = 1000;
 /// Clock of the CAN node of the user. Every usual bit rate divides it.
-const CAN_CLOCK: u32 = 80_000_000;
 /// The usual supply of a bare device.
 const VEXT: i64 = 3_300_000;
 
@@ -36,8 +34,8 @@ pub struct BoardOptions {
     pub baud: u64,
     /// Terminals in addition to those of the board: `TX` pad and `RX` pad of the chip.
     pub terminals: Vec<(String, String)>,
-    /// Transceivers in addition to those of the board: `TXD` pad and `RXD` pad of the chip.
-    pub transceivers: Vec<(String, String)>,
+    /// Transceivers in addition to those of the board.
+    pub transceivers: Vec<CanPads>,
     /// Parts of the board to leave out.
     pub unplugged: Vec<String>,
     /// Changes that a recording can hold.
@@ -60,6 +58,18 @@ impl Default for BoardOptions {
         }
     }
 }
+
+/// A transceiver between two pads of the chip and a CAN bus.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CanPads {
+    /// Name of the bus. Transceivers with the same name share one.
+    pub network: String,
+    pub txd: String,
+    pub rxd: String,
+}
+
+/// The bus of a transceiver without another name. The boards use it too.
+pub const CAN_NETWORK: &str = "CAN";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LedState {
@@ -171,7 +181,7 @@ impl Board {
     fn place_parts(&mut self, options: &BoardOptions) -> Result<(), String> {
         let baud = Rate::hz(options.baud).ok_or("the baud rate is 0")?;
         let mut terminals = Vec::new();
-        let mut transceivers = Vec::new();
+        let mut networks: BTreeMap<String, Vec<(String, String, Option<String>)>> = BTreeMap::new();
         if let Some(board) = self.definition {
             let parts = board.component.iter().map(|c| &c.name);
             let parts: Vec<_> = parts
@@ -189,7 +199,8 @@ impl Board {
                 match (c.kind.as_str(), pad("TX"), pad("RX")) {
                     ("uart", Some(tx), Some(rx)) => terminals.push((c.name.clone(), tx, rx)),
                     ("can", Some(tx), Some(rx)) => {
-                        transceivers.push((tx, rx, c.control.get("STB").cloned()));
+                        let pads = (tx, rx, c.control.get("STB").cloned());
+                        networks.entry(c.name.clone()).or_default().push(pads);
                     }
                     _ => {}
                 }
@@ -213,15 +224,16 @@ impl Board {
             let pads = (self.resolve(tx)?, self.resolve(rx)?);
             terminals.push((format!("terminal {n}"), pads.0, pads.1));
         }
-        for (tx, rx) in &options.transceivers {
-            transceivers.push((self.resolve(tx)?, self.resolve(rx)?, None));
+        for t in &options.transceivers {
+            let pads = (self.resolve(&t.txd)?, self.resolve(&t.rxd)?, None);
+            networks.entry(t.network.clone()).or_default().push(pads);
         }
         for (name, tx, rx) in terminals {
             let part = AnyPart::Terminal(Box::new(Terminal::new(baud)));
             let pins = [(Terminal::FROM_CHIP, tx), (Terminal::TO_CHIP, rx)];
             self.place(&name, part, &pins)?;
         }
-        if !transceivers.is_empty() {
+        for (network, transceivers) in networks {
             let standby: Vec<bool> = transceivers.iter().map(|t| t.2.is_some()).collect();
             let mut pins = Vec::new();
             for (n, (tx, rx, standby)) in transceivers.into_iter().enumerate() {
@@ -231,7 +243,7 @@ impl Board {
                 pins.extend(standby.map(|pad| (first + CanBus::STANDBY, pad)));
             }
             let bus = Box::new(CanBus::new(&standby));
-            self.place("CAN", AnyPart::Can(bus), &pins)?;
+            self.place(&network, AnyPart::Can(bus), &pins)?;
         }
         Ok(())
     }
@@ -497,10 +509,11 @@ impl Board {
             Action::Uart(_) if self.terminal().is_none() => {
                 return Err("no terminal is connected".to_owned());
             }
-            Action::Can(_) if self.can().is_none() => {
-                return Err("no CAN bus is connected".to_owned());
+            Action::Can(network, frame) => {
+                let bus = self.can_mut(network.as_deref())?;
+                bus.accepts(frame)?;
             }
-            Action::Uart(_) | Action::Can(_) | Action::Reset => {}
+            Action::Uart(_) | Action::Reset => {}
         }
         let n = self.state.schedule.partition_point(|s| s.0 <= at);
         self.state.schedule.insert(n, (at, action));
@@ -522,12 +535,7 @@ impl Board {
                 let terminal = self.terminal_mut().ok_or("no terminal is connected")?;
                 terminal.send(now, bytes);
             }
-            Action::Can(frame) => {
-                let bus = self.can_mut().ok_or("no CAN bus is connected")?;
-                if !bus.send(now, *frame) {
-                    return Err("the user has no node on the CAN bus".to_owned());
-                }
-            }
+            Action::Can(network, frame) => self.can_mut(network.as_deref())?.send(now, *frame)?,
             Action::Reset => self.reset()?,
         }
         Ok(())
@@ -671,40 +679,52 @@ impl Board {
             _ => None,
         })
     }
-    pub fn can(&self) -> Option<&CanBus> {
-        self.state.slots.iter().find_map(|s| match &s.part {
-            AnyPart::Can(bus) => Some(bus.as_ref()),
+    fn buses(&self) -> impl Iterator<Item = (&str, &CanBus)> {
+        self.state.slots.iter().filter_map(|s| match &s.part {
+            AnyPart::Can(bus) => Some((s.name.as_str(), bus.as_ref())),
             _ => None,
         })
     }
-    fn can_mut(&mut self) -> Option<&mut CanBus> {
-        self.state.slots.iter_mut().find_map(|s| match &mut s.part {
-            AnyPart::Can(bus) => Some(bus.as_mut()),
+    /// The names of all CAN buses.
+    pub fn can_networks(&self) -> Vec<&str> {
+        self.buses().map(|(name, _)| name).collect()
+    }
+    /// A CAN bus by its name.
+    pub fn can_network(&self, name: &str) -> Option<&CanBus> {
+        self.buses().find(|(n, _)| *n == name).map(|(_, bus)| bus)
+    }
+    /// The network that is meant when none is named: `CAN`, or the first one without it.
+    pub fn default_network(&self) -> Option<&str> {
+        let names = self.can_networks();
+        let usual = names.iter().find(|n| **n == CAN_NETWORK);
+        usual.or(names.first()).copied()
+    }
+    /// The bus of the default network.
+    pub fn can(&self) -> Option<&CanBus> {
+        self.can_network(self.default_network()?)
+    }
+    /// A bus by its name, or that of the default network.
+    fn can_mut(&mut self, name: Option<&str>) -> Result<&mut CanBus, String> {
+        let name = name.or(self.default_network()).map(str::to_owned);
+        let known = self.can_networks().join(", ");
+        let found = self.state.slots.iter_mut().find_map(|s| match &mut s.part {
+            AnyPart::Can(bus) if name.as_ref() == Some(&s.name) => Some(bus.as_mut()),
             _ => None,
+        });
+        found.ok_or_else(|| match name {
+            Some(name) if !known.is_empty() => {
+                format!("no CAN network `{name}`; known: {known}")
+            }
+            _ => "no CAN bus is connected".to_owned(),
         })
     }
 
-    /// Puts a CAN node of the user on the bus. It acknowledges frames unless it is `silent`.
-    pub fn join_can(
-        &mut self,
-        bit_rate: u32,
-        data_rate: Option<u32>,
-        silent: bool,
-    ) -> Result<(), String> {
+    /// Puts a node for the outside on a network, or on the default one. It acknowledges frames unless it
+    /// is silent.
+    pub fn join_can(&mut self, network: Option<&str>, node: CanNode) -> Result<(), String> {
         let now = self.now();
-        let bus = self.can_mut().ok_or("no CAN bus is connected")?;
-        let config = ParticipantConfig {
-            clock_hz: CAN_CLOCK,
-            bit_rate,
-            data_rate,
-            sample_percent: 80,
-            silent,
-        };
-        if bus.join(now, config) {
-            Ok(())
-        } else {
-            Err(format!("no CAN bit timing for {bit_rate} bit/s"))
-        }
+        let joined = self.can_mut(network)?.join(now, node);
+        joined.map_err(|e| format!("the CAN network {e}"))
     }
 
     /// Connects an SPI device. Pads in the order select, clock, data to and from the device.

@@ -5,9 +5,9 @@ use crate::exit::{Exit, Failure, Outcome, Result, usage};
 use crate::report::{Quiet, Recorder, led_text};
 use crate::run::measure;
 use crate::scenario::{Expect, Scenario};
-use crate::session::{Session, can_rates};
+use crate::session::{Session, can_node};
 use sim_board::quantity::{self, hertz};
-use sim_board::{Action, BoardOptions, CanEntry, Level, frame_text};
+use sim_board::{Action, BoardOptions, CAN_NETWORK, CanEntry, CanPads, Level, frame_text};
 use sim_kernel::SimTime;
 use sim_mcu::Stop;
 use std::fmt::Write;
@@ -125,7 +125,15 @@ fn prepare(scenario: &Scenario, path: &Path) -> Result<Session> {
         allow_unsupported: scenario.allow_unsupported,
         baud: scenario.baud.unwrap_or(BoardOptions::default().baud),
         terminals: scenario.terminals.clone(),
-        transceivers: scenario.transceivers.clone(),
+        transceivers: scenario
+            .transceivers
+            .iter()
+            .map(|(txd, rxd)| CanPads {
+                network: CAN_NETWORK.to_owned(),
+                txd: txd.clone(),
+                rxd: rxd.clone(),
+            })
+            .collect(),
         unplugged: scenario.unplug.clone(),
         ..BoardOptions::default()
     };
@@ -137,9 +145,9 @@ fn prepare(scenario: &Scenario, path: &Path) -> Result<Session> {
         &folder.join(&scenario.firmware),
     )?;
     if let Some(text) = &scenario.can {
-        let (rate, data, silent) =
-            can_rates(text).ok_or_else(|| usage(format!("can: `{text}` is no bit rate")))?;
-        session.board.join_can(rate, data, silent).map_err(usage)?;
+        let node = can_node(text);
+        let node = node.ok_or_else(|| usage(format!("can: `{text}` is no bit rate")))?;
+        session.board.join_can(None, node).map_err(usage)?;
     }
     for (a, b) in &scenario.wires {
         let wire = Action::Wire(a.clone(), b.clone(), true);

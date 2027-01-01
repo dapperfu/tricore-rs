@@ -5,7 +5,7 @@ use crate::exit::{Exit, Failure, Result, load, simulation, usage};
 use crate::firmware;
 use crate::report::{Recorder, Sink};
 use sim_board::quantity::{parse_hertz, parse_time, parse_volts};
-use sim_board::{Action, Board, BoardOptions, parse_frame};
+use sim_board::{Action, Board, BoardOptions, CAN_NETWORK, CanNode, CanPads, parse_frame};
 use sim_kernel::SimTime;
 use sim_mcu::{Boot, Stop};
 use std::path::Path;
@@ -58,13 +58,13 @@ pub const OUTSIDE: &[Opt] = &[
     ),
     many(
         "transceiver",
-        "TXD,RXD",
-        "Connect these pads to the CAN bus.",
+        "[NET=]TXD,RXD",
+        "Connect these pads to a CAN network. Default: CAN, that of the board.",
     ),
-    opt(
-        "can",
-        "RATE[/FDRATE][,silent]",
-        "Join the CAN bus as a node, which acknowledges frames.",
+    many(
+        "can-rate",
+        "[NET=]RATE[/FDRATE][,silent]",
+        "Join a CAN network as a node, which acknowledges frames unless it is silent.",
     ),
     many(
         "unplug",
@@ -99,8 +99,8 @@ pub const STIMULI: &[Opt] = &[
     ),
     many(
         "can-send",
-        "ID#DATA@T",
-        "Send a CAN frame, in the notation of cansend. Needs --can.",
+        "[NET=]ID#DATA@T",
+        "Send a CAN frame, in the notation of cansend. Needs --can-rate.",
     ),
 ];
 
@@ -129,6 +129,14 @@ fn timed<'a>(name: &str, text: &'a str, default: SimTime) -> Result<(&'a str, Si
             let at = at.ok_or_else(|| wrong(name, text, "a time such as 250ms after @"))?;
             Ok((what, at))
         }
+    }
+}
+
+/// Splits `NETWORK=WHAT`.
+fn network(text: &str) -> (Option<&str>, &str) {
+    match text.split_once('=') {
+        Some((network, what)) => (Some(network), what),
+        None => (None, text),
     }
 }
 
@@ -183,12 +191,13 @@ fn actions(args: &Args) -> Result<Vec<(SimTime, Action)>> {
         out.push((at, Action::Uart(bytes)));
     }
     for text in args.all("can-send") {
-        let (frame, at) = timed("can-send", text, SimTime::ZERO)?;
+        let (what, at) = timed("can-send", text, SimTime::ZERO)?;
+        let (network, frame) = network(what);
         let frame = parse_frame(frame).map_err(|e| usage(format!("--can-send {e}")))?;
-        out.push((at, Action::Can(frame)));
+        out.push((at, Action::Can(network.map(str::to_owned), frame)));
     }
-    if args.flag("can-send") && !args.flag("can") {
-        return Err(usage("--can-send needs --can with the bit rate"));
+    if args.flag("can-send") && !args.flag("can-rate") {
+        return Err(usage("--can-send needs --can-rate with the bit rate"));
     }
     Ok(out)
 }
@@ -218,16 +227,22 @@ pub fn unescape(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Bit rate, CAN FD data rate and silence, from `500k`, `500k/2M` or `500k,silent`.
-pub fn can_rates(text: &str) -> Option<(u32, Option<u32>, bool)> {
+/// A node from `500k`, `500k/2M` or `500k,silent`.
+pub fn can_node(text: &str) -> Option<CanNode> {
     let (rates, silent) = match text.strip_suffix(",silent") {
         Some(rates) => (rates, true),
         None => (text, false),
     };
     let hertz = |t: &str| u32::try_from(parse_hertz(t)?).ok();
-    Some(match rates.split_once('/') {
-        Some((rate, data)) => (hertz(rate)?, Some(hertz(data)?), silent),
-        None => (hertz(rates)?, None, silent),
+    let (bit_rate, data_rate) = match rates.split_once('/') {
+        Some((rate, data)) => (hertz(rate)?, Some(hertz(data)?)),
+        None => (hertz(rates)?, None),
+    };
+    Some(CanNode {
+        bit_rate,
+        data_rate,
+        silent,
+        crowd: false,
     })
 }
 
@@ -240,6 +255,15 @@ impl Session {
             let pairs = args.all(name).map(|t| pair(name, t));
             pairs.collect::<Result<Vec<_>>>()
         };
+        let transceivers = args.all("transceiver").map(|text| {
+            let (network, pads) = network(text);
+            let (txd, rxd) = pair("transceiver", pads)?;
+            Ok(CanPads {
+                network: network.unwrap_or(CAN_NETWORK).to_owned(),
+                txd,
+                rxd,
+            })
+        });
         let options = BoardOptions {
             allow_unsupported: args.flag("allow-unsupported"),
             pad_delays: args.flag("pad-delays"),
@@ -249,7 +273,7 @@ impl Session {
                 .read("baud", "a bit rate", parse_hertz)?
                 .unwrap_or(BoardOptions::default().baud),
             terminals: pairs("uart")?,
-            transceivers: pairs("transceiver")?,
+            transceivers: transceivers.collect::<Result<_>>()?,
             unplugged: args.all("unplug").map(str::to_owned).collect(),
             ..BoardOptions::default()
         };
@@ -260,11 +284,12 @@ impl Session {
         };
         let mut session =
             Self::build(args.get("board"), args.get("device"), options, header, path)?;
-        if let Some(text) = args.get("can") {
-            let rates = can_rates(text);
-            let (rate, data, silent) = rates.ok_or_else(|| wrong("can", text, "a bit rate"))?;
-            let joined = session.board.join_can(rate, data, silent);
-            joined.map_err(|e| usage(format!("--can {text}: {e}")))?;
+        for text in args.all("can-rate") {
+            let (network, rate) = network(text);
+            let node = can_node(rate);
+            let node = node.ok_or_else(|| wrong("can-rate", text, "a bit rate such as 500k"))?;
+            let joined = session.board.join_can(network, node);
+            joined.map_err(|e| usage(format!("--can-rate {text}: {e}")))?;
         }
         for text in args.all("wire") {
             let (a, b) = pair("wire", text)?;
@@ -435,11 +460,17 @@ mod tests {
 
     #[test]
     fn can_rates_have_a_notation() {
-        assert_eq!(can_rates("500k"), Some((500_000, None, false)));
+        let node = |data_rate, silent| CanNode {
+            bit_rate: 500_000,
+            data_rate,
+            silent,
+            crowd: false,
+        };
+        assert_eq!(can_node("500k"), Some(node(None, false)));
         assert_eq!(
-            can_rates("500k/2M,silent"),
-            Some((500_000, Some(2_000_000), true))
+            can_node("500k/2M,silent"),
+            Some(node(Some(2_000_000), true))
         );
-        assert_eq!(can_rates("fast"), None);
+        assert_eq!(can_node("fast"), None);
     }
 }

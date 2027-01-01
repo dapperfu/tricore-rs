@@ -55,7 +55,8 @@ enum Event {
         pc: u32,
     },
     Uart(Vec<u8>),
-    Can(CanEntry),
+    /// With the name of the network if there are several.
+    Can(Option<String>, CanEntry),
 }
 
 struct Watch {
@@ -101,7 +102,8 @@ pub struct Recorder {
     pub resets: Vec<(SimTime, String)>,
     text: Option<(SimTime, Vec<u8>)>,
     characters: usize,
-    frames: usize,
+    /// Entries taken from the log of each CAN network.
+    frames: BTreeMap<String, u64>,
     closed: bool,
 }
 
@@ -124,7 +126,7 @@ impl Recorder {
             resets: Vec::new(),
             text: None,
             characters: 0,
-            frames: 0,
+            frames: BTreeMap::new(),
             closed: false,
         };
         let leds = board.leds();
@@ -185,10 +187,17 @@ impl Recorder {
                 self.flush_text();
             }
         }
-        if let Some(bus) = board.can() {
-            for (time, entry) in bus.log().iter().skip(self.frames) {
-                self.events.push((*time, Event::Can(entry.clone())));
-                self.frames += 1;
+        let networks = board.can_networks();
+        for &name in &networks {
+            let Some(bus) = board.can_network(name) else {
+                continue;
+            };
+            let taken = self.frames.entry(name.to_owned()).or_default();
+            let (entries, _, next) = bus.since(*taken);
+            *taken = next;
+            for (time, entry) in entries {
+                let label = (networks.len() > 1).then(|| name.to_owned());
+                self.events.push((*time, Event::Can(label, entry.clone())));
             }
         }
     }
@@ -248,7 +257,8 @@ impl Recorder {
                 format!("CPU{core}    {pc:08X}  {text}{symbol}")
             }
             Event::Uart(text) => format!("uart    \"{}\"", text.escape_ascii()),
-            Event::Can(entry) => format!("can     {}", can_text(entry)),
+            Event::Can(None, entry) => format!("can     {}", can_text(entry)),
+            Event::Can(Some(network), entry) => format!("can     {network} {}", can_text(entry)),
         })
     }
 }

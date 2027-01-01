@@ -1,13 +1,18 @@
 //! Parts on the pads of a chip that is held in reset, so that only the test drives them.
 
+use periph_can::CanError;
 use periph_serial::wire::SpiFormat;
-use sim_board::{Action, Board, BoardOptions, LedState, Level, Stimulus};
+use sim_board::{
+    Action, Board, BoardOptions, CanEntry, CanNode, CanPads, LedState, Level, Stimulus, parse_frame,
+};
 use sim_kernel::SimTime;
-use sim_mcu::Silent;
+use sim_mcu::{Boot, Silent, Stop};
 
 const US: u64 = 1_000_000;
 
-fn held(options: BoardOptions) -> Board {
+fn held(mut options: BoardOptions) -> Board {
+    // There is no program, and none runs.
+    options.boot = Boot::Entry(0x7000_0000);
     let mut board = Board::new("KIT_A2G_TC375_LITE", options).unwrap();
     board.apply(&Action::Press("RESET".into())).unwrap();
     board
@@ -21,7 +26,8 @@ fn level(board: &Board, pad: &str) -> Level {
 }
 fn pass(board: &mut Board, ps: u64) {
     let until = SimTime(board.now().0 + ps);
-    board.run_until(until, &mut Silent).unwrap();
+    let stop = board.run_until(until, &mut Silent).unwrap();
+    assert!(matches!(stop, Stop::Limit | Stop::Idle), "{stop:?}");
 }
 
 #[test]
@@ -93,4 +99,84 @@ fn an_spi_device_exchanges_words() {
     assert_eq!(read, 0xA6);
     let received = b.spi("sensor").unwrap().received();
     assert_eq!(received.iter().map(|r| r.1).collect::<Vec<_>>(), [sent]);
+}
+
+fn node(crowd: bool) -> CanNode {
+    CanNode {
+        bit_rate: 500_000,
+        data_rate: Some(2_000_000),
+        silent: false,
+        crowd,
+    }
+}
+
+#[test]
+fn a_frame_from_outside_arrives_as_bits() {
+    let mut b = held(BoardOptions::default());
+    b.watch("P20.7").unwrap();
+    // The transceiver leaves its standby mode.
+    set(&mut b, "P20.6", Stimulus::Low);
+    b.join_can(None, node(true)).unwrap();
+    let frame = parse_frame("555#").unwrap();
+    b.apply(&Action::Can(None, frame)).unwrap();
+    assert_eq!(b.can().unwrap().pending(), 1);
+    pass(&mut b, 200 * US);
+    assert_eq!(b.can().unwrap().pending(), 0);
+    let log = b.can().unwrap().log();
+    assert!(matches!(log, [(_, CanEntry::Sent(f))] if *f == frame));
+    let edges = b.trace().wave("P20.7").unwrap();
+    let edges = edges.edges(SimTime::ZERO, b.now());
+    // SOF, 1010101 0101, then RTR, IDE, r0 and the data length are dominant.
+    let first = edges[0].0.0;
+    for (n, (time, high)) in edges.iter().take(11).enumerate() {
+        assert_eq!((time.0 - first, *high), (n as u64 * 2 * US, n % 2 == 1));
+    }
+}
+
+#[test]
+fn a_node_without_company_gets_no_acknowledgement() {
+    let mut b = held(BoardOptions::default());
+    b.join_can(None, node(false)).unwrap();
+    let frame = parse_frame("123#01").unwrap();
+    b.apply(&Action::Can(None, frame)).unwrap();
+    pass(&mut b, 2000 * US);
+    let bus = b.can().unwrap();
+    assert_eq!(bus.pending(), 1);
+    assert!(!bus.log().is_empty());
+    let errors = bus.log().iter();
+    assert!(
+        errors
+            .map(|(_, e)| e)
+            .all(|e| matches!(e, CanEntry::Error(CanError::Ack)))
+    );
+}
+
+#[test]
+fn can_networks_are_apart() {
+    let other = CanPads {
+        network: "B".into(),
+        txd: "P14.0".into(),
+        rxd: "P14.1".into(),
+    };
+    let mut b = held(BoardOptions {
+        unplugged: vec!["USB_UART".into()],
+        transceivers: vec![other],
+        ..BoardOptions::default()
+    });
+    assert_eq!(b.can_networks(), ["B", "CAN"]);
+    assert_eq!(b.default_network(), Some("CAN"));
+    b.join_can(Some("B"), node(true)).unwrap();
+    assert!(b.join_can(Some("B"), node(true)).is_err());
+    assert!(b.join_can(Some("C"), node(true)).is_err());
+    let send = |network: &str| {
+        let frame = parse_frame("123#").unwrap();
+        Action::Can(Some(network.into()), frame)
+    };
+    b.watch("P14.1").unwrap();
+    b.watch("P20.7").unwrap();
+    assert!(b.schedule(b.now(), send("CAN")).is_err());
+    b.schedule(b.now(), send("B")).unwrap();
+    pass(&mut b, 200 * US);
+    assert!(!b.trace().wave("P14.1").unwrap().changes.is_empty());
+    assert!(b.trace().wave("P20.7").unwrap().changes.is_empty());
 }

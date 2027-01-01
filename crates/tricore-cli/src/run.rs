@@ -200,10 +200,13 @@ fn summary_json(session: &Session, recorder: &Recorder, stop: &Stop) -> Value {
         let bytes = t.bytes();
         String::from_utf8_lossy(&bytes).into_owned()
     });
-    let can = board.can().map_or(&[][..], |c| c.log());
-    let can = can
-        .iter()
-        .map(|(t, e)| json!({"seconds": seconds(*t), "event": can_text(e)}));
+    let can = board.can_networks().into_iter().flat_map(|name| {
+        let log = board.can_network(name).map_or(&[][..], |bus| bus.log());
+        let line = move |(t, e): &(SimTime, _)| {
+            json!({"network": name, "seconds": seconds(*t), "event": can_text(e)})
+        };
+        log.iter().map(line)
+    });
     let resets = recorder.resets.iter();
     let resets = resets.map(|(t, why)| json!({"seconds": seconds(*t), "reason": why}));
     json!({
