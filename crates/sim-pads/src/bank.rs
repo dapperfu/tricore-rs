@@ -174,6 +174,11 @@ impl PadBank {
         Ok(id)
     }
 
+    /// The other pad of a differential pair.
+    pub fn partner(&self, pad: PadId) -> Option<PadId> {
+        self.partners.get(&pad).copied()
+    }
+
     /// Makes two pads a differential pair. It matters while they are configured for [`Lvds`].
     pub fn add_pair(&mut self, a: PadId, b: PadId) -> Result<(), PadError> {
         for id in [a, b] {
@@ -249,7 +254,7 @@ impl PadBank {
             rails: p.def.electrical.rails,
             config: p.config,
             input_level: p.def.electrical.levels.get(&p.config.input_level).copied(),
-            partner: self.partners.get(&pad).copied(),
+            partner: self.partner(pad),
             source: p.def.sources.get(&p.config.select).map(|s| s.signal),
             source_drive: self.source_drive(p),
             drive: p.drive,
