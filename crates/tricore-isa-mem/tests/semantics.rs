@@ -566,9 +566,14 @@ fn cache_operations_only_move_the_pointer() {
     run(bo(0x89, 0x2D, 0, 4, 0), &mut r, &mut m).unwrap(); // cachea.wi
     assert_eq!(trap(bo(0x89, 0x0E, 0, 4, 32), &r, &mut m), Trap::PRIV); // cachea.i
     assert_eq!(trap(bo(0x89, 0x0A, 0, 4, 32), &r, &mut m), Trap::PRIV); // cachei.i
-    for code in [0x0B, 0x0F] {
-        let result = trap(bo(0x89, code, 0, 4, 32), &r, &mut m);
-        assert!(matches!(result, Trap::Unsupported(_)));
+    // Only the two invalidations without a write-back belong to the supervisor.
+    for io in [0, 1] {
+        r.psw.set_io(io);
+        for code in [0x0B, 0x0F] {
+            let before = r.a[4];
+            run(bo(0x89, code, 0, 4, 32), &mut r, &mut m).unwrap(); // cachei.w, cachei.wi
+            assert_eq!(r.a[4], before + 32);
+        }
     }
 }
 

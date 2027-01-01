@@ -220,20 +220,15 @@ fn atomic<E: Env + ?Sized>(
 }
 
 /// No cache is modeled, so memory is always up to date. Only the privilege check and the
-/// pointer update remain.
+/// pointer update remain. The protection check of the address of CACHEI.W and CACHEI.WI is
+/// missing, because its rules are in volume 1.
+///
+/// Reference: TC1.6.2 architecture manual volume 2, table 14 and pages 3-47 to 3-58
 fn cache(kind: Cache, mode: Mode, o: &Operands, regs: &mut Regs) -> Result<(), Trap> {
-    if regs.psw.io() != SUPERVISOR {
-        match kind {
-            // Discards modified lines without writing them back.
-            Cache::AddressI | Cache::IndexI => return Err(Trap::PRIV),
-            Cache::IndexW | Cache::IndexWi => {
-                return Err(Trap::Unsupported(
-                    "CACHEI.W or CACHEI.WI in user mode: the privilege rule has no local source"
-                        .into(),
-                ));
-            }
-            Cache::AddressW | Cache::AddressWi => {}
-        }
+    // These discard modified lines without writing them back.
+    let privileged = matches!(kind, Cache::AddressI | Cache::IndexI);
+    if privileged && regs.psw.io() != SUPERVISOR {
+        return Err(Trap::PRIV);
     }
     resolve(mode, o, regs)?.commit(regs);
     Ok(())
