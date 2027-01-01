@@ -27,6 +27,7 @@ $(eval $(call kit_example,communication/UART_Shell,board idle uart pot))
 $(eval $(call kit_example,communication/SPI_Loopback,board idle))
 $(eval $(call kit_example,system/DMA_CRC,board idle))
 $(eval $(call kit_example,safety/SMU_Alarm,board idle))
+$(eval $(call kit_example,safety/Watchdog_Reset,board idle uart))
 
 # Examples with XCP have a DBC file, an A2L file and a test that speaks XCP.
 KIT_XCP :=
