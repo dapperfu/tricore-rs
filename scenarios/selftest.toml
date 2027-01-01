@@ -1,0 +1,14 @@
+# The firmware checks instructions itself and lights LED1.
+firmware = "../crates/tricore-firmware/elf/selftest.elf"
+time = "1ms"
+
+[[expect]]
+symbol = "test_result"
+value = 0
+
+[[expect]]
+led = "LED1"
+state = "on"
+
+[[expect]]
+traps = 0
