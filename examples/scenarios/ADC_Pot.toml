@@ -1,0 +1,63 @@
+# The LEDs and the text follow the potentiometer. A change of less than 1 % is not reported.
+firmware = "../../target/examples/gcc/ADC_Pot.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "450ms"
+
+[[step]]
+set = "POT"
+to = "0V"
+
+[[step]]
+at = "120ms"
+set = "POT"
+to = "1.65V"
+
+[[step]]
+at = "220ms"
+set = "POT"
+to = "1.66V"
+
+[[step]]
+at = "320ms"
+set = "POT"
+to = "3.2V"
+
+[[expect]]
+at = "110ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+at = "110ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+at = "130ms"
+led = "LED1"
+state = "on"
+
+[[expect]]
+at = "130ms"
+led = "LED2"
+state = "off"
+
+[[expect]]
+led = "LED1"
+state = "on"
+
+[[expect]]
+led = "LED2"
+state = "on"
+
+# 1.66 V of 3.3 V in 4096 steps.
+[[expect]]
+at = "230ms"
+symbol = "potValue"
+value = 2060
+
+[[expect]]
+uart = "pot 0 0 mV\r\npot 2048 1650 mV\r\npot 3971 3200 mV\r\n"
+
+[[expect]]
+traps = 0
