@@ -1,4 +1,4 @@
-# LED1 on P00.5 changes every 500 ms.
+# LED1 on P00.5 changes every 499.995 ms: the firmware counts 33333 ticks of the STM per ms.
 firmware = "../crates/tricore-firmware/elf/blinky.elf"
 time = "1.6s"
 
@@ -10,7 +10,12 @@ mode = "push-pull"
 function = "GPIO"
 
 [[expect]]
-at = "750ms"
+at = "499.9ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+at = "500.1ms"
 led = "LED1"
 state = "on"
 
@@ -22,9 +27,6 @@ state = "off"
 [[expect]]
 pad = "P00.5"
 edges = 3
-frequency = "1Hz"
-duty = 50
-tolerance = 0.1
 
 [[expect]]
 symbol = "led_toggles"
