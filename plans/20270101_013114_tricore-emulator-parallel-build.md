@@ -83,5 +83,5 @@ The request asked for the result directly, so these are answered with defaults. 
 - [x] Wave 1: firmware
 - [x] Wave 2: mcu and board
 - [x] Wave 2: cli
-- [ ] Wave 2: verification
+- [x] Wave 2: verification
 - [ ] Independent review, fixes and README
