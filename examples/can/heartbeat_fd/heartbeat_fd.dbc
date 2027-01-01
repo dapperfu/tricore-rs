@@ -1,0 +1,69 @@
+VERSION "1"
+
+NS_ :
+	BA_
+	BA_DEF_
+	BA_DEF_DEF_
+	CM_
+	VAL_
+
+BS_:
+
+BU_: KIT_TC375 TESTER
+
+BO_ 256 Status: 20 KIT_TC375
+ SG_ Counter : 0|8@1+ (1,0) [0|255] "" TESTER
+ SG_ Led1 : 8|1@1+ (1,0) [0|1] "" TESTER
+ SG_ Led2 : 9|1@1+ (1,0) [0|1] "" TESTER
+ SG_ Button1 : 10|1@1+ (1,0) [0|1] "" TESTER
+ SG_ CommandCounter : 16|8@1+ (1,0) [0|255] "" TESTER
+ SG_ Uptime : 32|32@1+ (0.001,0) [0|4294967.295] "s" TESTER
+ SG_ TokenEchoA : 64|32@1+ (1,0) [0|4294967295] "" TESTER
+ SG_ TokenEchoB : 96|32@1+ (1,0) [0|4294967295] "" TESTER
+ SG_ TransmitErrors : 128|8@1+ (1,0) [0|255] "" TESTER
+ SG_ ReceiveErrors : 136|7@1+ (1,0) [0|127] "" TESTER
+
+BO_ 512 Command: 12 TESTER
+ SG_ Led2Request : 0|2@1+ (1,0) [0|2] "" KIT_TC375
+ SG_ TokenA : 32|32@1+ (1,0) [0|4294967295] "" KIT_TC375
+ SG_ TokenB : 64|32@1+ (1,0) [0|4294967295] "" KIT_TC375
+
+CM_ "Heartbeat example on KIT_A2G_TC375_LITE. CAN FD, 500 kbit/s and 2 Mbit/s in the data phase.";
+CM_ BU_ KIT_TC375 "The board, CAN node 0 at P20.8 and P20.7.";
+CM_ BU_ TESTER "Whatever is on the other side: a SIL test, a CAN tool or a second board.";
+CM_ BO_ 256 "Sent in every cycle, also without a command. FD frame with bit rate switch.";
+CM_ BO_ 512 "Sent once for each change of LED2. There is no timeout.";
+CM_ SG_ 256 Counter "Counts the cycles of this message. A gap is a cycle in which the previous frame was still waiting.";
+CM_ SG_ 256 Led1 "Changes in every cycle.";
+CM_ SG_ 256 CommandCounter "Counts the received Command messages.";
+CM_ SG_ 256 Uptime "Time since the reset.";
+CM_ SG_ 256 TokenEchoA "TokenA of the last Command. With TokenEchoB it tells which command the board has seen.";
+CM_ SG_ 256 TokenEchoB "TokenB of the last Command.";
+CM_ SG_ 256 TransmitErrors "Transmit error counter of the CAN node.";
+CM_ SG_ 256 ReceiveErrors "Receive error counter of the CAN node.";
+
+BA_DEF_ "BusType" STRING ;
+BA_DEF_ "Baudrate" INT 0 1000000;
+BA_DEF_ "BaudrateCANFD" INT 0 16000000;
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ BO_ "VFrameFormat" ENUM "StandardCAN","ExtendedCAN","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","StandardCAN_FD","ExtendedCAN_FD";
+BA_DEF_ BO_ "CANFD_BRS" ENUM "0","1";
+BA_DEF_DEF_ "BusType" "CAN";
+BA_DEF_DEF_ "Baudrate" 500000;
+BA_DEF_DEF_ "BaudrateCANFD" 2000000;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "VFrameFormat" "StandardCAN";
+BA_DEF_DEF_ "CANFD_BRS" "1";
+BA_ "BusType" "CAN FD";
+BA_ "Baudrate" 500000;
+BA_ "BaudrateCANFD" 2000000;
+BA_ "GenMsgCycleTime" BO_ 256 100;
+BA_ "VFrameFormat" BO_ 256 14;
+BA_ "VFrameFormat" BO_ 512 14;
+BA_ "CANFD_BRS" BO_ 256 1;
+BA_ "CANFD_BRS" BO_ 512 1;
+
+VAL_ 256 Led1 0 "Off" 1 "On" ;
+VAL_ 256 Led2 0 "Off" 1 "On" ;
+VAL_ 256 Button1 0 "Released" 1 "Pressed" ;
+VAL_ 512 Led2Request 0 "Off" 1 "On" 2 "Toggle" ;
