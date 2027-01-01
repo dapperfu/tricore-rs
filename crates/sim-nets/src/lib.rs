@@ -6,7 +6,8 @@
 //! an instant. There is no current, impedance, capacitance, rise time or supply coupling.
 //! Three strengths exist: strong for outputs and sources, resistor for resistors outside the
 //! chip, weak for the pulls inside the pads. Opposing drivers of one strength are contention, not
-//! a voltage divider, and a source behind a resistor keeps its full voltage. A link has no resistance. Slew rate and drive current are not represented.
+//! a voltage divider, and a source behind a resistor keeps its full voltage. A link has no
+//! resistance. Slew rate and drive current are not represented.
 //!
 //! Reference: e200-rs requirements PAD-032
 #![forbid(unsafe_code)]
