@@ -1,5 +1,6 @@
 //! Special cases with results derived by hand. The NaN values and flag rules are those of the
-//! architecture manual from memory; they are not confirmed by a local source or by hardware.
+//! TC1.6.2 architecture manual, volume 2, chapter 3.2. The crate comment lists the exceptions.
+//! Nothing here is confirmed by hardware.
 
 mod common;
 
