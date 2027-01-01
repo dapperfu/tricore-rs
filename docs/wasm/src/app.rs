@@ -20,7 +20,7 @@ use xcp_client::ui::XcpApp;
 use crate::dbc::Dbc;
 use crate::fonts::{self, Font};
 use crate::link::{self, CanView, Link, View};
-use crate::sim::{BOARDS, has_xcp, label, Machine, program, Program, PROGRAMS};
+use crate::sim::{BOARDS, first, has_xcp, label, Machine, program, Program, PROGRAMS};
 use crate::xcp;
 
 /// What each program does, for About Demo.
@@ -73,7 +73,7 @@ pub struct Web {
 impl Web {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let machine = Arc::new(Mutex::new(Machine::new()));
-        let (module, _) = xcp::module_of_program(PROGRAMS[0].files(BOARDS[0]));
+        let (module, _) = xcp::module_of_program(first(BOARDS[0]));
         let session = xcp::session(&machine, PROGRAMS[0].name, module);
         let mut web = Self {
             machine,
@@ -124,7 +124,8 @@ impl Web {
             self.load_program(p);
         }
         if self.leave_xcp() {
-            self.notice = Some(format!("{} has no XCP server", self.machine.lock().unwrap().name));
+            let name = self.machine.lock().unwrap().name.clone();
+            self.notice.get_or_insert(format!("{name} has no XCP server"));
         }
         if link.unknown.is_some() {
             self.notice = link.unknown;
@@ -132,7 +133,8 @@ impl Web {
     }
 
     /// Purpose: Put another board behind the page.
-    /// Rationale: A program of the page goes on as the file of the same name for that board. A file
+    /// Rationale: A program of the page goes on as the file of the same name for that board, or the
+    /// first program takes its place if it is not for that board. A file
     /// of the user's own is started there as it is: nobody knows which board it is for.
     /// Requirements: None
     /// Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
@@ -232,8 +234,18 @@ impl Web {
         }
     }
 
+    /// Purpose: Start a program of the page on the board that is shown.
+    /// Rationale: A link or a change of the board can ask for a program that this board does not
+    /// have. Then the first program runs, and a notice says why.
+    /// Requirements: None
+    /// Plans: 34@plans/20270101_182630_examples-sorted-by-board.md
     fn load_program(&mut self, p: &Program) {
-        let files = p.files(self.machine.lock().unwrap().kit);
+        let kit = self.machine.lock().unwrap().kit;
+        let Some(files) = p.files(kit) else {
+            self.load_program(&PROGRAMS[0]);
+            self.notice = Some(format!("{} is not for the {}", p.name, kit.id));
+            return;
+        };
         self.start(p.name, files.elf.to_vec(), xcp::module_of_program(files));
         if let Some(dbc) = files.dbc {
             self.load_dbc(&format!("{}.dbc", p.name), dbc);
@@ -311,8 +323,9 @@ impl Web {
                     .on_hover_text("All LEDs, buttons, parts and connector pins of the board, with the state of each pad");
                 ui.separator();
                 let mut chosen = None;
+                let kit = self.machine.lock().unwrap().kit;
                 egui::ComboBox::from_id_salt("program").width(190.0).selected_text(label(&name)).show_ui(ui, |ui| {
-                    for p in &PROGRAMS {
+                    for p in PROGRAMS.iter().filter(|p| p.files(kit).is_some()) {
                         if ui.selectable_label(name == p.name, label(p.name)).on_hover_text(p.about).clicked() {
                             chosen = Some(p);
                         }

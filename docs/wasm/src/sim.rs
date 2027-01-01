@@ -13,11 +13,11 @@ const SLICE: u64 = 200_000;
 /// One press of Step. LEDs are measured over at least as long, which is one period of their PWM.
 const STEP: u64 = 1_000_000;
 
-/// A program in the page. The same source makes a file for each board.
+/// A program in the page. The same source makes a file for each board that it is for.
 pub struct Program {
     pub name: &'static str,
-    /// In the order of `BOARDS`.
-    files: [Files; BOARDS.len()],
+    /// In the order of `BOARDS`. None: not for this board.
+    files: [Option<Files>; BOARDS.len()],
     pub about: &'static str,
 }
 
@@ -33,14 +33,23 @@ pub struct Files {
 pub const BOARDS: [&Kit; 2] = [&TC375, &TC334];
 
 impl Program {
-    pub fn files(&self, kit: &Kit) -> &Files {
+    /// Purpose: The files of this program for `kit`, or None if it is not for this board.
+    /// Rationale: An example may be for one board alone, such as one that needs several CPUs.
+    /// Requirements: None
+    /// Plans: 34@plans/20270101_182630_examples-sorted-by-board.md
+    pub fn files(&self, kit: &Kit) -> Option<&Files> {
         let i = BOARDS.iter().position(|b| *b == kit);
-        &self.files[i.expect("a board of the page")]
+        self.files[i.expect("a board of the page")].as_ref()
     }
 
     pub fn xcp(&self) -> bool {
-        self.files.iter().any(|f| f.a2l.is_some())
+        self.files.iter().flatten().any(|f| f.a2l.is_some())
     }
+}
+
+/// The files of the program that the page starts with. It is for every board.
+pub fn first(kit: &Kit) -> &'static Files {
+    PROGRAMS[0].files(kit).expect("the first program is for every board")
 }
 
 /// A program of the page by its name.
@@ -67,7 +76,8 @@ macro_rules! file {
     };
 }
 
-/// A program, with DBC and A2L files if it ends in `xcp`.
+/// A program, with DBC and A2L files if it ends in `xcp`. One that ends in `only TC375` is not for
+/// the other board.
 macro_rules! program {
     (@files $board:literal, $name:literal) => {
         Files { elf: file!($board, $name, ".elf"), dbc: None, a2l: None }
@@ -79,10 +89,13 @@ macro_rules! program {
             a2l: Some(file!($board, $name, ".a2l")),
         }
     };
+    ($name:literal, $about:literal, only TC375) => {
+        Program { name: $name, files: [Some(program!(@files "TC375", $name)), None], about: $about }
+    };
     ($name:literal, $about:literal $(, $xcp:ident)?) => {
         Program {
             name: $name,
-            files: [program!(@files "TC375", $name $(, $xcp)?), program!(@files "TC334", $name $(, $xcp)?)],
+            files: [Some(program!(@files "TC375", $name $(, $xcp)?)), Some(program!(@files "TC334", $name $(, $xcp)?))],
             about: $about,
         }
     };
@@ -101,7 +114,8 @@ pub const PROGRAMS: [Program; 9] = [
     ),
     program!(
         "Multicore_Blink",
-        "CPU0 blinks LED1, and CPU1 blinks LED2 twice as fast. The TC334 has only CPU0. No CAN"
+        "CPU0 blinks LED1, and CPU1 blinks LED2 twice as fast. No CAN",
+        only TC375
     ),
     program!(
         "ADC_Pot",
@@ -178,7 +192,7 @@ impl Machine {
             debt: 0,
             ahead: 0,
         };
-        m.load(PROGRAMS[0].name, PROGRAMS[0].files(m.kit).elf.to_vec());
+        m.load(PROGRAMS[0].name, first(m.kit).elf.to_vec());
         m
     }
 
@@ -372,7 +386,7 @@ mod tests {
     }
 
     fn on(kit: &'static Kit, name: &str) -> Machine {
-        let files = program(name).unwrap().files(kit);
+        let files = program(name).unwrap().files(kit).unwrap();
         let mut m = Machine::new();
         m.kit = kit;
         m.load(name, files.elf.to_vec());
@@ -380,9 +394,9 @@ mod tests {
         m
     }
 
-    /// The program on each board.
+    /// The program on each board that it is for.
     fn each(name: &str) -> impl Iterator<Item = Machine> {
-        BOARDS.into_iter().map(move |kit| on(kit, name))
+        BOARDS.into_iter().filter(|kit| program(name).unwrap().files(kit).is_some()).map(move |kit| on(kit, name))
     }
 
     /// How often LED1 and LED2 change in `ms` milliseconds.
@@ -428,8 +442,15 @@ mod tests {
     fn two_cpus_blink() {
         let [one, two] = changes(&mut on(&TC375, "Multicore_Blink"), 1000);
         assert!((9..=10).contains(&one) && (19..=20).contains(&two), "{one} {two}");
-        let [one, two] = changes(&mut on(&TC334, "Multicore_Blink"), 1000);
-        assert!((9..=10).contains(&one) && two == 0, "{one} {two}");
+    }
+
+    #[test]
+    fn only_the_tc375_has_several_cpus() {
+        for p in &PROGRAMS {
+            assert!(p.files(&TC375).is_some(), "{}", p.name);
+            assert_eq!(p.files(&TC334).is_none(), p.name == "Multicore_Blink", "{}", p.name);
+        }
+        BOARDS.into_iter().for_each(|kit| assert!(!first(kit).elf.is_empty()));
     }
 
     #[test]
@@ -551,7 +572,7 @@ mod tests {
         assert!(!m.loaded() && !m.running && m.status.starts_with("x.elf: "), "{}", m.status);
         m.step();
         m.tick(1.0, Some(1.0), || false);
-        m.load(PROGRAMS[0].name, PROGRAMS[0].files(m.kit).elf.to_vec());
+        m.load(PROGRAMS[0].name, first(m.kit).elf.to_vec());
         run(&mut m, 5);
     }
 
@@ -602,7 +623,7 @@ mod tests {
         let mut m = on(&TC375, "Hello_World");
         m.set_switch(0, true);
         assert!(!m.change_board(&TC375) && m.change_board(&TC334));
-        m.load("mine.elf", program("Hello_World").unwrap().files(&TC334).elf.to_vec());
+        m.load("mine.elf", first(&TC334).elf.to_vec());
         run(&mut m, 50);
         assert!(m.lights[1] > 0.95 && m.now() == 50 * STEP);
         let io = Io::new(m.kit);

@@ -23,7 +23,7 @@ LED1 blinks once a second. LED2 is on while BUTTON1 is pressed.
 ## Multicore_Blink
 
 Each of the three CPUs of the TC375 toggles a pin from its own timer: CPU0 LED1 every 100 ms, CPU1 LED2 every
-50 ms, and CPU2 a pin without an LED. The TC334 has only CPU0, so LED2 stays off.
+50 ms, and CPU2 a pin without an LED. It is only for the TC375: the TC334 has one CPU.
 
 - **Try:** set *Speed* to 0.1× to see the two rhythms.
 

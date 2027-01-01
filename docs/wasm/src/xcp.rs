@@ -114,12 +114,13 @@ mod tests {
         let p = PROGRAMS.iter().find(|p| p.name == program).unwrap();
         let mut m = Machine::new();
         m.kit = kit;
-        m.load(p.name, p.files(kit).elf.to_vec());
+        let files = p.files(kit).unwrap();
+        m.load(p.name, files.elf.to_vec());
         for _ in 0..50 {
             m.step();
         }
         let m = Arc::new(Mutex::new(m));
-        let (module, _) = module_of_program(p.files(kit));
+        let (module, _) = module_of_program(files);
         let mut s = session(&m, p.name, module.clone());
         let opts: ConnectOpts = s.opts().unwrap();
         let _ = s.tx.send(Command::Connect { kind: s.kind.clone(), target: String::new(), module: Box::new(module), opts });
