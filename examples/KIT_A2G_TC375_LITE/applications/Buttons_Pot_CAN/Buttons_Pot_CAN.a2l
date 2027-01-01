@@ -1,7 +1,7 @@
 ASAP2_VERSION 1 71
-/* Button, potentiometer and LEDs of KIT_A2G_TC375_LITE
+/* Button, potentiometer and LEDs of an AURIX Lite Kit
  * The build replaces the addresses, which are 0 here, by those of the ELF file. */
-/begin PROJECT Buttons_Pot_CAN "Button, potentiometer and LEDs of KIT_A2G_TC375_LITE"
+/begin PROJECT Buttons_Pot_CAN "Button, potentiometer and LEDs of an AURIX Lite Kit"
   /begin MODULE Buttons_Pot_CAN ""
     /include "../../common/xcp/KitXcp.aml"
     /begin MEASUREMENT potentiometer "Result of the converter, 4095 is 3.3 V" ULONG NO_COMPU_METHOD 0 0 0 4095
