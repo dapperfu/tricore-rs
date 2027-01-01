@@ -44,8 +44,14 @@ impl Device {
     pub fn tc33x() -> Self {
         Self::new(1, 3, 0x740E_F25A)
     }
+    pub fn tc36x() -> Self {
+        Self::new(2, 6, 0xCB19_5811)
+    }
     pub fn tc37x() -> Self {
         Self::new(3, 7, 0x0F13_2FFA)
+    }
+    pub fn tc38x() -> Self {
+        Self::new(4, 8, 0xF936_A7A8)
     }
     pub fn tc39x() -> Self {
         Self::new(6, 9, 0x0143_2DEB)
