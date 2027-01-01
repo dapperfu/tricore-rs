@@ -1,9 +1,11 @@
 """SIL test of Full_Board_Demo over XCP, run by `make test`: the values of all three CPUs, both LEDs
-from the master, the Health frame, and settings that the EEPROM keeps over a reset.
+from the master, the Health frame, and settings that the EEPROM keeps over a reset. The TC334 Lite Kit has
+one CPU, which does the work of all, and no EEPROM.
 
 Requirements: None
 Plans: 34@plans/20270101_150600_full-board-demo.md
 Plans: 38@plans/20270101_151936_i2c-eeprom.md
+Plans: 40@plans/20270101_180222_tc334-lite-kit-sil.md
 """
 
 import math
@@ -15,6 +17,7 @@ HEALTH = 0x151
 
 master = Master.from_arguments()
 check = Checks("Full_Board_Demo")
+eeprom = master.board == "KIT_A2G_TC375_LITE"
 
 master.option("--set", "POT=1.65V")
 master.connect()
@@ -72,11 +75,12 @@ check("LED2 off", led2_off.value, 0)
 check("temperature", temperature.value, 25.0, 0.5)
 check("presses of BUTTON1", presses.value, 1)
 
-check("address of the board", [half.value for half in eui48], [0x0004A3, 0x123456])
-check("starts before and after the reset", (starts.value, starts_later.value), (1, 2))
+address = [0x0004A3, 0x123456] if eeprom else [0, 0]
+check("address of the board", [half.value for half in eui48], address)
+check("starts before and after the reset", (starts.value, starts_later.value), (1, 2 if eeprom else 1))
 check("request to store is done once", (stored.status, store_done.value), (OK, 0))
-check("state of the EEPROM", state.value, 1)
-check("stored frequency after the reset", restored.value, 5.0)
+check("state of the EEPROM", state.value, 1 if eeprom else 0)
+check("frequency after the reset", restored.value, 5.0 if eeprom else 1.0)
 
 samples = [sample for _, sample in daq.samples]
 first, last = samples[0], samples[-1]
