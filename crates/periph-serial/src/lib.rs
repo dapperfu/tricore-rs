@@ -6,6 +6,7 @@ mod asclin;
 mod bpi;
 mod character;
 mod fifo;
+mod qspi;
 mod regs;
 mod sampler;
 mod timeline;
@@ -14,3 +15,4 @@ pub mod wire;
 
 pub use asclin::Asclin;
 pub use character::{Character, CharacterFormat, Parity};
+pub use qspi::Qspi;
