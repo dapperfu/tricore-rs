@@ -114,7 +114,7 @@ Breakpoints, watchpoints, single steps, registers and memory work in the tests o
 
 ## Examples
 
-[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework, BlinkyLed and two CAN programs, with GCC 11.3.0 for TriCore. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. `make -C examples check` fails when an example with a bus has no description file. There is no XCP, LIN or FlexRay example yet, so there is no A2L, LDF or FIBEX file.
+[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework, BlinkyLed, two CAN programs and [fourteen examples for the AURIX TC375 Lite Kit](examples/KIT_A2G_TC375_LITE/README.md), with GCC 11.3.0 for TriCore. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. The two XCP examples have an A2L file, and the build adds the addresses. `make -C examples check` fails when an example with a bus has no description file. There is no LIN or FlexRay example yet, so there is no LDF or FIBEX file.
 
 ## Structure
 
