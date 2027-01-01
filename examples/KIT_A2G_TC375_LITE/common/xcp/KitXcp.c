@@ -1,17 +1,14 @@
 /*
- * The XCP server on CAN node 0: frames, event and memory ranges.
+ * The XCP server: frames, event and memory ranges. The CAN node belongs to the caller.
  *
  * Part of tricore-rs, see LICENSE.
  *
  * Requirements: None
  * Plans: 54@plans/20270101_134256_tc375-lite-kit-examples.md
+ * Plans: 33@plans/20270101_150600_full-board-demo.md
  */
 #include "KitXcp.h"
-#include "KitCan.h"
 #include "xcp.h"
-
-#define COMMAND_ID  0x7E0
-#define RESPONSE_ID 0x7E1
 
 #define EVENT_10MS 0
 #define UNIT_1MS   6
@@ -32,7 +29,8 @@ static const Range ranges[] = {
 
 static const xcp_event_desc_t events[] = {{"10ms", 10, UNIT_1MS}};
 
-static boolean lostMaster;
+static KitXcp_Send sendFrame;
+static boolean     lostMaster;
 
 int KitXcp_isAccessible(const void *address, unsigned long length, int write)
 {
@@ -51,10 +49,20 @@ int KitXcp_isAccessible(const void *address, unsigned long length, int write)
     return 0;
 }
 
+/* Nobody acknowledged: end the session, so that the measurements stop. */
+static void endLostSession(void)
+{
+    if (lostMaster)
+    {
+        lostMaster = FALSE;
+        xcp_disconnect();
+    }
+}
+
 static int transmit(void *context, uint32_t id, const uint8_t *data, uint8_t length)
 {
     (void)context;
-    if (KitCan_send(id, data, length))
+    if (sendFrame(id, data, length))
     {
         return 0;
     }
@@ -62,31 +70,21 @@ static int transmit(void *context, uint32_t id, const uint8_t *data, uint8_t len
     return -1;
 }
 
-void KitXcp_init(void)
+void KitXcp_start(KitXcp_Send send)
 {
-    KitCan_init(COMMAND_ID);
-    xcp_can_init(transmit, NULL_PTR, RESPONSE_ID);
+    sendFrame = send;
+    xcp_can_init(transmit, NULL_PTR, KIT_XCP_RESPONSE_ID);
     xcp_set_events(events, sizeof(events) / sizeof(events[0]));
 }
 
-void KitXcp_poll(void)
+void KitXcp_execute(const uint8 *data, uint32 length)
 {
-    uint8  data[8];
-    sint32 length;
-
-    /* Nobody acknowledges: end the session, so that the measurements stop. */
-    if (lostMaster)
-    {
-        lostMaster = FALSE;
-        xcp_disconnect();
-    }
-    while ((length = KitCan_receive(data)) >= 0)
-    {
-        xcp_can_rx(data, (uint8_t)length);
-    }
+    endLostSession();
+    xcp_can_rx(data, (uint8_t)length);
 }
 
 void KitXcp_event10ms(void)
 {
+    endLostSession();
     xcp_event(EVENT_10MS);
 }

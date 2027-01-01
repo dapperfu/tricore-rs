@@ -31,7 +31,7 @@ static const IfxCan_Can_Pins pins = {
 
 static IfxCan_Can_Node node;
 
-void KitCan_init(uint32 receiveId)
+void KitCan_init(uint32 receiveId, uint32 otherId)
 {
     IfxCan_Can            module;
     IfxCan_Can_Config     moduleConfig;
@@ -41,7 +41,7 @@ void KitCan_init(uint32 receiveId)
                 .elementConfiguration = IfxCan_FilterElementConfiguration_storeInRxFifo0,
                 .type                 = IfxCan_FilterType_dualId,
                 .id1                  = receiveId,
-                .id2                  = receiveId,
+                .id2                  = otherId,
     };
 
     IfxCan_Can_initModuleConfig(&moduleConfig, &MODULE_CAN0);
@@ -96,7 +96,7 @@ boolean KitCan_send(uint32 id, const void *data, uint32 length)
     return IfxCan_Can_sendMessage(&node, &message, words) == IfxCan_Status_ok;
 }
 
-sint32 KitCan_receive(uint8 data[8])
+sint32 KitCan_receive(uint32 *id, uint8 data[8])
 {
     uint32         words[MAX_DATA_WORDS];
     IfxCan_Message message;
@@ -113,5 +113,6 @@ sint32 KitCan_receive(uint8 data[8])
     /* Codes above 8 also stand for 8 bytes in classic CAN. */
     length = message.dataLengthCode > 8 ? 8 : message.dataLengthCode;
     memcpy(data, words, length);
+    *id = message.messageId;
     return (sint32)length;
 }
