@@ -3,7 +3,7 @@
 Firmware for tricore-sim and for SIL tests. Everything is built from source. The examples of this project are built in their own folders, and the programs and libraries of iLLD in `target/examples`.
 
 - `illd_release_tc3x` is the iLLD 1.23.0 release of Infineon as a submodule. It is never changed.
-- `shared` has sixteen examples for both the AURIX TC375 and the TC334 Lite Kit. [`Full_Board_Demo`](shared/applications/Full_Board_Demo) shows the whole board, and [the README](shared/README.md) lists the others. Two in `shared/can` use interrupts: a heartbeat on classic CAN and one on CAN FD.
+- `shared` has seventeen examples for both the AURIX TC375 and the TC334 Lite Kit. [`Full_Board_Demo`](shared/applications/Full_Board_Demo) shows the whole board, and [the README](shared/README.md) lists the others. Two in `shared/can` use interrupts: a heartbeat on classic CAN and one on CAN FD.
 - `KIT_A2G_TC334_LITE` has [three examples](KIT_A2G_TC334_LITE/README.md) for the TC334 Lite Kit alone, and `KIT_A2G_TC375_LITE` has [one](KIT_A2G_TC375_LITE/README.md) for the TC375 Lite Kit.
 - `mk` has the build: the toolchain, the devices of iLLD, the list of examples and the rules. `cmake` has what the `CMakeLists.txt` of each example shares.
 
@@ -78,6 +78,7 @@ Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHA
 | `BaseFramework_TC39B` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
 | `BlinkyLed_TC39x` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
 | `heartbeat`, `heartbeat_fd` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `shared/can/NAME` |
+| `Blink6` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `shared/basics/NAME` |
 | `Full_Board_Demo`, `Buttons_Pot_CAN`, `LED_Blink_XCP` | TC37x, TC33x | both Lite Kits | `NAME.dbc` and `NAME.a2l` in `shared/applications/NAME` |
 | the other eleven in `shared` | TC37x, TC33x | both Lite Kits | none needed |
 | `Multicore_Blink` | TC37x | `KIT_A2G_TC375_LITE` | none needed |
