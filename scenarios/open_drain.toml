@@ -1,0 +1,42 @@
+# P02.1 needs a resistor to go high. A short to ground is noticed by the firmware.
+firmware = "../crates/tricore-firmware/elf/open_drain.elf"
+time = "12ms"
+
+[[step]]
+set = "P02.1"
+to = "up"
+
+[[step]]
+at = "10.1ms"
+fault = "P02.1"
+kind = "short:GND"
+
+[[expect]]
+at = "5ms"
+pad = "P02.1"
+mode = "open drain"
+
+[[expect]]
+at = "10ms"
+led = "LED1"
+state = "off"
+
+[[expect]]
+pad = "P02.1"
+from = "1ms"
+to = "10ms"
+frequency = "990Hz"
+duty = 50.5
+tolerance = 0.2
+
+[[expect]]
+pad = "P02.1"
+level = "low"
+
+[[expect]]
+symbol = "od_held"
+value = 1
+
+[[expect]]
+led = "LED1"
+state = "on"
