@@ -5,7 +5,9 @@ use sim_periph::Port;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GtmDevice {
     Tc33x,
+    Tc36x,
     Tc37x,
+    Tc38x,
     Tc39x,
 }
 
@@ -30,7 +32,8 @@ pub const TOM_CHANNELS: usize = 16;
 pub const ATOM_CHANNELS: usize = 8;
 pub const TIM_CHANNELS: usize = 8;
 
-// Appendix TC33x/TC32x tables 202 to 204, TC37x tables 228 to 230, TC39x tables 327 to 329.
+// Appendix TC33x/TC32x tables 202 to 204, TC36x tables 215 to 217, TC37x tables 228 to 230,
+// TC38x tables 279 to 281, TC39x tables 327 to 329.
 static TC33X: Config = Config {
     revision: Some(0x3103_15BB),
     toms: 2,
@@ -42,6 +45,17 @@ static TC33X: Config = Config {
     tbu_channels: 3,
     connections: include_str!("tables/tc33x.txt"),
 };
+static TC36X: Config = Config {
+    revision: Some(0x3123_15BD),
+    toms: 2,
+    atoms: 4,
+    tims: 3,
+    tom_dtms: 2,
+    atom_dtms: 4,
+    clusters: &[131_199, 131_215, 131_085, 131_076],
+    tbu_channels: 4,
+    connections: include_str!("tables/tc36x.txt"),
+};
 static TC37X: Config = Config {
     revision: Some(0x3133_15B9),
     toms: 3,
@@ -52,6 +66,19 @@ static TC37X: Config = Config {
     clusters: &[131_199, 131_215, 131_087, 131_085, 131_085, 131_077],
     tbu_channels: 4,
     connections: include_str!("tables/tc37x.txt"),
+};
+static TC38X: Config = Config {
+    revision: Some(0x3143_15B6),
+    toms: 5,
+    atoms: 9,
+    tims: 7,
+    tom_dtms: 4,
+    atom_dtms: 6,
+    clusters: &[
+        131_199, 131_279, 131_087, 131_087, 131_087, 131_085, 131_085, 131_076, 131_076,
+    ],
+    tbu_channels: 4,
+    connections: include_str!("tables/tc38x.txt"),
 };
 static TC39X: Config = Config {
     revision: None,
@@ -72,7 +99,9 @@ impl GtmDevice {
     pub fn config(self) -> &'static Config {
         match self {
             GtmDevice::Tc33x => &TC33X,
+            GtmDevice::Tc36x => &TC36X,
             GtmDevice::Tc37x => &TC37X,
+            GtmDevice::Tc38x => &TC38X,
             GtmDevice::Tc39x => &TC39X,
         }
     }
