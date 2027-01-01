@@ -182,13 +182,13 @@ fn store<E: Env + ?Sized>(
     Ok(())
 }
 
-/// The bit belongs to a byte address, but the atomic access of the environment is a word.
+/// Rationale: The access is one byte wide, so write-1-to-clear flags in the other bytes of a
+/// peripheral register keep their state. The core runs the pair of accesses without a break.
 fn store_bit<E: Env + ?Sized>(o: &Operands, regs: &Regs, env: &mut E) -> Result<(), Trap> {
     let address = o.imm as u32;
-    let bit = 8 * (address & 3) + u32::from(o.pos & 7);
-    let value = u32::from(o.n & 1) << bit;
-    env.modify(regs, address & !3, &mut |old| old & !(1 << bit) | value)?;
-    Ok(())
+    let old = env.read(regs, address, Width::Byte)?;
+    let data = old & !(1 << o.pos) | u64::from(o.n) << o.pos;
+    env.write(regs, address, Width::Byte, data)
 }
 
 /// Reference: illd_release_tc3x, IfxCpu_IntrinsicsGnuc.h: `Ifx__cmpAndSwap` holds the new value
