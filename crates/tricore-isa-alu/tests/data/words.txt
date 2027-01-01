@@ -1,0 +1,777 @@
+# Instruction words and the text of `objdump -d` (GNU Binutils 2.40, TriCore:V1_6_2), captured from
+# the binary. `-` means that the word is unknown or belongs to another instruction group.
+3402 mov %d4,%d3
+5f02 mov %d15,%d5
+cf02 mov %d15,%d12
+d002 mov %d0,%d13
+f102 mov %d1,%d15
+f202 mov %d2,%d15
+ff02 mov %d15,%d15
+1412 add %d4,%d15,%d1
+1f12 add %d15,%d15,%d1
+3f12 add %d15,%d15,%d3
+7412 add %d4,%d15,%d7
+f112 add %d1,%d15,%d15
+fe12 add %d14,%d15,%d15
+ff12 add %d15,%d15,%d15
+5816 and %d15,88
+bc16 and %d15,188
+201a add %d15,%d0,%d2
+2f1a add %d15,%d15,%d2
+7f1a add %d15,%d15,%d7
+d31a add %d15,%d3,%d13
+f21a add %d15,%d2,%d15
+fd1a add %d15,%d13,%d15
+ff1a add %d15,%d15,%d15
+3f22 adds %d15,%d3
+4e22 adds %d14,%d4
+5f22 adds %d15,%d5
+d822 adds %d8,%d13
+f122 adds %d1,%d15
+f322 adds %d3,%d15
+ff22 adds %d15,%d15
+1f26 and %d15,%d1
+2f26 and %d15,%d2
+9d26 and %d13,%d9
+e426 and %d4,%d14
+f426 and %d4,%d15
+fc26 and %d12,%d15
+ff26 and %d15,%d15
+3f2a cmov %d15,%d15,%d3
+622a cmov %d2,%d15,%d6
+842a cmov %d4,%d15,%d8
+9f2a cmov %d15,%d15,%d9
+f22a cmov %d2,%d15,%d15
+fb2a cmov %d11,%d15,%d15
+ff2a cmov %d15,%d15,%d15
+5332 rsub %d3
+5b32 rsub %d11
+5f32 rsub %d15
+0432 sat.b %d4
+0632 sat.b %d6
+0f32 sat.b %d15
+1932 sat.bu %d9
+1a32 sat.bu %d10
+1f32 sat.bu %d15
+2932 sat.h %d9
+2b32 sat.h %d11
+2f32 sat.h %d15
+3732 sat.hu %d7
+3932 sat.hu %d9
+3f32 sat.hu %d15
+3f3a eq %d15,%d15,%d3
+9f3a eq %d15,%d15,%d9
+ba3a eq %d15,%d10,%d11
+ed3a eq %d15,%d13,%d14
+f03a eq %d15,%d0,%d15
+f13a eq %d15,%d1,%d15
+ff3a eq %d15,%d15,%d15
+2f42 add %d15,%d2
+4f42 add %d15,%d4
+5942 add %d9,%d5
+e442 add %d4,%d14
+f142 add %d1,%d15
+f342 add %d3,%d15
+ff42 add %d15,%d15
+0046 not %d0
+0e46 not %d14
+0f46 not %d15
+2f52 sub %d15,%d15,%d2
+4852 sub %d8,%d15,%d4
+6f52 sub %d15,%d15,%d6
+be52 sub %d14,%d15,%d11
+f252 sub %d2,%d15,%d15
+f952 sub %d9,%d15,%d15
+ff52 sub %d15,%d15,%d15
+4b5a sub %d15,%d11,%d4
+7f5a sub %d15,%d15,%d7
+bf5a sub %d15,%d15,%d11
+c35a sub %d15,%d3,%d12
+f05a sub %d15,%d0,%d15
+f45a sub %d15,%d4,%d15
+ff5a sub %d15,%d15,%d15
+2f62 subs %d15,%d2
+7a62 subs %d10,%d7
+8b62 subs %d11,%d8
+bf62 subs %d15,%d11
+f062 subs %d0,%d15
+f862 subs %d8,%d15
+ff62 subs %d15,%d15
+4a6a cmovn %d10,%d15,%d4
+7f6a cmovn %d15,%d15,%d7
+836a cmovn %d3,%d15,%d8
+8f6a cmovn %d15,%d15,%d8
+f56a cmovn %d5,%d15,%d15
+f96a cmovn %d9,%d15,%d15
+ff6a cmovn %d15,%d15,%d15
+0b7a lt %d15,%d11,%d0
+7f7a lt %d15,%d15,%d7
+bc7a lt %d15,%d12,%d11
+cf7a lt %d15,%d15,%d12
+f67a lt %d15,%d6,%d15
+fd7a lt %d15,%d13,%d15
+ff7a lt %d15,%d15,%d15
+3e82 mov %d14,3
+4c82 mov %d12,4
+6f82 mov %d15,6
+8682 mov %d6,-8
+df82 mov %d15,-3
+3f8a cadd %d15,%d15,3
+468a cadd %d6,%d15,4
+938a cadd %d3,%d15,-7
+9f8a cadd %d15,%d15,-7
+c38a cadd %d3,%d15,-4
+df8a cadd %d15,%d15,-3
+5a92 add %d10,%d15,5
+9f92 add %d15,%d15,-7
+af92 add %d15,%d15,-6
+ec92 add %d12,%d15,-2
+f492 add %d4,%d15,-1
+ff92 add %d15,%d15,-1
+1c96 or %d15,28
+8c96 or %d15,140
+1f9a add %d15,%d15,1
+749a add %d15,%d4,7
+bf9a add %d15,%d15,-5
+c39a add %d15,%d3,-4
+df9a add %d15,%d15,-3
+f19a add %d15,%d1,-1
+2fa2 sub %d15,%d2
+4fa2 sub %d15,%d4
+77a2 sub %d7,%d7
+7da2 sub %d13,%d7
+f4a2 sub %d4,%d15
+f5a2 sub %d5,%d15
+ffa2 sub %d15,%d15
+0fa6 or %d15,%d0
+8ea6 or %d14,%d8
+99a6 or %d9,%d9
+bfa6 or %d15,%d11
+f3a6 or %d3,%d15
+f5a6 or %d5,%d15
+ffa6 or %d15,%d15
+0faa cmov %d15,%d15,0
+23aa cmov %d3,%d15,2
+9faa cmov %d15,%d15,-7
+a6aa cmov %d6,%d15,-6
+c9aa cmov %d9,%d15,-4
+dfaa cmov %d15,%d15,-3
+4fba eq %d15,%d15,4
+8fba eq %d15,%d15,-8
+9fba eq %d15,%d15,-7
+eaba eq %d15,%d10,-2
+ecba eq %d15,%d12,-2
+f8ba eq %d15,%d8,-1
+59c2 add %d9,5
+6fc2 add %d15,6
+90c2 add %d0,-7
+9fc2 add %d15,-7
+dac2 add %d10,-3
+ffc2 add %d15,-1
+57c6 xor %d7,%d5
+6fc6 xor %d15,%d6
+b9c6 xor %d9,%d11
+efc6 xor %d15,%d14
+f3c6 xor %d3,%d15
+f5c6 xor %d5,%d15
+ffc6 xor %d15,%d15
+35ca caddn %d5,%d15,3
+3fca caddn %d15,%d15,3
+52ca caddn %d2,%d15,5
+6fca caddn %d15,%d15,6
+8fca caddn %d15,%d15,-8
+92ca caddn %d2,%d15,-7
+67d2 mov %e7,6
+74d2 mov %e4,7
+8dd2 mov %e13,-8
+48da mov %d15,72
+d4da mov %d15,212
+48ea cmovn %d8,%d15,4
+8fea cmovn %d15,%d15,-8
+9fea cmovn %d15,%d15,-7
+bcea cmovn %d12,%d15,-5
+e3ea cmovn %d3,%d15,-2
+09fa lt %d15,%d9,0
+7ffa lt %d15,%d15,7
+bffa lt %d15,%d15,-5
+cefa lt %d15,%d14,-4
+effa lt %d15,%d15,-2
+fefa lt %d15,%d14,-1
+41c0800b abs %d4,%d8
+91c0000b abs %d9,%d0
+a5c0000b abs.b %d10,%d0
+a5c0f00b abs.b %d10,%d15
+b7c0100b abs.h %d11,%d1
+c7c0700b abs.h %d12,%d7
+40e0d00b absdif %d4,%d0,%d13
+e0e0400b absdif %d14,%d0,%d4
+34e0970b absdif.b %d3,%d7,%d9
+f4e0f00b absdif.b %d15,%d0,%d15
+b6e05b0b absdif.h %d11,%d11,%d5
+f6e0000b absdif.h %d15,%d0,%d0
+80f0ff0b absdifs %d8,%d15,%d15
+e0f0300b absdifs %d14,%d0,%d3
+36f0900b absdifs.h %d3,%d0,%d9
+d6f0400b absdifs.h %d13,%d0,%d4
+71d0000b abss %d7,%d0
+a1d0f00b abss %d10,%d15
+47d0500b abss.h %d4,%d5
+f7d0000b abss.h %d15,%d0
+3000600b add %d3,%d0,%d6
+8000400b add %d8,%d0,%d4
+54000d0b add.b %d5,%d13,%d0
+b400270b add.b %d11,%d7,%d2
+0600e00b add.h %d0,%d0,%d14
+f600230b add.h %d15,%d3,%d2
+5050c50b addc %d5,%d5,%d12
+6050060b addc %d6,%d6,%d0
+e0200b0b adds %d14,%d11,%d0
+f020230b adds %d15,%d3,%d2
+1620e00b adds.h %d1,%d0,%d14
+f620040b adds.h %d15,%d4,%d0
+0630000b adds.hu %d0,%d0,%d0
+f630230b adds.hu %d15,%d3,%d2
+2030470b adds.u %d2,%d7,%d4
+f030000b adds.u %d15,%d0,%d0
+a0408d0b addx %d10,%d13,%d8
+f040020b addx %d15,%d2,%d0
+6200060b and.eq %d6,%d6,%d0
+f200f00b and.eq %d15,%d0,%d15
+72400f0b and.ge %d7,%d15,%d0
+a240900b and.ge %d10,%d0,%d9
+6250060b and.ge.u %d6,%d6,%d0
+f250230b and.ge.u %d15,%d3,%d2
+4220a10b and.lt %d4,%d1,%d10
+f2203c0b and.lt %d15,%d12,%d3
+6230000b and.lt.u %d6,%d0,%d0
+8230510b and.lt.u %d8,%d1,%d5
+d210b00b and.ne %d13,%d0,%d11
+d210fa0b and.ne %d13,%d10,%d15
+8100c60b eq %d8,%d6,%d12
+f100d80b eq %d15,%d8,%d13
+8500000b eq.b %d8,%d0,%d0
+b500300b eq.b %d11,%d0,%d3
+0700000b eq.h %d0,%d0,%d0
+a700d00b eq.h %d10,%d0,%d13
+7900c10b eq.w %d7,%d1,%d12
+b900aa0b eq.w %d11,%d10,%d10
+f560230b eqany.b %d15,%d3,%d2
+f560f00b eqany.b %d15,%d0,%d15
+5760830b eqany.h %d5,%d3,%d8
+f760400b eqany.h %d15,%d0,%d4
+a140000b ge %d10,%d0,%d0
+01504e0b ge.u %d0,%d14,%d4
+4150000b ge.u %d4,%d0,%d0
+4120600b lt %d4,%d0,%d6
+f120230b lt %d15,%d3,%d2
+2520080b lt.b %d2,%d8,%d0
+95200d0b lt.b %d9,%d13,%d0
+6530400b lt.bu %d6,%d0,%d4
+e530000b lt.bu %d14,%d0,%d0
+7720f00b lt.h %d7,%d0,%d15
+f720230b lt.h %d15,%d3,%d2
+3730030b lt.hu %d3,%d3,%d0
+7730530b lt.hu %d7,%d3,%d5
+1130d00b lt.u %d1,%d0,%d13
+a130700b lt.u %d10,%d0,%d7
+69208b0b lt.w %d6,%d11,%d8
+9920100b lt.w %d9,%d0,%d1
+09300c0b lt.wu %d0,%d12,%d0
+3930800b lt.wu %d3,%d0,%d8
+01a0000b max %d0,%d0,%d0
+a1a05f0b max %d10,%d15,%d5
+05a0000b max.b %d0,%d0,%d0
+85a0030b max.b %d8,%d3,%d0
+a5b0b20b max.bu %d10,%d2,%d11
+a5b0d00b max.bu %d10,%d0,%d13
+67a0060b max.h %d6,%d6,%d0
+87a0600b max.h %d8,%d0,%d6
+57b0600b max.hu %d5,%d0,%d6
+97b0b00b max.hu %d9,%d0,%d11
+81b0700b max.u %d8,%d0,%d7
+a1b02c0b max.u %d10,%d12,%d2
+6180300b min %d6,%d0,%d3
+9180e80b min %d9,%d8,%d14
+3580000b min.b %d3,%d0,%d0
+5580300b min.b %d5,%d0,%d3
+8590a80b min.bu %d8,%d8,%d10
+f590230b min.bu %d15,%d3,%d2
+6780000b min.h %d6,%d0,%d0
+7780000b min.h %d7,%d0,%d0
+5790a00b min.hu %d5,%d0,%d10
+b7907e0b min.hu %d11,%d14,%d7
+4190900b min.u %d4,%d0,%d9
+6190900b min.u %d6,%d0,%d9
+01f0000b mov %d0,%d0
+11f0000b mov %d1,%d0
+2810940b mov %e2,%d4,%d9
+9800000b mov %e9,%d0
+c810000b mov %e12,%d0,%d0
+f800000b mov %e15,%d0
+0110000b ne %d0,%d0,%d0
+71105d0b ne %d7,%d13,%d5
+5270040b or.eq %d5,%d4,%d0
+82700f0b or.eq %d8,%d15,%d0
+b2b0e90b or.ge %d11,%d9,%d14
+f2b0f00b or.ge %d15,%d0,%d15
+02c0000b or.ge.u %d0,%d0,%d0
+e2c0000b or.ge.u %d14,%d0,%d0
+6290070b or.lt %d6,%d7,%d0
+d290100b or.lt %d13,%d0,%d1
+c2a07a0b or.lt.u %d12,%d10,%d7
+e2a0000b or.lt.u %d14,%d0,%d0
+12802d0b or.ne %d1,%d13,%d2
+4280070b or.ne %d4,%d7,%d0
+85e0030b sat.b %d8,%d3
+f5e0000b sat.b %d15,%d0
+55f00c0b sat.bu %d5,%d12
+65f0060b sat.bu %d6,%d6
+17e0000b sat.h %d1,%d0
+f7e0000b sat.h %d15,%d0
+17f0050b sat.hu %d1,%d5
+47f0090b sat.hu %d4,%d9
+2370800b sh.eq %d2,%d0,%d8
+8370000b sh.eq %d8,%d0,%d0
+03b0000b sh.ge %d0,%d0,%d0
+43b0a00b sh.ge %d4,%d0,%d10
+03c0300b sh.ge.u %d0,%d0,%d3
+33c0e00b sh.ge.u %d3,%d0,%d14
+0390960b sh.lt %d0,%d6,%d9
+f390f00b sh.lt %d15,%d0,%d15
+13a0000b sh.lt.u %d1,%d0,%d0
+33a0040b sh.lt.u %d3,%d4,%d0
+5380000b sh.ne %d5,%d0,%d0
+b3805e0b sh.ne %d11,%d14,%d5
+e080a00b sub %d14,%d0,%d10
+f080000b sub %d15,%d0,%d0
+6480060b sub.b %d6,%d6,%d0
+7480c40b sub.b %d7,%d4,%d12
+6680420b sub.h %d6,%d2,%d4
+a6800b0b sub.h %d10,%d11,%d0
+a0d0000b subc %d10,%d0,%d0
+c0d0000b subc %d12,%d0,%d0
+50a0050b subs %d5,%d5,%d0
+b0a0ec0b subs %d11,%d12,%d14
+66a0ff0b subs.h %d6,%d15,%d15
+96a08e0b subs.h %d9,%d14,%d8
+86b00c0b subs.hu %d8,%d12,%d0
+d6b0400b subs.hu %d13,%d0,%d4
+30b0ae0b subs.u %d3,%d14,%d10
+d0b0900b subs.u %d13,%d0,%d9
+60c0990b subx %d6,%d9,%d9
+a0c0d00b subx %d10,%d0,%d13
+62f0580b xor.eq %d6,%d8,%d5
+62f0e40b xor.eq %d6,%d4,%d14
+0330000b xor.ge %d0,%d0,%d0
+f330230b xor.ge %d15,%d3,%d2
+6340060b xor.ge.u %d6,%d6,%d0
+7340000b xor.ge.u %d7,%d0,%d0
+c310000b xor.lt %d12,%d0,%d0
+d310490b xor.lt %d13,%d9,%d4
+4320000b xor.lt.u %d4,%d0,%d0
+b320000b xor.lt.u %d11,%d0,%d0
+5300000b xor.ne %d5,%d0,%d0
+f300000b xor.ne %d15,%d0,%d0
+3080060f and %d3,%d6,%d0
+a080a00f and %d10,%d0,%d10
+60e0000f andn %d6,%d0,%d0
+e0e03a0f andn %d14,%d10,%d3
+0090090f nand %d0,%d9,%d0
+b090030f nand %d11,%d3,%d0
+10b0a00f nor %d1,%d0,%d10
+30b0000f nor %d3,%d0,%d0
+60a0060f or %d6,%d6,%d0
+60a00e0f or %d6,%d14,%d0
+10f0700f orn %d1,%d0,%d7
+e0f00a0f orn %d14,%d10,%d0
+20d0200f xnor %d2,%d0,%d2
+30d0d00f xnor %d3,%d0,%d13
+80c0070f xor %d8,%d7,%d0
+80c03a0f xor %d8,%d10,%d3
+1000361b addi %d1,%d6,3
+1a70801b addi %d1,%d0,-22776
+feb0001b addi %d15,%d0,-5376
+43003b2b cadd %d4,%d3,%d11,%d3
+e800fe2b cadd %d14,%d8,%d14,%d15
+0610002b caddn %d0,%d6,%d0,%d0
+3d10002b caddn %d3,%d13,%d0,%d0
+3a20002b csub %d3,%d10,%d0,%d0
+8920972b csub %d8,%d9,%d7,%d9
+2e30d02b csubn %d2,%d14,%d0,%d13
+bf30af2b csubn %d11,%d15,%d15,%d10
+2b40d02b sel %d2,%d11,%d0,%d13
+e3407e2b sel %d14,%d3,%d14,%d7
+7050032b seln %d7,%d0,%d3,%d0
+8050002b seln %d8,%d0,%d0,%d0
+6ca0703b mov %d6,-13817
+a9f0b03b mov %d10,-24821
+d580003b mov %d13,22528
+3ea0e06b ixmax %e3,%e14,%d14
+eca0006b ixmax %e14,%e12,%d0
+0fb0006b ixmax.u %e0,%e15,%d0
+fcb0406b ixmax.u %e15,%e12,%d4
+d480106b ixmin %e13,%e4,%d1
+f480b06b ixmin %e15,%e4,%d11
+7590b06b ixmin.u %e7,%e5,%d11
+fd90706b ixmin.u %e15,%e13,%d7
+1320507b movh %d1,12805
+9603007b movh %d9,24624
+01d1008b absdif %d0,%d0,-240
+31c0108b absdif %d3,%d0,1
+51c3908b absdif %d5,%d0,57
+21e0008b absdifs %d2,%d0,0
+e1e0288b absdifs %d14,%d8,2
+f1f0008b absdifs %d15,%d0,-256
+2010008b add %d2,%d0,-256
+f010008b add %d15,%d0,-256
+20b0008b addc %d2,%d0,-256
+40b0d38b addc %d4,%d3,-243
+60a0e08b addc %d6,%d0,14
+205aa08b adds %d2,%d0,-86
+f050f08b adds %d15,%d0,-241
+406f708b adds.u %d4,%d0,247
+c068408b adds.u %d12,%d0,132
+f070238b adds.u %d15,%d3,-254
+0090008b addx %d0,%d0,-256
+208c938b addx %d2,%d3,201
+8080208b addx %d8,%d0,2
+0411008b and.eq %d0,%d0,-240
+5418108b and.eq %d5,%d0,-127
+0490008b and.ge %d0,%d0,-256
+2480468b and.ge %d2,%d6,4
+f480238b and.ge %d15,%d3,2
+04a1008b and.ge.u %d0,%d0,16
+d4a0218b and.ge.u %d13,%d1,2
+a44c008b and.lt %d10,%d0,192
+e450468b and.lt %d14,%d6,-252
+e453028b and.lt %d14,%d2,-208
+7460098b and.lt.u %d7,%d9,0
+c470808b and.lt.u %d12,%d0,264
+6430508b and.ne %d6,%d0,-251
+6430808b and.ne %d6,%d0,-248
+a430308b and.ne %d10,%d0,-253
+6200068b eq %d6,%d6,0
+620ed08b eq %d6,%d0,237
+9210008b eq %d9,%d0,-256
+9ad0708b eqany.b %d9,%d0,-249
+aac0408b eqany.b %d10,%d0,4
+bad0008b eqany.b %d11,%d0,-256
+1ec8408b eqany.h %d1,%d0,132
+4ed0078b eqany.h %d4,%d7,-256
+5ec0608b eqany.h %d5,%d0,6
+0280308b ge %d0,%d0,3
+0290008b ge %d0,%d0,-256
+62901a8b ge %d6,%d10,-255
+72a0888b ge.u %d7,%d8,8
+c2aa008b ge.u %d12,%d0,160
+b250d08b lt %d11,%d0,-243
+e257808b lt %d14,%d0,-136
+f240008b lt %d15,%d0,0
+0270088b lt.u %d0,%d8,256
+c27e2e8b lt.u %d12,%d14,482
+6340068b max %d6,%d6,0
+f350238b max %d15,%d3,-254
+f350728b max %d15,%d2,-249
+03602a8b max.u %d0,%d10,2
+6360068b max.u %d6,%d6,0
+3315808b min %d3,%d0,-168
+531eb88b min %d5,%d8,-21
+6310068b min %d6,%d6,-256
+1320108b min.u %d1,%d0,1
+3330008b min.u %d3,%d0,256
+1230028b ne %d1,%d2,-256
+c220e58b ne %d12,%d5,14
+f230238b ne %d15,%d3,-254
+94e00a8b or.eq %d9,%d10,0
+b4ee928b or.eq %d11,%d2,233
+f4f0008b or.eq %d15,%d0,-256
+0571008b or.ge %d0,%d0,-240
+7560e08b or.ge %d7,%d0,14
+f570238b or.ge %d15,%d3,-254
+458c4e8b or.ge.u %d4,%d14,196
+b590d28b or.ge.u %d11,%d2,269
+6530068b or.lt %d6,%d6,-256
+75300e8b or.lt %d7,%d14,-256
+f530328b or.lt %d15,%d2,-253
+3540408b or.lt.u %d3,%d0,4
+6540068b or.lt.u %d6,%d6,0
+2500018b or.ne %d2,%d1,0
+65150e8b or.ne %d6,%d14,-176
+a510ee8b or.ne %d10,%d14,-242
+2110698b rsub %d2,%d9,-250
+6100a08b rsub %d6,%d0,10
+f100f08b rsub %d15,%d0,15
+5140208b rsubs %d5,%d0,2
+b150c68b rsubs %d11,%d6,-244
+f140f08b rsubs %d15,%d0,15
+0161008b rsubs.u %d0,%d0,16
+2170208b rsubs.u %d2,%d0,-254
+8170208b rsubs.u %d8,%d0,-254
+06e0008b sh.eq %d0,%d0,0
+66e0068b sh.eq %d6,%d6,0
+f6f0238b sh.eq %d15,%d3,-254
+0772008b sh.ge %d0,%d0,-224
+4760508b sh.ge %d4,%d0,5
+f770e48b sh.ge %d15,%d4,-242
+4790508b sh.ge.u %d4,%d0,261
+a78a008b sh.ge.u %d10,%d0,160
+b7300b8b sh.lt %d11,%d11,-256
+b730c08b sh.lt %d11,%d0,-244
+d7202b8b sh.lt %d13,%d11,2
+6750ff8b sh.lt.u %d6,%d15,271
+d740088b sh.lt.u %d13,%d8,0
+8700c28b sh.ne %d8,%d2,12
+8716b08b sh.ne %d8,%d0,-149
+b710008b sh.ne %d11,%d0,-256
+05e0008b xor.eq %d0,%d0,0
+05e1008b xor.eq %d0,%d0,16
+45f23b8b xor.eq %d4,%d11,-221
+46700e8b xor.ge %d4,%d14,-256
+86600b8b xor.ge %d8,%d11,0
+f670f08b xor.ge %d15,%d0,-241
+9690608b xor.ge.u %d9,%d0,262
+b6900d8b xor.ge.u %d11,%d13,256
+1630708b xor.lt %d1,%d0,-249
+4637848b xor.lt %d4,%d4,-136
+d620158b xor.lt %d13,%d5,1
+b64ed18b xor.lt.u %d11,%d1,237
+f640238b xor.lt.u %d15,%d3,2
+5613fa8b xor.ne %d5,%d10,-193
+7610088b xor.ne %d7,%d8,-256
+b610b08b xor.ne %d11,%d0,-245
+3100248f and %d3,%d4,2
+5110cb8f and %d5,%d11,268
+61c07a8f andn %d6,%d10,7
+91c0908f andn %d9,%d0,9
+2126008f nand %d2,%d0,96
+f130238f nand %d15,%d3,258
+51669a8f nor %d5,%d10,105
+8163008f nor %d8,%d0,48
+0160008f not %d0
+6160068f not %d6
+214d008f or %d2,%d0,208
+4140bd8f or %d4,%d13,11
+01e0248f orn %d0,%d4,2
+11fbc08f orn %d1,%d0,444
+11a30f8f xnor %d1,%d15,48
+f1b0f08f xnor %d15,%d0,271
+0192b88f xor %d0,%d8,299
+f190f08f xor %d15,%d0,271
+4d80209b addih %d4,%d0,55298
+d170909b addih %d13,%d0,5897
+4e006fab cadd %d4,%d14,%d15,6
+bf0078ab cadd %d11,%d15,%d8,7
+dc1000ab cadd %d13,%d12,%d0,-256
+2c3866ab caddn %d2,%d12,%d6,-122
+c2278fab caddn %d12,%d2,%d15,120
+f930f0ab caddn %d15,%d9,%d0,-241
+6d90f0ab sel %d6,%d13,%d0,-241
+cc8007ab sel %d12,%d12,%d7,0
+d28065ab sel %d13,%d2,%d5,6
+64b0a6ab seln %d6,%d4,%d6,-246
+d2b092ab seln %d13,%d2,%d2,-247
+f7b023ab seln %d15,%d7,%d3,-254
+694400bb mov.u %d6,37952
+be7000bb mov.u %d11,59136
+81f060fb mov %e8,7942
+cb30f0fb mov %e12,-19697
+f84000fb mov %e15,-31744
+0436 -
+0630 -
+06b2 -
+0e06 -
+0fb2 -
+0fb6 -
+1c94 -
+1f46 -
+2018 -
+2972 -
+2f1e -
+2f56 -
+2f60 -
+2f72 -
+3406 -
+3772 -
+3f10 -
+4046 -
+4b5e -
+4c80 -
+52ce -
+5836 -
+5946 -
+5f00 -
+5f0a -
+5f72 -
+6932 -
+6fce -
+77b2 -
+7a66 -
+8046 -
+8368 -
+8f46 -
+9d24 -
+9d2e -
+9f38 -
+bcee -
+be72 -
+bf58 -
+bf60 -
+bf9e -
+cf7e -
+df80 -
+e406 -
+e42e -
+e440 -
+eabe -
+f146 -
+f20a -
+f3b6 -
+f56e -
+f972 -
+ff38 -
+ff78 -
+ffa4 -
+ffb6 -
+ffd6 -
+ffe2 -
+ffe6 -
+0010000b -
+00d1008b -
+0111000b -
+03d0300b -
+04d0008b -
+0560008f -
+05e0248f -
+06a0008b -
+09504e0b -
+0960008f -
+09e0248f -
+1131d00b -
+11f0080b -
+12842d0b -
+12b0a00f -
+1320547b -
+17e0200b -
+17f0250b -
+19a30f8f -
+1a802d0b -
+1e48408b -
+1e88408b -
+2031470b -
+2032470b -
+2528080b -
+2814940b -
+2850940b -
+2d20080b -
+3000060f -
+3008600b -
+33d0e00b -
+33e0e00b -
+3734030b -
+40e4d00b -
+4198900b -
+41c8800b -
+4224a10b -
+43083b2b -
+43b4a00b -
+47d0090b -
+47d0540b -
+47f0190b -
+47f2090b -
+4e90078b -
+5070c50b -
+54a0050b -
+5740830b -
+58a0050b -
+5f60830b -
+60a40e0f -
+60c07a8f -
+60c4990b -
+6348060b -
+6360068f -
+67e0068b -
+69228b0b -
+694402bb -
+6b208b0b -
+6ca0783b -
+6d30068b -
+7070032b -
+71300e8b -
+72600f0b -
+7482c40b -
+74a0c40b -
+7590b16b -
+7592b06b -
+7724f00b -
+8004400b -
+80c0208b -
+81f0ff0b -
+85c0030b -
+8921972b -
+91c0080b -
+91c1000b -
+95210d0b -
+97f0b00b -
+9a00000b -
+9e90608b -
+a0d8000b -
+a1d2f00b -
+a241900b -
+a4d0000b -
+a7aa008b -
+a8c0d00b -
+a9a05f0b -
+a9f0b23b -
+b0a8ec0b -
+b2b4e90b -
+b2d0d08b -
+b510300b -
+b5b0d28b -
+b7c0180b -
+b7c4100b -
+b940aa0b -
+be900d8b -
+bf300b8b -
+bf30c08b -
+c0d4000b -
+c318000b -
+c710000b -
+c7e0700b -
+c850000b -
+d010fa0b -
+d400106b -
+e088a00b -
+e0e1400b -
+e1e03a0f -
+e2e0000b -
+e2e03a0f -
+e3c07e2b -
+e808fe2b -
+e8200b0b -
+eca8006b -
+ed30000b -
+f028230b -
+f031000b -
+f032000b -
+f034000b -
+f048020b -
+f070000b -
+f0d0f08b -
+f104d80b -
+f1b0008b -
+f258230b -
+f330238f -
+f390f08f -
+f3d0000b -
+f3d0f00b -
+f4a0f00b -
+f6c0000b -
+f6d0000b -
+f728230b -
+f7d0010b -
+f7d4000b -
+f940f08b -
+fcb2406b -
+fd60f00b -
+fe20040b -
+fe70f08b -
