@@ -63,7 +63,8 @@ pub fn step_unsigned(value: u64, divisor: u32) -> u64 {
     pair(remainder as u32, quotient)
 }
 
-/// Final correction of a signed division, see `step_signed`.
+/// Final correction of a signed division, see `step_signed`. The manual (page 3-88) leaves the
+/// result undefined when the remainder does not fit the divisor. This continues the calculation.
 pub fn adjust(value: u64, divisor: u32) -> u64 {
     let (remainder, quotient) = ((value >> 32) as u32, value as u32);
     let negative = (remainder as i32) < 0;
