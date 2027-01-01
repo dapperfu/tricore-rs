@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, VecDeque};
 use tricore_memory::Memory;
 
 /// Changes with every change of the format.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// The parts are borrowed when a state is saved, and owned when it is restored.
 #[derive(Serialize, Deserialize)]
