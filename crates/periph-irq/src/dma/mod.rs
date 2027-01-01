@@ -41,7 +41,9 @@ pub struct DmaConfig {
 
 impl DmaConfig {
     pub const TC33X: Self = DmaConfig { channels: 64 };
+    pub const TC36X: Self = DmaConfig { channels: 64 };
     pub const TC37X: Self = DmaConfig { channels: 128 };
+    pub const TC38X: Self = DmaConfig { channels: 128 };
     pub const TC39X: Self = DmaConfig { channels: 128 };
 }
 
