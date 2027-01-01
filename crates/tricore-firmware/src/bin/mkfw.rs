@@ -8,10 +8,10 @@ use tricore_firmware::{TC37X, link};
 
 /// Assembles one file. `--no-reloc` resolves branches inside a section in the assembler.
 fn assemble(assembler: &Path, source: &Path, object: &Path) -> Result<Vec<u8>, Box<dyn Error>> {
-    let include = source.parent().unwrap_or(Path::new("."));
+    let include = source.with_file_name("inc");
     let status = Command::new(assembler)
         .args(["-mtc162", "--no-reloc", "-I"])
-        .args([include, Path::new("-o"), object, source])
+        .args([include.as_path(), Path::new("-o"), object, source])
         .status()
         .map_err(|e| format!("cannot run {}: {e}", assembler.display()))?;
     if !status.success() {
