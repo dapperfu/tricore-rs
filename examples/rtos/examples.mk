@@ -60,3 +60,4 @@ $(1).oil := $(wildcard $(5))
 endef
 
 $(eval $(call rtos_example,rtos/SimpleXCPBlink,FreeRTOS))
+$(eval $(call rtos_example,rtos/SimpleXCPBlink,ChibiOS))
