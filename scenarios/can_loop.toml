@@ -1,0 +1,15 @@
+# A frame inside the CAN module. No CAN pad moves.
+firmware = "../crates/tricore-firmware/elf/can_loop.elf"
+time = "5ms"
+
+[[expect]]
+symbol = "can_ok"
+value = 1
+
+[[expect]]
+led = "LED1"
+state = "on"
+
+[[expect]]
+pad = "P20.8"
+steady = true
