@@ -1,7 +1,7 @@
 ASAP2_VERSION 1 71
-/* Blink rates and waves of KIT_A2G_TC375_LITE
+/* Blink rates and waves of an AURIX Lite Kit
  * The build replaces the addresses, which are 0 here, by those of the ELF file. */
-/begin PROJECT LED_Blink_XCP "Blink rates and waves of KIT_A2G_TC375_LITE"
+/begin PROJECT LED_Blink_XCP "Blink rates and waves of an AURIX Lite Kit"
   /begin MODULE LED_Blink_XCP ""
     /include "../../common/xcp/KitXcp.aml"
     /begin MEASUREMENT sine "Sine wave" FLOAT32_IEEE NO_COMPU_METHOD 0 0 -1 1
