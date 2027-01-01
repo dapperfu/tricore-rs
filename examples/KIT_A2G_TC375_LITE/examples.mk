@@ -18,6 +18,7 @@ endef
 
 $(eval $(call kit_example,basics/Hello_World,board idle))
 $(eval $(call kit_example,basics/Multicore_Blink,))
+$(eval $(call kit_example,analog/ADC_Pot,board idle uart pot))
 
 # Examples with XCP have a DBC file, an A2L file and a test that speaks XCP.
 KIT_XCP :=
