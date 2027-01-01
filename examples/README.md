@@ -3,8 +3,8 @@
 Firmware for tricore-sim and for SIL tests. Everything is built from source, out of tree, into `target/examples`.
 
 - `illd_release_tc3x` is the iLLD 1.23.0 release of Infineon as a submodule. It is never changed.
-- `can` has two examples of this project on top of iLLD.
-- `KIT_A2G_TC375_LITE` has fourteen examples for the AURIX TC375 Lite Kit, from LEDs to XCP. [Its README](KIT_A2G_TC375_LITE/README.md) lists them.
+- `KIT_A2G_TC375_LITE` has fifteen examples for the AURIX TC375 Lite Kit. [`Full_Board_Demo`](KIT_A2G_TC375_LITE/applications/Full_Board_Demo) shows the whole board, and [the README](KIT_A2G_TC375_LITE/README.md) lists the others.
+- `can` has two more for the same board, with interrupts: a heartbeat on classic CAN and one on CAN FD, both with XCP.
 - `mk` has the build: the toolchain, the devices of iLLD, the list of examples and the rules.
 
 ## Build
@@ -57,9 +57,9 @@ Another toolchain is another file `mk/toolchain-NAME.mk`, selected with `TOOLCHA
 | `BaseFramework_TC38A` | TC38x | `--device TC38x`, no board | none needed |
 | `BaseFramework_TC39B` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
 | `BlinkyLed_TC39x` | TC39x B | `KIT_A2G_TC397_TFT` | none needed |
-| `heartbeat` | TC37x | `KIT_A2G_TC375_LITE` | `can/heartbeat/heartbeat.dbc` |
-| `heartbeat_fd` | TC37x | `KIT_A2G_TC375_LITE` | `can/heartbeat_fd/heartbeat_fd.dbc` |
-| `Buttons_Pot_CAN`, `LED_Blink_XCP` | TC37x | `KIT_A2G_TC375_LITE` | `NAME.dbc` and `NAME.a2l` in `KIT_A2G_TC375_LITE/applications/NAME` |
+| `heartbeat` | TC37x | `KIT_A2G_TC375_LITE` | `heartbeat.dbc` and `heartbeat.a2l` in `can/heartbeat` |
+| `heartbeat_fd` | TC37x | `KIT_A2G_TC375_LITE` | `heartbeat_fd.dbc` and `heartbeat_fd.a2l` in `can/heartbeat_fd` |
+| `Full_Board_Demo`, `Buttons_Pot_CAN`, `LED_Blink_XCP` | TC37x | `KIT_A2G_TC375_LITE` | `NAME.dbc` and `NAME.a2l` in `KIT_A2G_TC375_LITE/applications/NAME` |
 | the other twelve of `KIT_A2G_TC375_LITE` | TC37x | `KIT_A2G_TC375_LITE` | none needed |
 
 tricore-sim has no model of TC33x ED, TC35x and TC37x ED. Firmware for these three devices builds, but does not run. TC36x and TC38x have a model but no board definition, so `--device` selects them.
@@ -91,6 +91,8 @@ Each file in `scenarios` runs the ELF file of the same name and states what must
 ### CAN
 
 Both CAN examples send a `Status` frame (0x100) every 100 ms and toggle LED1. A `Command` frame (0x200) switches LED2: 0 off, 1 on, 2 toggle. In `heartbeat_fd` the next `Status` frame also returns the two tokens of the command. `heartbeat` uses classic CAN with 500 kbit/s. `heartbeat_fd` uses CAN FD with 500 kbit/s and 2 Mbit/s.
+
+Both also speak XCP in classic frames, with the commands on 0x7E0 and the responses on 0x7E1. The parameter `statusPeriodMs` sets the period of the `Status` frame.
 
 Without an interface, `--can-rate` joins the bus as a node that acknowledges the frames:
 
