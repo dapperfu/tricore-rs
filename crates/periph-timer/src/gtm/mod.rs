@@ -9,6 +9,7 @@
 //! Plans: 78@plans/20270101_013114_tricore-emulator-parallel-build.md
 //! Reference: TC37x appendix V2.0.0 chapter 26; iLLD TC3xx, Gtm drivers and SFR headers.
 mod access;
+mod capture;
 mod cmu;
 mod config;
 mod dtm;
@@ -16,12 +17,14 @@ mod group;
 mod irq;
 mod output;
 mod tbu;
+mod tim;
 
 pub use config::{FIRST_INPUT, GtmDevice};
 
 use crate::clock::{Divider, NEVER, Timebase, WAKE};
 use crate::kernel::Kernel;
 use crate::regs::{bit, field, load, save};
+use capture::TimModule;
 use cmu::{Cmu, CmuClock};
 use config::{ATOM_CHANNELS, Config, Connections, Source, TOM_CHANNELS, tout_port};
 use dtm::{Dtm, DtmClock};
@@ -30,7 +33,7 @@ use irq::Irq;
 use output::{Outcome, Output};
 use serde::{Deserialize, Serialize};
 use sim_kernel::{Rate, SimTime};
-use sim_nets::Drive;
+use sim_nets::{Drive, Logic};
 use sim_periph::{
     Capability, CapabilityStatus, Clock, Ctx, Effect, IrqLine, Peripheral, Port, ResetKind,
     StateError, Token,
@@ -67,6 +70,9 @@ struct State {
     adc: Vec<u32>,
     /// Levels behind the dead time units: OUT and OUT_N of each channel.
     levels: Vec<[bool; 2]>,
+    tims: Vec<TimModule>,
+    /// Levels of `Connections::inputs`.
+    inputs: Vec<bool>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -121,6 +127,8 @@ impl State {
             tout: vec![0; connections.tout.len().div_ceil(8)],
             adc: vec![0; connections.adc.len().div_ceil(ADC_TRIGGERS_PER_UNIT) * 2],
             levels: vec![[true, false]; channels],
+            tims: vec![TimModule::default(); config.tims],
+            inputs: vec![false; connections.inputs.len()],
         }
     }
     /// Clock divider of a cluster. Zero is a stopped cluster.
@@ -411,7 +419,13 @@ impl Gtm {
         let outputs = self.state.outputs.iter().map(|s| s.next);
         let dtms = self.state.dtms.iter().map(Dtm::next);
         let groups = (0..self.state.groups.len()).filter_map(|g| self.time_trigger(g));
-        outputs.chain(dtms).chain(groups).min().unwrap_or(NEVER)
+        let tims = self.state.tims.iter().map(TimModule::next);
+        outputs
+            .chain(dtms)
+            .chain(groups)
+            .chain(tims)
+            .min()
+            .unwrap_or(NEVER)
     }
     /// Does all matches up to `tick`.
     fn advance(&mut self, tick: u64, ctx: &mut Ctx) {
@@ -445,6 +459,8 @@ impl Gtm {
                 self.trigger_group(g, ctx);
             }
         }
+        self.refresh_aux(ctx);
+        self.fire_tims(ctx);
     }
     /// Handles the channels in the order of the trigger chain, which goes through all TOMs and
     /// through all ATOMs. The result is the set of groups that a trigger output activates.
@@ -492,20 +508,23 @@ impl Gtm {
             self.sync(n, false);
         }
         let s = &mut self.state;
+        s.sync_tims();
         s.tbu.sync(s.now, &s.cmu, s.cluster(0));
         let result = change(s);
         let divider = s.cluster(0);
         s.tbu.restart(s.now, &s.cmu, divider);
+        s.restart_tims();
         for n in 0..self.state.outputs.len() {
             self.restart_edges(n);
             self.plan(n);
         }
         result
     }
-    fn gate(&mut self, now: SimTime) {
+    fn gate(&mut self, ctx: &mut Ctx) {
         let s = &mut self.state;
         let rate = s.rate.filter(|_| s.kernel.clocked());
-        s.time.set_rate(now, rate);
+        s.time.set_rate(ctx.now(), rate);
+        self.refresh_tims(ctx);
     }
     /// A kernel reset. `full` also resets the bus interface.
     fn clear(&mut self, full: bool, ctx: &mut Ctx) {
@@ -514,6 +533,7 @@ impl Gtm {
         self.state.time = old.time;
         self.state.rate = old.rate;
         self.state.now = old.now;
+        self.state.inputs = old.inputs;
         if !full {
             self.state.kernel = old.kernel;
         }
@@ -521,7 +541,7 @@ impl Gtm {
         for n in 0..self.state.outputs.len() {
             self.restart_edges(n);
         }
-        self.gate(ctx.now());
+        self.gate(ctx);
         self.emit_all(ctx);
     }
 }
@@ -575,6 +595,7 @@ impl Peripheral for Gtm {
     ) -> Result<(), BusError> {
         self.catch_up(ctx.now(), ctx);
         let result = self.store_register(offset, width, data, ctx);
+        self.refresh_aux(ctx);
         self.arm(ctx);
         result.map_err(|f| f.at(offset, width, Access::Write))
     }
@@ -595,7 +616,25 @@ impl Peripheral for Gtm {
         if clock == Clock::Gtm {
             self.catch_up(ctx.now(), ctx);
             self.state.rate = rate;
-            self.gate(ctx.now());
+            self.gate(ctx);
+            self.arm(ctx);
+        }
+    }
+    fn input(&mut self, port: Port, level: Logic, ctx: &mut Ctx) {
+        let index = port.0.checked_sub(FIRST_INPUT).map(usize::from);
+        let Some(input) = index.and_then(|n| self.state.inputs.get_mut(n)) else {
+            return;
+        };
+        // A floating or conflicting pad keeps the level that the input had.
+        let high = match level {
+            Logic::High => true,
+            Logic::Low => false,
+            Logic::HighZ | Logic::Unknown => return,
+        };
+        if *input != high {
+            *input = high;
+            self.catch_up(ctx.now(), ctx);
+            self.refresh_tims(ctx);
             self.arm(ctx);
         }
     }
@@ -618,7 +657,9 @@ impl Peripheral for Gtm {
         let same = state.outputs.len() == own.outputs.len()
             && state.groups.len() == own.groups.len()
             && state.dtms.len() == own.dtms.len()
-            && state.levels.len() == own.levels.len();
+            && state.levels.len() == own.levels.len()
+            && state.tims.len() == own.tims.len()
+            && state.inputs.len() == own.inputs.len();
         if !same {
             return Err(StateError("state of another device".into()));
         }
@@ -654,7 +695,17 @@ const CAPABILITIES: &[(&str, CapabilityStatus, &str)] = &[
         "Dead time, polarity, constant level, swap, immediate update. Not shut-off, phase shift and special functions.",
     ),
     (
-        "TOUTSEL, ADCTRIG",
+        "TIM",
+        PARTIAL,
+        "TPWM, TPIM, TIEM and TIPM with filter, timeout and AUX_IN. Not TBCM, TGPS, TSSM, external capture and the ARU. Family manual not available locally.",
+    ),
+    (
+        "ATOM modes SOMC, SOMS and SOMB",
+        UNSUPPORTED,
+        "Selecting one is reported as unsupported.",
+    ),
+    (
+        "TOUTSEL, TIMINSEL, ADCTRIG",
         MODELED,
         "Tables of the device appendix.",
     ),

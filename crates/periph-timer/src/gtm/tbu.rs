@@ -58,6 +58,11 @@ impl Tbu {
         };
         base.value.wrapping_add(edges as u32) & bits(n)
     }
+    /// The 24-bit time stamp that the channels see. `high` takes bits 3 to 26 of TS0.
+    pub fn stamp(&self, n: usize, high: bool, now: u64, cmu: &Cmu, divider: u64) -> u32 {
+        let value = self.value(n, now, cmu, divider);
+        (if high && n == 0 { value >> 3 } else { value }) & 0xFF_FFFF
+    }
     /// The tick at which time stamp `n` counts to `target`, after `now`.
     pub fn when(&self, n: usize, target: u32, now: u64, cmu: &Cmu, divider: u64) -> Option<u64> {
         let base = self.bases.get(n)?;

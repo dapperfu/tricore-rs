@@ -11,6 +11,7 @@ use tricore_memory::Width;
 
 const CMU: u32 = 0x300;
 const TBU: u32 = 0x100;
+const TIM: u32 = 0x1000;
 const TOM: u32 = 0x8000;
 const ATOM: u32 = 0xE_8000;
 const MODULE: u32 = 0x800;
@@ -23,7 +24,7 @@ const WRAPPER_END: u32 = 0xA_0000;
 /// Submodules that are not modeled.
 const UNSUPPORTED: &[(u32, u32, &str)] = &[
     (0x034, 0x040, "GTM bridge pointers and MCS access"),
-    (0x040, 0x080, "TIM auxiliary inputs and external capture"),
+    (0x05C, 0x080, "TIM external capture"),
     (0x080, 0x0B0, "GTM_TOMi_OUT and GTM_ATOMi_OUT"),
     (0x180, 0x200, "GTM MON"),
     (0x200, 0x280, "GTM CMP"),
@@ -74,6 +75,8 @@ enum OutputReg {
 pub fn counts(offset: u32) -> bool {
     match offset {
         0x100..0x12C => true,
+        // CNT and TDUC
+        TIM..0x5000 => matches!(offset & 0x7F, 0x08 | 0x14),
         TOM..0x1_8000 => offset & 0x3F == 0x14,
         ATOM..0xF_0000 => offset & 0x7F == 0x18,
         _ => false,
@@ -170,7 +173,12 @@ impl Gtm {
             0x024 => Err(Fault::Unsupported("GTM_HW_CONF")),
             0x028 => Ok(0),
             0x030 => Ok(s.bridge),
+            0x040..0x05C => {
+                let tim = s.tims.get((offset - 0x40) as usize / 4);
+                Ok(tim.ok_or(Fault::Denied)?.aux)
+            }
             0x0B0 => Ok(s.clusters),
+            TIM..0x5000 => self.load_tim(((offset - TIM) / MODULE) as usize, offset % MODULE),
             TBU..0x12C => s.tbu.read(offset - TBU, s.now, &s.cmu, s.cluster(0)),
             CMU..0x350 => s.cmu.read(offset - CMU),
             0x600..0x630 => self.load_icm(offset - 0x600),
@@ -216,6 +224,11 @@ impl Gtm {
             0x0B0 => {
                 let known = (1u32 << (2 * self.config.clusters.len())) - 1;
                 self.with_clocks(|s| s.clusters = data & known);
+            }
+            0x040..0x05C => self.store_tim_aux((offset - 0x40) as usize / 4, data, ctx)?,
+            TIM..0x5000 => {
+                let tim = ((offset - TIM) / MODULE) as usize;
+                self.store_tim(tim, offset % MODULE, data, ctx)?;
             }
             TBU..0x12C => self.with_clocks(|s| s.tbu.write(offset - TBU, data))?,
             CMU..0x350 => self.with_clocks(|s| s.cmu.write(offset - CMU, data, s.now))?,
@@ -373,7 +386,10 @@ impl Gtm {
     fn load_icm(&self, offset: u32) -> Result<u32, Fault> {
         let toms = self.config.tom_channels();
         let first = match offset / 4 {
-            2 | 3 => return Ok(0),
+            n @ 2..=3 => {
+                let tims = self.state.tims.iter().skip(4 * (n as usize - 2)).take(4);
+                return Ok(tims.zip(0..).map(|(t, k)| t.pending() << (8 * k)).sum());
+            }
             n @ 6..=8 => 32 * (n as usize - 6),
             n @ 9..=11 => toms + 32 * (n as usize - 9),
             _ => {
@@ -430,6 +446,10 @@ impl Gtm {
             return Ok(s.kernel.read(reg));
         }
         match offset {
+            0x9_FD40..0x9_FD60 => {
+                let tim = s.tims.get((offset - 0x9_FD40) as usize / 4);
+                Ok(tim.ok_or(Fault::Denied)?.select)
+            }
             0x9_FD60..0x9_FE00 => select_word(&s.tout, offset - 0x9_FD60),
             0x9_FE40..0x9_FE68 => select_word(&s.adc, offset - 0x9_FE40),
             _ => Err(wrapper_fault(offset)),
@@ -439,12 +459,18 @@ impl Gtm {
         if let Some(reg) = kernel_reg(offset) {
             match self.state.kernel.write(reg, lanes, ctx)? {
                 KernelAction::None => {}
-                KernelAction::ClockGate => self.gate(ctx.now()),
+                KernelAction::ClockGate => self.gate(ctx),
                 KernelAction::Reset => self.clear(false, ctx),
             }
             return Ok(());
         }
         let (registers, index, first) = match offset {
+            0x9_FD40..0x9_FD60 => {
+                let tim = (offset - 0x9_FD40) as usize / 4;
+                let old = self.state.tims.get(tim).ok_or(Fault::Denied)?.select;
+                self.store_tim_select(tim, lanes.merge(old, u32::MAX), ctx);
+                return Ok(());
+            }
             0x9_FD60..0x9_FE00 => {
                 let n = (offset - 0x9_FD60) as usize / 4;
                 (&mut self.state.tout, n, 8 * n)
