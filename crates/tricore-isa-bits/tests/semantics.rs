@@ -275,6 +275,20 @@ fn crc32_check_value() {
     assert_eq!(byte(little, b'9'), 0xCBF4_3926);
 }
 
+/// Header checksums that the code examples of Infineon store in their boot mode headers
+/// (`Ifx_Cfg_SswBmhd.c` of TC3xx, `BootModeHeader_0` of TC2xx), over the words before them.
+#[test]
+fn crc32_of_boot_mode_headers() {
+    let headers: [(&[u32], u32); 2] = [
+        (&[0xB359_00FE, 0xA000_0000], 0x3179_5570),
+        (&[0, 0xB359_0070, 0, 0, 0, 0], 0x791E_B864),
+    ];
+    for (words, expected) in headers {
+        let crc = words.iter().fold(0, |seed, &w| binary("crc32", seed, w));
+        assert_eq!(crc, expected);
+    }
+}
+
 fn crcn(seed: u32, control: u32, data: impl IntoIterator<Item = u32>) -> u32 {
     data.into_iter().fold(seed, |seed, data| {
         let mut r = regs(&[(3, seed), (4, control), (5, data)]);
