@@ -33,9 +33,60 @@ Build `/projects/llvm-tricore/reference/tricore-gcc-toolchain-13.4.1` from sourc
 | 10 | Does `TRICORE_GCC` of the Makefiles point to it by default? | No, the default stays. The path is passed as before |
 | 11 | Are the build files kept? | Yes, for a later rebuild. They are ignored by git |
 
+## Result
+
+The toolchain of tag 13.4.1 needs two fixes of its source. They are in the fetched copies only, and `compiler/build` is not in git, so they are here too.
+
+1. binutils, `bfd/elf32-mcs.c`: `mcs_info_to_howto_rela` returned nothing, but its caller checks the result. GCC 15 rejects this.
+
+```diff
+diff --git a/bfd/elf32-mcs.c b/bfd/elf32-mcs.c
+index 91a5988c..be406961 100644
+--- a/bfd/elf32-mcs.c
++++ b/bfd/elf32-mcs.c
+@@ -234,7 +234,7 @@ mcs_reloc_name_lookup (bfd *abfd ATTRIBUTE_UNUSED,
+ 
+ /* Set the howto pointer for an Lattice Mico32 ELF reloc.  */
+ 
+-static void
++static bool
+ mcs_info_to_howto_rela (bfd *abfd ATTRIBUTE_UNUSED,
+                          arelent *cache_ptr,
+                          Elf_Internal_Rela *dst)
+@@ -244,6 +244,7 @@ mcs_info_to_howto_rela (bfd *abfd ATTRIBUTE_UNUSED,
+   r_type = ELF32_R_TYPE (dst->r_info);
+   BFD_ASSERT (r_type < (unsigned int) R_MCS_max);
+   cache_ptr->howto = &mcs_elf_howto_table[r_type];
++  return true;
+ }
+ 
+ /* Handle the R_PPC_ADDR16_HA and R_PPC_REL16_HA relocs.  */
+```
+
+2. GCC, `tricore.cc`: with `-fdata-sections` a variable came into `.led1` and not `.data.led1`. No rule of a linker script matches that, so the startup code did not initialize it. This is issue 22 of `NoMore201/tricore-gcc-toolchain`.
+
+```diff
+diff --git a/gcc/config/tricore/tricore.cc b/gcc/config/tricore/tricore.cc
+index 82065e535..74b5a9df6 100644
+--- a/gcc/config/tricore/tricore.cc
++++ b/gcc/config/tricore/tricore.cc
+@@ -9479,7 +9479,7 @@ tric_asm_unique_section (tree decl, int reloc)
+           else                      ss3 = SS_ALIGN_1;
+         }
+ 
+-	  tsec = (const tric_section_t*) tric_data_section[ss1][ss2][ss3]->unnamed.data;
++	  tsec = tric_data_section_ext[ss1][ss2][ss3];
+     }
+   name = IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (decl));
+   name = targetm.strip_name_encoding (name);
+```
+
+- `MAKEINFO=true` leaves out the info manuals, because `makeinfo` is not installed.
+- 79 of the 80 checks of `make -C examples test` pass. `Stack_Monitor_TC334` expects the exact stack sizes of GCC 11.3.1, and GCC 13.4.1 uses 8 bytes more.
+
 ## TODO
 
 - [x] Save and commit this plan
 - [x] Ignore `compiler/gcc` and `compiler/build` in git
-- [ ] Build and install with distcc
-- [ ] Check the compiler: versions, C and C++ programs, an example of this project in the simulator
+- [x] Build and install with distcc
+- [x] Check the compiler: versions, C and C++ programs, an example of this project in the simulator
