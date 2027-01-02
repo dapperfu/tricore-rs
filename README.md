@@ -204,7 +204,7 @@ cd aurix-tc334-sil && cargo run --release
 
 ## Web page
 
-[The web page](https://dapperfu.github.io/tricore-rs/sil/) is the whole simulator in one HTML file: the TC375 and the TC334 Lite Kit, tricore-rs as WebAssembly, ten of the [examples](examples/README.md) and a CAN bus of its own. It makes no network connection, so a saved copy of `docs/sil/index.html` also works from disk. [The start page](https://dapperfu.github.io/tricore-rs/) has a link to each program.
+[The web page](https://dapperfu.github.io/tricore-rs/sil/) is the whole simulator in one HTML file: the TC375 and the TC334 Lite Kit, tricore-rs as WebAssembly, ten of the [examples](examples/README.md) and a CAN bus of its own. A saved copy of `docs/sil/index.html` also works from disk. [The start page](https://dapperfu.github.io/tricore-rs/) has a link to each program.
 
 - **Board**: the first list at the top. Each program is there for both boards.
 - **Programs**: the second list. It has a line for each operating system, which opens to its programs:
