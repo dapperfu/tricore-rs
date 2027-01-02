@@ -60,7 +60,7 @@ A second example for the three systems and both Lite Kits. BUTTON1 switches LED1
 - [ ] The build: more parts for an example, mutexes of FreeRTOS and events of Trampoline
 - [x] `examples/rtos/SwitchPwmXCP/common`: the code in common, its DBC and A2L file and its test
 - [x] `examples/rtos/SwitchPwmXCP/FreeRTOS`
-- [ ] `examples/rtos/SwitchPwmXCP/ChibiOS`
+- [x] `examples/rtos/SwitchPwmXCP/ChibiOS`
 - [ ] `examples/rtos/SwitchPwmXCP/Trampoline`
 - [ ] READMEs
 - [ ] Build with make and CMake, and run all tests
