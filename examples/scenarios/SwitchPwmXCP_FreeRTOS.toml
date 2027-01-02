@@ -1,0 +1,86 @@
+# SwitchPwmXCP with FreeRTOS, without an XCP master: a press switches LED1, the LEDs at X2 have six brightnesses,
+# and the frame has the potentiometer in bits 0 to 11, then the button, LED1 and its flag.
+# common/sil_test.py in the folder of the example tests the parameters over XCP.
+firmware = "../rtos/SwitchPwmXCP/FreeRTOS/SwitchPwmXCP_FreeRTOS_TC375.elf"
+board = "KIT_A2G_TC375_LITE"
+time = "300ms"
+can = "500k"
+
+[[step]]
+set = "POT"
+to = "1.65V"
+
+[[step]]
+at = "102ms"
+press = "BUTTON1"
+
+[[step]]
+at = "150ms"
+release = "BUTTON1"
+
+[[step]]
+at = "200ms"
+set = "POT"
+to = "3.3V"
+
+# 2048 and the flag, then the button, then LED1 too.
+[[expect]]
+can = "121#0048"
+
+[[expect]]
+can = "121#0078"
+
+[[expect]]
+can = "121#0068"
+
+# 4095.
+[[expect]]
+can = "121#FF6F"
+
+[[expect]]
+led = "LED1"
+state = "on"
+
+[[expect]]
+pad = "P33.0"
+level = "high"
+
+[[expect]]
+pad = "P33.2"
+from = "50ms"
+to = "290ms"
+frequency = "1kHz"
+duty = 50.0
+tolerance = 0.1
+
+[[expect]]
+pad = "P33.4"
+from = "50ms"
+to = "290ms"
+frequency = "1kHz"
+duty = 25.0
+tolerance = 0.1
+
+[[expect]]
+pad = "P33.6"
+from = "50ms"
+to = "290ms"
+frequency = "1kHz"
+duty = 12.5
+tolerance = 0.1
+
+[[expect]]
+pad = "P33.8"
+from = "50ms"
+to = "290ms"
+frequency = "1kHz"
+duty = 6.25
+tolerance = 0.1
+
+[[expect]]
+pad = "P33.10"
+from = "50ms"
+to = "290ms"
+frequency = "1kHz"
+duty = 3.125
+tolerance = 0.1
