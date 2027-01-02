@@ -1,6 +1,6 @@
 # Ports
 
-Three operating systems from `third-party` on the AURIX TC3xx, with GCC and iLLD. The submodules are not changed. [SimpleXCPBlink](../examples/rtos/SimpleXCPBlink/README.md) is the same program with each of them.
+Three operating systems from `third-party` on the AURIX TC3xx, with GCC and iLLD. The submodules are not changed. [SimpleXCPBlink](../examples/rtos/SimpleXCPBlink/README.md) is the same program with each of them, and [SwitchPwmXCP](../examples/rtos/SwitchPwmXCP/README.md) a larger one with mutexes and events.
 
 | Folder | System | Files |
 |---|---|---|
