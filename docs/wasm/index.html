@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Nothing may be fetched: the page is complete, and the browser holds it to that. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:">
+<!-- Only the page counter at the end may be fetched: the page is otherwise complete, and the browser holds it to that. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: https://bbclone.eabi.xyz">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AURIX Lite Kit simulator</title>
 <link rel="icon" href="data:,">
@@ -39,5 +39,6 @@
   } catch (e) { failed(e); }
 })();
 </script>
+<img src="https://bbclone.eabi.xyz/1x1.png?name=tricore:%20sil" alt="" width="1" height="1">
 </body>
 </html>
