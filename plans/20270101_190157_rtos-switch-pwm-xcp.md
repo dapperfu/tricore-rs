@@ -56,7 +56,7 @@ A second example for the three systems and both Lite Kits. BUTTON1 switches LED1
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] `examples/rtos/common`: start and kernel settings, used by SimpleXCPBlink
+- [x] `examples/rtos/common`: start and kernel settings, used by SimpleXCPBlink
 - [ ] The build: more parts for an example, mutexes of FreeRTOS and events of Trampoline
 - [ ] `examples/rtos/SwitchPwmXCP/common`: the code in common, its DBC and A2L file and its test
 - [ ] `examples/rtos/SwitchPwmXCP/FreeRTOS`
