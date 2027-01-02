@@ -1,0 +1,91 @@
+/*
+ * The tasks of SwitchPwmXCP, when they run, and what they share. goil makes the tables of Trampoline from it.
+ *
+ * Part of tricore-rs, see LICENSE.
+ */
+OIL_VERSION = "2.5";
+
+IMPLEMENTATION trampoline {
+};
+
+CPU SwitchPwmXCP {
+  OS config {
+    STATUS = EXTENDED;
+    BUILD = FALSE;
+  };
+
+  APPMODE std {
+  };
+
+  EVENT Pressed {
+    MASK = AUTO;
+  };
+
+  EVENT Update {
+    MASK = AUTO;
+  };
+
+  /* Inputs and Xcp send on CAN. */
+  RESOURCE Can {
+    RESOURCEPROPERTY = STANDARD;
+  };
+
+  /* SystemCounter counts milliseconds, see tc3xx/config.oil. */
+  ALARM ButtonAlarm {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = Button; };
+    AUTOSTART = TRUE { APPMODE = std; ALARMTIME = 1; CYCLETIME = 5; };
+  };
+
+  ALARM LightsAlarm {
+    COUNTER = SystemCounter;
+    ACTION = SETEVENT { TASK = Lights; EVENT = Update; };
+    AUTOSTART = TRUE { APPMODE = std; ALARMTIME = 1; CYCLETIME = 10; };
+  };
+
+  ALARM InputsAlarm {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = Inputs; };
+    AUTOSTART = TRUE { APPMODE = std; ALARMTIME = 1; CYCLETIME = 10; };
+  };
+
+  ALARM XcpAlarm {
+    COUNTER = SystemCounter;
+    ACTION = ACTIVATETASK { TASK = Xcp; };
+    AUTOSTART = TRUE { APPMODE = std; ALARMTIME = 1; CYCLETIME = 1; };
+  };
+
+  TASK Button {
+    PRIORITY = 4;
+    SCHEDULE = FULL;
+    ACTIVATION = 1;
+    AUTOSTART = FALSE;
+  };
+
+  TASK Lights {
+    PRIORITY = 3;
+    SCHEDULE = FULL;
+    ACTIVATION = 1;
+    AUTOSTART = TRUE { APPMODE = std; };
+    EVENT = Pressed;
+    EVENT = Update;
+  };
+
+  TASK Inputs {
+    PRIORITY = 2;
+    SCHEDULE = FULL;
+    ACTIVATION = 1;
+    AUTOSTART = FALSE;
+    RESOURCE = Can;
+    STACKSIZE = 1024;
+  };
+
+  TASK Xcp {
+    PRIORITY = 1;
+    SCHEDULE = FULL;
+    ACTIVATION = 1;
+    AUTOSTART = FALSE;
+    RESOURCE = Can;
+    STACKSIZE = 1024;
+  };
+};

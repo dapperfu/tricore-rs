@@ -61,6 +61,6 @@ A second example for the three systems and both Lite Kits. BUTTON1 switches LED1
 - [x] `examples/rtos/SwitchPwmXCP/common`: the code in common, its DBC and A2L file and its test
 - [x] `examples/rtos/SwitchPwmXCP/FreeRTOS`
 - [x] `examples/rtos/SwitchPwmXCP/ChibiOS`
-- [ ] `examples/rtos/SwitchPwmXCP/Trampoline`
+- [x] `examples/rtos/SwitchPwmXCP/Trampoline`
 - [ ] READMEs
 - [ ] Build with make and CMake, and run all tests
