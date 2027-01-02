@@ -28,21 +28,25 @@
 
   <h2>Run it in the browser</h2>
   <p><a href="sil/index.html">Open the web simulator</a>. It is the whole simulator in one HTML file: the chip, the AURIX TC375
-  and TC334 Lite Kits, ten programs for the first and nine for the second, and a CAN bus of its own, <code>vcan0</code>. There is nothing to install, no server and no network
+  and TC334 Lite Kits, ten programs for each, and a CAN bus of its own, <code>vcan0</code>. There is nothing to install, no server and no network
   connection. Save the file, and it also works from disk. Load your own ELF, DBC and A2L with <strong>Load file…</strong>, or
   drop them on the page. They stay in your browser.</p>
   <div class="table"><table>
     <tr><th>Program</th><th>Other board</th><th>What to see</th></tr>
-    <tr><td><a href="sil/index.html#Hello_World">Hello_World</a></td><td><a href="sil/index.html?board=TC334#Hello_World">TC334</a></td><td>LED1 blinks, and LED2 is on while BUTTON1 is pressed</td></tr>
+    <tr><th colspan="3">No operating system</th></tr>
+    <tr><td><a href="sil/index.html?view=Both&amp;can=signals#Full_Board_Demo">Full_Board_Demo</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both&amp;can=signals#Full_Board_Demo">TC334</a></td><td>All CPUs, LEDs, button, potentiometer, temperature, EEPROM, CAN and XCP</td></tr>
     <tr><td><a href="sil/index.html?view=Both&amp;can=signals#Blink6">Blink6</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both&amp;can=signals#Blink6">TC334</a></td><td>Six LEDs at connector X2 count in binary, and you set each over XCP. The potentiometer is on CAN</td></tr>
-    <tr><td><a href="sil/index.html#Multicore_Blink">Multicore_Blink</a></td><td></td><td>Two CPUs blink an LED each, from their own timers. Only for the TC375: the TC334 has one CPU</td></tr>
-    <tr><td><a href="sil/index.html#ADC_Pot">ADC_Pot</a></td><td><a href="sil/index.html?board=TC334#ADC_Pot">TC334</a></td><td>The LEDs show the position of the potentiometer</td></tr>
-    <tr><td><a href="sil/index.html#GTM_PWM_Pot">GTM_PWM_Pot</a></td><td><a href="sil/index.html?board=TC334#GTM_PWM_Pot">TC334</a></td><td>The potentiometer dims LED1</td></tr>
     <tr><td><a href="sil/index.html?can=signals#Buttons_Pot_CAN">Buttons_Pot_CAN</a></td><td><a href="sil/index.html?board=TC334&amp;can=signals#Buttons_Pot_CAN">TC334</a></td><td>Button, potentiometer and LEDs on CAN and XCP</td></tr>
     <tr><td><a href="sil/index.html?view=Both#LED_Blink_XCP">LED_Blink_XCP</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both#LED_Blink_XCP">TC334</a></td><td>Blink rates and waves that you set over XCP</td></tr>
-    <tr><td><a href="sil/index.html#SMU_Alarm">SMU_Alarm</a></td><td><a href="sil/index.html?board=TC334#SMU_Alarm">TC334</a></td><td>BUTTON1 raises an alarm in the safety management unit, which switches LED2</td></tr>
-    <tr><td><a href="sil/index.html#Watchdog_Reset">Watchdog_Reset</a></td><td><a href="sil/index.html?board=TC334#Watchdog_Reset">TC334</a></td><td>BUTTON1 makes the program hang, and the watchdog resets the chip</td></tr>
-    <tr><td><a href="sil/index.html?view=Both&amp;can=signals#Full_Board_Demo">Full_Board_Demo</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both&amp;can=signals#Full_Board_Demo">TC334</a></td><td>All CPUs, LEDs, button, potentiometer, temperature, EEPROM, CAN and XCP</td></tr>
+    <tr><th colspan="3">FreeRTOS: tasks that loop and wait</th></tr>
+    <tr><td><a href="sil/index.html?view=Both#SimpleXCPBlink_FreeRTOS">SimpleXCPBlink</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both#SimpleXCPBlink_FreeRTOS">TC334</a></td><td>LED1 blinks, and you switch it off over XCP</td></tr>
+    <tr><td><a href="sil/index.html?view=Both&amp;can=signals#SwitchPwmXCP_FreeRTOS">SwitchPwmXCP</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both&amp;can=signals#SwitchPwmXCP_FreeRTOS">TC334</a></td><td>BUTTON1 switches LED1, six LEDs with a brightness each, inputs on CAN, 13 parameters over XCP</td></tr>
+    <tr><th colspan="3">ChibiOS: threads that loop and wait</th></tr>
+    <tr><td><a href="sil/index.html?view=Both#SimpleXCPBlink_ChibiOS">SimpleXCPBlink</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both#SimpleXCPBlink_ChibiOS">TC334</a></td><td>LED1 blinks, and you switch it off over XCP</td></tr>
+    <tr><td><a href="sil/index.html?view=Both&amp;can=signals#SwitchPwmXCP_ChibiOS">SwitchPwmXCP</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both&amp;can=signals#SwitchPwmXCP_ChibiOS">TC334</a></td><td>BUTTON1 switches LED1, six LEDs with a brightness each, inputs on CAN, 13 parameters over XCP</td></tr>
+    <tr><th colspan="3">Trampoline: OSEK tasks that alarms start</th></tr>
+    <tr><td><a href="sil/index.html?view=Both#SimpleXCPBlink_Trampoline">SimpleXCPBlink</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both#SimpleXCPBlink_Trampoline">TC334</a></td><td>LED1 blinks, and you switch it off over XCP</td></tr>
+    <tr><td><a href="sil/index.html?view=Both&amp;can=signals#SwitchPwmXCP_Trampoline">SwitchPwmXCP</a></td><td><a href="sil/index.html?board=TC334&amp;view=Both&amp;can=signals#SwitchPwmXCP_Trampoline">TC334</a></td><td>BUTTON1 switches LED1, six LEDs with a brightness each, inputs on CAN, 13 parameters over XCP</td></tr>
   </table></div>
 
   <h2>Run it on a PC</h2>
