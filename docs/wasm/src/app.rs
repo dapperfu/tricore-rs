@@ -584,6 +584,7 @@ fn program_list(ui: &mut egui::Ui, name: &str) -> Option<&'static Program> {
     let list = egui::Popup::menu(&button).width(250.0).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
     let chosen = list.show(|ui| {
         let mut chosen = None;
+        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
         egui::ScrollArea::vertical().max_height(height).min_scrolled_height(height).show(ui, |ui| {
             for system in System::ALL {
                 let line = egui::CollapsingHeader::new(system.title()).default_open(current == Some(system));
