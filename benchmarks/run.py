@@ -44,7 +44,7 @@ KERNELS = {
     "calls": ("Calls", "recursive Fibonacci; each call saves 16 words"),
     "float": ("Floating point", "single precision multiply and add"),
 }
-# The programs of the web page, and the worst case: a program that polls.
+# Programs for the TC375, and the worst case: a program that polls.
 PROGRAMS = {
     "Hello_World": "blinks from a timer and reads a button",
     "Multicore_Blink": "three CPUs, a timer each",
@@ -309,7 +309,8 @@ def page(r):
     programs = []
     for name, what in PROGRAMS.items():
         cost = r["programs"][name]["seconds_per_second"]
-        link = f'<a href="sil/index.html#{name}">{name}</a>' if name != "heartbeat" else name
+        in_page = (TOP / f"docs/wasm/programs/TC375/{name}.elf").exists()
+        link = f'<a href="sil/index.html#{name}">{name}</a>' if in_page else name
         programs.append(row(f"{link}<br><span class=\"note\">{html.escape(what)}</span>",
                             duration(cost), times(1 / cost)))
     pad = r["kernels"]["pad"]

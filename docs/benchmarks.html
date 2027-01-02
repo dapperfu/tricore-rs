@@ -51,14 +51,14 @@
   for an interrupt costs nothing, so most firmware runs much faster than the board.</p>
   <div class="table"><table>
     <tr><th>Program</th><th class="number">Time for 1 s of the board</th><th class="number">Speed against real time</th></tr>
-<tr><td><a href="sil/index.html#Hello_World">Hello_World</a><br><span class="note">blinks from a timer and reads a button</span></td><td class="number">5.21 ms</td><td class="number">192×</td></tr>
-<tr><td><a href="sil/index.html#Multicore_Blink">Multicore_Blink</a><br><span class="note">three CPUs, a timer each</span></td><td class="number">490 µs</td><td class="number">2,042×</td></tr>
-<tr><td><a href="sil/index.html#ADC_Pot">ADC_Pot</a><br><span class="note">converts the potentiometer</span></td><td class="number">78.3 ms</td><td class="number">12.8×</td></tr>
-<tr><td><a href="sil/index.html#GTM_PWM_Pot">GTM_PWM_Pot</a><br><span class="note">PWM of 1 kHz</span></td><td class="number">91.2 ms</td><td class="number">11.0×</td></tr>
+<tr><td>Hello_World<br><span class="note">blinks from a timer and reads a button</span></td><td class="number">5.21 ms</td><td class="number">192×</td></tr>
+<tr><td>Multicore_Blink<br><span class="note">three CPUs, a timer each</span></td><td class="number">490 µs</td><td class="number">2,042×</td></tr>
+<tr><td>ADC_Pot<br><span class="note">converts the potentiometer</span></td><td class="number">78.3 ms</td><td class="number">12.8×</td></tr>
+<tr><td>GTM_PWM_Pot<br><span class="note">PWM of 1 kHz</span></td><td class="number">91.2 ms</td><td class="number">11.0×</td></tr>
 <tr><td><a href="sil/index.html#Buttons_Pot_CAN">Buttons_Pot_CAN</a><br><span class="note">CAN frame every 10 ms, and XCP</span></td><td class="number">102 ms</td><td class="number">9.83×</td></tr>
 <tr><td><a href="sil/index.html#LED_Blink_XCP">LED_Blink_XCP</a><br><span class="note">CAN frames and XCP</span></td><td class="number">110 ms</td><td class="number">9.12×</td></tr>
-<tr><td><a href="sil/index.html#SMU_Alarm">SMU_Alarm</a><br><span class="note">blinks, alarm on a button</span></td><td class="number">4.72 ms</td><td class="number">212×</td></tr>
-<tr><td><a href="sil/index.html#Watchdog_Reset">Watchdog_Reset</a><br><span class="note">serves the watchdog</span></td><td class="number">5.37 ms</td><td class="number">186×</td></tr>
+<tr><td>SMU_Alarm<br><span class="note">blinks, alarm on a button</span></td><td class="number">4.72 ms</td><td class="number">212×</td></tr>
+<tr><td>Watchdog_Reset<br><span class="note">serves the watchdog</span></td><td class="number">5.37 ms</td><td class="number">186×</td></tr>
 <tr><td><a href="sil/index.html#Full_Board_Demo">Full_Board_Demo</a><br><span class="note">all three CPUs, ADC, PWM, I2C, CAN and XCP</span></td><td class="number">110 ms</td><td class="number">9.12×</td></tr>
 <tr><td>heartbeat<br><span class="note">CPUs that poll a timer and never wait</span></td><td class="number">16.0 s</td><td class="number">0.062×</td></tr>
   </table></div>
