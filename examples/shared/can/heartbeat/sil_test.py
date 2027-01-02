@@ -19,7 +19,7 @@ written = master.write("statusPeriodMs", 20)
 # The first Status frames are due at 0 ms and 50 ms, and the new period counts from there: 70 ms, 90 ms and so
 # on. The measurement starts later than 50 ms, so the counter shows when the frames before it were sent.
 daq = master.measure(["statusCounter", "led1", "led2", "button1", "uptimeMs"])
-master.wait(200 - master.now)
+master.wait(300 - master.now)
 master.stop_measuring()
 commands = master.read("commandCounter")
 master.run()
@@ -39,5 +39,6 @@ check("Status frames until each sample", [s["statusCounter"] for s in samples],
 gaps = [b - a for a, b in zip(changes, changes[1:])]
 check("longest time between Status frames in ms", max(gaps), 20, 1)
 check("shortest time between Status frames in ms", min(gaps), 20, 1)
-check("LED1 changes with each Status frame", last["led1"], (last["statusCounter"]) % 2)
+# LED1 is on from 0 ms to 250 ms. The period of the Status frame does not matter.
+check("LED1 in each sample", [s["led1"] for s in samples], [int(s["uptimeMs"] < 250) for s in samples])
 check.finish()

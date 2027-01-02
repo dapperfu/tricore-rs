@@ -1,7 +1,7 @@
 /*
  * Heartbeat on classic CAN with 500 kbit/s, for the Lite Kits.
  *
- * The board sends a Status frame every 50 ms and toggles LED1. A Command frame switches LED2.
+ * The board sends a Status frame every 50 ms, and toggles LED1 every 250 ms. A Command frame switches LED2.
  * heartbeat.dbc describes both frames. CPU1 and CPU2 run the code of the iLLD base framework.
  *
  * An XCP master reads the values and sets the period of the Status frame, see heartbeat.a2l.
@@ -29,6 +29,9 @@
 #define MAX_DATA_WORDS 16
 
 #define XCP_EVENT_MS 10
+
+/* LED1 changes at this interval, whatever statusPeriodMs is. */
+#define LED1_TOGGLE_MS 250
 
 /* Limits of statusPeriodMs. */
 #define MIN_PERIOD_MS 10
@@ -202,18 +205,23 @@ void core0_main(void)
 
     uint32 ticksPerMs = (uint32)IfxStm_getTicksFromMilliseconds(&MODULE_STM0, 1);
     uint64 statusDue  = IfxStm_get(&MODULE_STM0);
+    uint64 ledDue     = statusDue;
     uint64 eventDue   = statusDue;
 
     while (1)
     {
-        /* One time for both, so that a sample always follows the Status frame of the same instant. */
+        /* One time for all, so that a frame and a sample always follow what is due at the same instant. */
         uint64 now = IfxStm_get(&MODULE_STM0);
 
         BoardXcp_poll();
+        if (now >= ledDue)
+        {
+            ledDue += LED1_TOGGLE_MS * ticksPerMs;
+            Board_toggleLed(Board_Led_1);
+        }
         if (now >= statusDue)
         {
             statusDue += statusPeriodTicks(ticksPerMs);
-            Board_toggleLed(Board_Led_1);
             sendStatus();
         }
         if (now >= eventDue)

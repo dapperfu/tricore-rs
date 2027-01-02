@@ -1,4 +1,5 @@
 # The Status frames of heartbeat.dbc, every 50 ms, before and after a Command frame and a pressed button.
+# LED1 changes every 250 ms.
 # Bytes of Status: Counter, flags (1 Led1, 2 Led2, 4 Button1), CommandCounter, unused, Uptime in ms.
 firmware = "../shared/can/heartbeat/heartbeat_TC375.elf"
 board = "KIT_A2G_TC375_LITE"
@@ -17,13 +18,13 @@ press = "BUTTON1"
 can = "100#0001000000000000"
 
 [[expect]]
-can = "100#0100000032000000"
+can = "100#0101000032000000"
 
 [[expect]]
 can = "100#0201000064000000"
 
 [[expect]]
-can = "100#0302010096000000"
+can = "100#0303010096000000"
 
 [[expect]]
 can = "100#04030100C8000000"
@@ -32,7 +33,7 @@ can = "100#04030100C8000000"
 can = "100#05060100FA000000"
 
 [[expect]]
-can = "100#060701002C010000"
+can = "100#060601002C010000"
 
 [[expect]]
 at = "124ms"
@@ -45,7 +46,7 @@ state = "on"
 
 [[expect]]
 pad = "P00.5"
-edges = 7
+edges = 2
 
 [[expect]]
 traps = 0

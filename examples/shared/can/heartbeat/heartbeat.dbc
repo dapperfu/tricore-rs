@@ -38,7 +38,7 @@ CM_ BO_ 512 "Sent once for each change of LED2. There is no timeout.";
 CM_ BO_ 2016 "XCP command in a classic frame. The meaning of the bytes is in the XCP standard.";
 CM_ BO_ 2017 "XCP response or measurement in a classic frame, often shorter than 8 bytes. The A2L file describes the values.";
 CM_ SG_ 256 Counter "Counts the cycles of this message. A gap is a cycle in which the previous frame was still waiting.";
-CM_ SG_ 256 Led1 "Changes in every cycle.";
+CM_ SG_ 256 Led1 "Changes every 250 ms, independent of the cycle.";
 CM_ SG_ 256 CommandCounter "Counts the received Command messages.";
 CM_ SG_ 256 Uptime "Time since the reset.";
 

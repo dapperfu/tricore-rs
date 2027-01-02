@@ -34,7 +34,7 @@ ASAP2_VERSION 1 71
       SYMBOL_LINK "button1" 0
       /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
     /end MEASUREMENT
-    /begin CHARACTERISTIC statusPeriodMs "Period of the Status frame and of LED1 in ms" VALUE 0x00000000 RL_ULONG 0 NO_COMPU_METHOD 10 10000
+    /begin CHARACTERISTIC statusPeriodMs "Period of the Status frame in ms" VALUE 0x00000000 RL_ULONG 0 NO_COMPU_METHOD 10 10000
       SYMBOL_LINK "statusPeriodMs" 0
     /end CHARACTERISTIC
   /end MODULE
