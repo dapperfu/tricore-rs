@@ -1,0 +1,62 @@
+ASAP2_VERSION 1 71
+/* A switch and six PWM LEDs on an AURIX Lite Kit, the same for each operating system
+ * The build replaces the addresses, which are 0 here, by those of the ELF file. */
+/begin PROJECT SwitchPwmXCP "A switch and six PWM LEDs on an AURIX Lite Kit"
+  /begin MODULE SwitchPwmXCP ""
+    /include "../../../shared/common/xcp/KitXcp.aml"
+    /begin MEASUREMENT led1 "1 while LED1 is on" UBYTE NO_COMPU_METHOD 0 0 0 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "led1" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT button1 "1 while BUTTON1 is pressed" UBYTE NO_COMPU_METHOD 0 0 0 1
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "button1" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin MEASUREMENT potentiometer "Result of the converter, 4095 is 3.3 V" UWORD NO_COMPU_METHOD 0 0 0 4095
+      ECU_ADDRESS 0x00000000
+      SYMBOL_LINK "potentiometer" 0
+      /begin IF_DATA XCP /begin DAQ_EVENT FIXED_EVENT_LIST EVENT 0 /end DAQ_EVENT /end IF_DATA
+    /end MEASUREMENT
+    /begin CHARACTERISTIC led1Enabled "0 switches LED1 off, and BUTTON1 has no effect" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "led1Enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_28_enabled "0 switches the LED at X2.28 (P33.0) off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "X2_28_enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_28_duty_pct "Brightness of the LED at X2.28 (P33.0) in percent" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 100
+      SYMBOL_LINK "X2_28_duty_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_30_enabled "0 switches the LED at X2.30 (P33.2) off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "X2_30_enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_30_duty_pct "Brightness of the LED at X2.30 (P33.2) in percent" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 100
+      SYMBOL_LINK "X2_30_duty_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_32_enabled "0 switches the LED at X2.32 (P33.4) off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "X2_32_enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_32_duty_pct "Brightness of the LED at X2.32 (P33.4) in percent" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 100
+      SYMBOL_LINK "X2_32_duty_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_34_enabled "0 switches the LED at X2.34 (P33.6) off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "X2_34_enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_34_duty_pct "Brightness of the LED at X2.34 (P33.6) in percent" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 100
+      SYMBOL_LINK "X2_34_duty_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_36_enabled "0 switches the LED at X2.36 (P33.8) off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "X2_36_enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_36_duty_pct "Brightness of the LED at X2.36 (P33.8) in percent" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 100
+      SYMBOL_LINK "X2_36_duty_pct" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_38_enabled "0 switches the LED at X2.38 (P33.10) off" VALUE 0x00000000 RL_UBYTE 0 NO_COMPU_METHOD 0 1
+      SYMBOL_LINK "X2_38_enabled" 0
+    /end CHARACTERISTIC
+    /begin CHARACTERISTIC X2_38_duty_pct "Brightness of the LED at X2.38 (P33.10) in percent" VALUE 0x00000000 RL_FLOAT32_IEEE 0 NO_COMPU_METHOD 0 100
+      SYMBOL_LINK "X2_38_duty_pct" 0
+    /end CHARACTERISTIC
+  /end MODULE
+/end PROJECT
