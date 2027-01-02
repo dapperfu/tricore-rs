@@ -118,7 +118,7 @@ Each file in `scenarios` runs an ELF file and states what must happen: all CPUs 
 
 ### CAN
 
-Both CAN examples send a `Status` frame (0x100), `heartbeat` every 50 ms and `heartbeat_fd` every 100 ms, and toggle LED1. A `Command` frame (0x200) switches LED2: 0 off, 1 on, 2 toggle. In `heartbeat_fd` the next `Status` frame also returns the two tokens of the command. `heartbeat` uses classic CAN with 500 kbit/s. `heartbeat_fd` uses CAN FD with 500 kbit/s and 2 Mbit/s.
+Both CAN examples send a `Status` frame (0x100), `heartbeat` every 50 ms and `heartbeat_fd` every 100 ms. LED1 toggles every 250 ms in `heartbeat`, and with each frame in `heartbeat_fd`. A `Command` frame (0x200) switches LED2: 0 off, 1 on, 2 toggle. In `heartbeat_fd` the next `Status` frame also returns the two tokens of the command. `heartbeat` uses classic CAN with 500 kbit/s. `heartbeat_fd` uses CAN FD with 500 kbit/s and 2 Mbit/s.
 
 Both also speak XCP in classic frames, with the commands on 0x7E0 and the responses on 0x7E1. The parameter `statusPeriodMs` sets the period of the `Status` frame.
 
