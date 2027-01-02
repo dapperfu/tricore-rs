@@ -1,7 +1,7 @@
 /*
  * Heartbeat on classic CAN with 500 kbit/s, for the Lite Kits.
  *
- * The board sends a Status frame every 100 ms and toggles LED1. A Command frame switches LED2.
+ * The board sends a Status frame every 50 ms and toggles LED1. A Command frame switches LED2.
  * heartbeat.dbc describes both frames. CPU1 and CPU2 run the code of the iLLD base framework.
  *
  * An XCP master reads the values and sets the period of the Status frame, see heartbeat.a2l.
