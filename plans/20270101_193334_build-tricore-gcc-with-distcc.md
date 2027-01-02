@@ -36,6 +36,6 @@ Build `/projects/llvm-tricore/reference/tricore-gcc-toolchain-13.4.1` from sourc
 ## TODO
 
 - [x] Save and commit this plan
-- [ ] Ignore `compiler/gcc` and `compiler/build` in git
+- [x] Ignore `compiler/gcc` and `compiler/build` in git
 - [ ] Build and install with distcc
 - [ ] Check the compiler: versions, C and C++ programs, an example of this project in the simulator
