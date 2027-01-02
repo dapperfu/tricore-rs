@@ -63,4 +63,4 @@ A second example for the three systems and both Lite Kits. BUTTON1 switches LED1
 - [x] `examples/rtos/SwitchPwmXCP/ChibiOS`
 - [x] `examples/rtos/SwitchPwmXCP/Trampoline`
 - [x] READMEs
-- [ ] Build with make and CMake, and run all tests
+- [x] Build with make and CMake, and run all tests
