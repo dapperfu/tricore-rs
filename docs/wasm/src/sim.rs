@@ -13,11 +13,51 @@ const SLICE: u64 = 200_000;
 /// One press of Step. LEDs are measured over at least as long, which is one period of their PWM.
 const STEP: u64 = 1_000_000;
 
-/// A program in the page. The same source makes a file for each board that it is for.
+/// Purpose: The operating system of a program, by which the list of programs is sorted.
+/// Requirements: None
+/// Plans: 15@plans/20270101_190325_demo-list-by-rtos.md
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum System {
+    Bare,
+    FreeRtos,
+    ChibiOs,
+    Trampoline,
+}
+
+impl System {
+    /// In the order of the list.
+    pub const ALL: [Self; 4] = [Self::Bare, Self::FreeRtos, Self::ChibiOs, Self::Trampoline];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Bare => "No RTOS",
+            Self::FreeRtos => "FreeRTOS",
+            Self::ChibiOs => "ChibiOS",
+            Self::Trampoline => "Trampoline",
+        }
+    }
+
+    pub fn about(self) -> &'static str {
+        match self {
+            Self::Bare => "A loop and interrupts on each CPU, with the drivers of iLLD alone",
+            Self::FreeRtos => "Tasks with priorities, each with a loop that waits",
+            Self::ChibiOs => "Threads with priorities. The smallest step from one to another",
+            Self::Trampoline => "OSEK/VDX: tasks and alarms from a configuration file. A task runs to its end",
+        }
+    }
+
+    pub fn programs(self) -> impl Iterator<Item = &'static Program> {
+        PROGRAMS.iter().filter(move |p| p.system == self)
+    }
+}
+
+/// A program in the page. The same source makes a file for each board.
 pub struct Program {
+    pub system: System,
+    /// With the system at the end, if it has one.
     pub name: &'static str,
-    /// In the order of `BOARDS`. None: not for this board.
-    files: [Option<Files>; BOARDS.len()],
+    /// In the order of `BOARDS`.
+    files: [Files; BOARDS.len()],
     pub about: &'static str,
 }
 
@@ -33,23 +73,24 @@ pub struct Files {
 pub const BOARDS: [&Kit; 2] = [&TC375, &TC334];
 
 impl Program {
-    /// Purpose: The files of this program for `kit`, or None if it is not for this board.
-    /// Rationale: An example may be for one board alone, such as one that needs several CPUs.
-    /// Requirements: None
-    /// Plans: 34@plans/20270101_182630_examples-sorted-by-board.md
-    pub fn files(&self, kit: &Kit) -> Option<&Files> {
+    pub fn files(&self, kit: &Kit) -> &Files {
         let i = BOARDS.iter().position(|b| *b == kit);
-        self.files[i.expect("a board of the page")].as_ref()
+        &self.files[i.expect("a board of the page")]
+    }
+
+    /// The name without the system, for the list.
+    pub fn short(&self) -> &'static str {
+        self.name.strip_suffix(self.system.title()).map_or(self.name, |n| n.trim_end_matches('_'))
     }
 
     pub fn xcp(&self) -> bool {
-        self.files.iter().flatten().any(|f| f.a2l.is_some())
+        self.files.iter().any(|f| f.a2l.is_some())
     }
 }
 
-/// The files of the program that the page starts with. It is for every board.
+/// The files of the program that the page starts with.
 pub fn first(kit: &Kit) -> &'static Files {
-    PROGRAMS[0].files(kit).expect("the first program is for every board")
+    PROGRAMS[0].files(kit)
 }
 
 /// A program of the page by its name.
@@ -76,83 +117,70 @@ macro_rules! file {
     };
 }
 
-/// A program, with DBC and A2L files if it ends in `xcp`. One that ends in `only TC375` is not for
-/// the other board.
-macro_rules! program {
-    (@files $board:literal, $name:literal) => {
-        Files { elf: file!($board, $name, ".elf"), dbc: None, a2l: None }
-    };
-    (@files $board:literal, $name:literal, xcp) => {
+macro_rules! files {
+    ($board:literal, $name:literal) => {
         Files {
             elf: file!($board, $name, ".elf"),
             dbc: Some(file!($board, $name, ".dbc")),
             a2l: Some(file!($board, $name, ".a2l")),
         }
     };
-    ($name:literal, $about:literal, only TC375) => {
-        Program { name: $name, files: [Some(program!(@files "TC375", $name)), None], about: $about }
-    };
-    ($name:literal, $about:literal $(, $xcp:ident)?) => {
+}
+
+macro_rules! program {
+    ($system:ident, $name:literal, $about:literal) => {
         Program {
+            system: System::$system,
             name: $name,
-            files: [Some(program!(@files "TC375", $name $(, $xcp)?)), Some(program!(@files "TC334", $name $(, $xcp)?))],
+            files: [files!("TC375", $name), files!("TC334", $name)],
             about: $about,
         }
     };
 }
 
 /// Purpose: The programs in the page.
-/// Rationale: Each shows something on the LEDs or on CAN without wires or a serial port, and was
-/// written for this project.
+/// Rationale: Each shows something on the LEDs without wires or a serial port, has XCP or a DBC
+/// file, and was written for this project.
 /// Requirements: None
 /// Plans: 17@plans/20270101_170748_web-sil.md
 /// Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
 /// Plans: 40@plans/20270101_183709_blink6-header-leds-xcp.md
-pub const PROGRAMS: [Program; 10] = [
+/// Plans: 42@plans/20270101_190325_demo-list-by-rtos.md
+pub const PROGRAMS: [Program; 7] = [
     program!(
-        "Hello_World",
-        "LED1 blinks, and LED2 is on while BUTTON1 is pressed. No CAN"
-    ),
-    program!(
-        "Blink6",
-        "Six LEDs at connector X2 count in binary. DBC, XCP: 18 calibrations set which blink, how fast and how long",
-        xcp
-    ),
-    program!(
-        "Multicore_Blink",
-        "CPU0 blinks LED1, and CPU1 blinks LED2 twice as fast. No CAN",
-        only TC375
-    ),
-    program!(
-        "ADC_Pot",
-        "LED1 is on from one third of POT, LED2 from two thirds. No CAN"
-    ),
-    program!(
-        "GTM_PWM_Pot",
-        "POT dims LED1. No CAN"
-    ),
-    program!(
-        "Buttons_Pot_CAN",
-        "POT dims LED1, BUTTON1 switches LED2, a CAN frame reports them. DBC, XCP: one calibration",
-        xcp
-    ),
-    program!(
-        "LED_Blink_XCP",
-        "The LEDs blink, and three waves go out on CAN. DBC, XCP calibrations set each rate",
-        xcp
-    ),
-    program!(
-        "SMU_Alarm",
-        "BUTTON1 raises an alarm in the safety management unit, which switches LED2. No CAN"
-    ),
-    program!(
-        "Watchdog_Reset",
-        "BUTTON1 makes the program hang, and the watchdog resets the chip. No CAN"
-    ),
-    program!(
+        Bare,
         "Full_Board_Demo",
-        "All CPUs, both LEDs, POT, BUTTON1, temperature, and the EEPROM of the TC375. DBC, XCP: five calibrations",
-        xcp
+        "All CPUs, both LEDs, POT, BUTTON1, temperature, and the EEPROM of the TC375. DBC, XCP: five calibrations"
+    ),
+    program!(
+        Bare,
+        "Blink6",
+        "Six LEDs at connector X2 count in binary. DBC, XCP: 18 calibrations set which blink, how fast and how long"
+    ),
+    program!(
+        Bare,
+        "Buttons_Pot_CAN",
+        "POT dims LED1, BUTTON1 switches LED2, a CAN frame reports them. DBC, XCP: one calibration"
+    ),
+    program!(
+        Bare,
+        "LED_Blink_XCP",
+        "The LEDs blink, and three waves go out on CAN. DBC, XCP calibrations set each rate"
+    ),
+    program!(
+        FreeRtos,
+        "SimpleXCPBlink_FreeRTOS",
+        "LED1 blinks from a task with a loop. DBC, XCP: one calibration switches it off"
+    ),
+    program!(
+        ChibiOs,
+        "SimpleXCPBlink_ChibiOS",
+        "LED1 blinks from a thread with a loop. DBC, XCP: one calibration switches it off"
+    ),
+    program!(
+        Trampoline,
+        "SimpleXCPBlink_Trampoline",
+        "LED1 blinks from a task that an alarm activates. DBC, XCP: one calibration switches it off"
     ),
 ];
 
@@ -397,7 +425,7 @@ mod tests {
     }
 
     fn on(kit: &'static Kit, name: &str) -> Machine {
-        let files = program(name).unwrap().files(kit).unwrap();
+        let files = program(name).unwrap().files(kit);
         let mut m = Machine::new();
         m.kit = kit;
         m.load(name, files.elf.to_vec());
@@ -405,9 +433,9 @@ mod tests {
         m
     }
 
-    /// The program on each board that it is for.
+    /// The program on each board.
     fn each(name: &str) -> impl Iterator<Item = Machine> {
-        BOARDS.into_iter().filter(|kit| program(name).unwrap().files(kit).is_some()).map(move |kit| on(kit, name))
+        BOARDS.into_iter().map(move |kit| on(kit, name))
     }
 
     /// How often LED1 and LED2 change in `ms` milliseconds.
@@ -431,22 +459,14 @@ mod tests {
     }
 
     #[test]
-    fn hello_world() {
-        for mut m in each("Hello_World") {
-            hello_world_on(&mut m);
+    fn each_system_blinks_led1() {
+        for system in &System::ALL[1..] {
+            assert!(system.programs().count() > 0);
+            for mut m in each(&format!("SimpleXCPBlink_{}", system.title())) {
+                run(&mut m, 250);
+                assert_eq!(changes(&mut m, 2000), [4, 0], "{}", m.name);
+            }
         }
-    }
-
-    fn hello_world_on(m: &mut Machine) {
-        run(m, 250);
-        assert!(m.lights[1] < 0.05);
-        m.set_switch(0, true);
-        run(m, 50);
-        assert!(m.lights[1] > 0.95);
-        m.set_switch(0, false);
-        run(m, 50);
-        assert!(m.lights[1] < 0.05);
-        assert_eq!(changes(m, 2000), [4, 0]);
     }
 
     #[test]
@@ -458,62 +478,26 @@ mod tests {
     }
 
     #[test]
-    fn two_cpus_blink() {
-        let [one, two] = changes(&mut on(&TC375, "Multicore_Blink"), 1000);
-        assert!((9..=10).contains(&one) && (19..=20).contains(&two), "{one} {two}");
-    }
-
-    #[test]
-    fn only_the_tc375_has_several_cpus() {
+    fn every_program_has_a_bus_and_a_line_in_the_list() {
+        assert_eq!(System::ALL.into_iter().flat_map(System::programs).count(), PROGRAMS.len());
         for p in &PROGRAMS {
-            assert!(p.files(&TC375).is_some(), "{}", p.name);
-            assert_eq!(p.files(&TC334).is_none(), p.name == "Multicore_Blink", "{}", p.name);
+            for f in &p.files {
+                assert!(f.dbc.is_some() || f.a2l.is_some(), "{}", p.name);
+            }
         }
-        BOARDS.into_iter().for_each(|kit| assert!(!first(kit).elf.is_empty()));
+        let short = |name| program(name).unwrap().short();
+        assert_eq!(short("SimpleXCPBlink_ChibiOS"), "SimpleXCPBlink");
+        assert_eq!(short("LED_Blink_XCP"), "LED_Blink_XCP");
     }
 
     #[test]
-    fn the_potentiometer_sets_the_leds() {
-        for kit in BOARDS {
-            let mut m = on(kit, "ADC_Pot");
-            for (pot, leds) in [(500, [false; 2]), (2048, [true, false]), (4000, [true; 2])] {
-                m.set_pot(pot);
-                run(&mut m, 50);
-                assert_eq!([m.lights[0] > 0.5, m.lights[1] > 0.5], leds, "{pot}");
-            }
-            let mut m = on(kit, "GTM_PWM_Pot");
-            for pot in [0, 1024, 4095] {
-                m.set_pot(pot);
-                run(&mut m, 50);
-                assert!((m.lights[0] - f32::from(pot) / 4095.0).abs() < 0.05, "{pot}: {:?}", m.lights);
-            }
-        }
-    }
-
-    #[test]
-    fn the_watchdog_ends_a_hang() {
-        for mut m in each("Watchdog_Reset") {
-            the_watchdog_ends_a_hang_on(&mut m);
-        }
-    }
-
-    fn the_watchdog_ends_a_hang_on(m: &mut Machine) {
-        run(m, 150);
-        assert!(m.lights[1] < 0.05);
-        // A click that is over at once is long enough.
+    fn the_client_learns_of_the_reset_button_alone() {
+        let mut m = Machine::new();
+        run(&mut m, 50);
         m.set_switch(0, true);
-        m.set_switch(0, false);
-        run(m, 200);
-        assert!(m.lights[1] > 0.95, "{:?}", m.lights);
-        assert!(changes(m, 500)[0] >= 8);
-        // RESET is no reset by the watchdog.
         assert!(!m.restarted);
         m.set_switch(1, true);
         assert!(m.restarted);
-        run(m, 20);
-        m.set_switch(1, false);
-        run(m, 100);
-        assert!(m.lights[1] < 0.05);
     }
 
     #[test]
@@ -568,19 +552,17 @@ mod tests {
     }
 
     #[test]
-    fn each_press_is_an_alarm() {
-        for mut m in each("SMU_Alarm") {
-            each_press_is_an_alarm_on(&mut m);
-        }
-    }
-
-    fn each_press_is_an_alarm_on(m: &mut Machine) {
-        run(m, 100);
-        for on in [true, false, true] {
-            m.set_switch(0, true);
-            m.set_switch(0, false);
-            run(m, 150);
-            assert_eq!(m.lights[1] > 0.5, on);
+    fn each_press_switches_led2() {
+        for mut m in each("Buttons_Pot_CAN") {
+            run(&mut m, 100);
+            let before = m.lights[1] > 0.5;
+            for on in [!before, before, !before] {
+                m.set_switch(0, true);
+                run(&mut m, 50);
+                m.set_switch(0, false);
+                run(&mut m, 50);
+                assert_eq!(m.lights[1] > 0.5, on);
+            }
         }
     }
 
@@ -599,11 +581,17 @@ mod tests {
     fn the_databases_match_the_programs() {
         for p in PROGRAMS.iter().filter(|p| p.xcp()) {
             for mut m in each(p.name) {
+                // These speak only when an XCP master does.
+                if p.system != System::Bare {
+                    m.send("7E0#FF00").unwrap();
+                }
                 run(&mut m, 1100);
                 assert!(!m.vcan.log.is_empty(), "{} is silent", p.name);
                 for (line, f) in &m.vcan.log {
                     let text = f.as_ref().and_then(|f| m.vcan.meaning(f));
-                    assert!(text.is_some_and(|t| t.contains('=')), "{}: {line}", p.name);
+                    // An XCP frame can be too short for its signals. Then there is only its name.
+                    let known = text.is_some_and(|t| t.contains('=') || t.starts_with("Xcp"));
+                    assert!(known, "{}: {line}", p.name);
                 }
             }
         }
@@ -612,9 +600,7 @@ mod tests {
     #[test]
     fn the_list_marks_xcp() {
         assert_eq!(label("LED_Blink_XCP"), "LED_Blink_XCP [xcp]");
-        for name in ["Hello_World", "mine.elf"] {
-            assert_eq!(label(name), name);
-        }
+        assert_eq!(label("mine.elf"), "mine.elf");
     }
 
     #[test]
@@ -639,12 +625,13 @@ mod tests {
     /// A program of the user's own stays when the board changes, and the inputs stay as they are.
     #[test]
     fn another_board() {
-        let mut m = on(&TC375, "Hello_World");
+        let mut m = on(&TC375, "Full_Board_Demo");
         m.set_switch(0, true);
+        m.set_pot(4095);
         assert!(!m.change_board(&TC375) && m.change_board(&TC334));
         m.load("mine.elf", first(&TC334).elf.to_vec());
         run(&mut m, 50);
-        assert!(m.lights[1] > 0.95 && m.now() == 50 * STEP);
+        assert!(m.switches[0] && m.lights[0] > 0.95 && m.now() == 50 * STEP);
         let io = Io::new(m.kit);
         assert!(m.io(&io).len() > 50);
     }

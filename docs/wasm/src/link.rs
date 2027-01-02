@@ -110,7 +110,7 @@ mod tests {
     fn links() {
         assert_eq!(read("", ""), (None, None, false));
         assert_eq!(read("", "#Full_Board_Demo"), (None, Some("Full_Board_Demo"), false));
-        assert_eq!(read("?a=1&view=both", "#adc_pot"), (Some(View::Both), Some("ADC_Pot"), false));
+        assert_eq!(read("?a=1&view=both", "#blink6"), (Some(View::Both), Some("Blink6"), false));
         assert_eq!(read("", "#LED_Blink_XCP?view=XCP"), (Some(View::Xcp), Some("LED_Blink_XCP"), false));
         assert_eq!(read("?view=plot", ""), (None, None, true));
         assert_eq!(read("", "#Nothing"), (None, None, true));
@@ -120,11 +120,11 @@ mod tests {
     fn can_tabs() {
         let can = |search, hash| Link::parse(search, hash).can;
         assert_eq!(can("?can=Signals", ""), Some(CanView::Signals));
-        assert_eq!(can("?view=Both&can=frames", "#ADC_Pot"), Some(CanView::Frames));
+        assert_eq!(can("?view=Both&can=frames", "#Blink6"), Some(CanView::Frames));
         assert_eq!(can("", "#LED_Blink_XCP?view=both&can=signals"), Some(CanView::Signals));
         assert_eq!(can("?view=both", ""), None);
         assert!(Link::parse("?can=bits", "").unknown.is_some());
-        assert_eq!(address(BOARDS[0], View::Both, CanView::Signals, "ADC_Pot"), ("?view=Both&can=signals".into(), "#ADC_Pot".into()));
+        assert_eq!(address(BOARDS[0], View::Both, CanView::Signals, "Blink6"), ("?view=Both&can=signals".into(), "#Blink6".into()));
     }
 
     #[test]
@@ -152,11 +152,11 @@ mod tests {
     #[test]
     fn boards() {
         let board = |search, hash| Link::parse(search, hash).board.map(|b| b.id);
-        assert_eq!(board("", "#Hello_World"), None);
+        assert_eq!(board("", "#LED_Blink_XCP"), None);
         assert_eq!(board("?board=tc334", ""), Some("TC334"));
-        assert_eq!(board("", "#Hello_World?view=both&board=TC375"), Some("TC375"));
+        assert_eq!(board("", "#LED_Blink_XCP?view=both&board=TC375"), Some("TC375"));
         assert!(Link::parse("?board=TC397", "").unknown.is_some());
-        let (search, hash) = address(BOARDS[1], View::Both, CanView::Frames, "ADC_Pot");
-        assert_eq!((search.as_str(), hash.as_str()), ("?board=TC334&view=Both", "#ADC_Pot"));
+        let (search, hash) = address(BOARDS[1], View::Both, CanView::Frames, "Blink6");
+        assert_eq!((search.as_str(), hash.as_str()), ("?board=TC334&view=Both", "#Blink6"));
     }
 }

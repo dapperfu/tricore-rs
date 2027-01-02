@@ -20,7 +20,7 @@ use xcp_client::ui::XcpApp;
 use crate::dbc::Dbc;
 use crate::fonts::{self, Font};
 use crate::link::{self, CanView, Link, View};
-use crate::sim::{BOARDS, first, has_xcp, label, Machine, program, Program, PROGRAMS};
+use crate::sim::{BOARDS, first, has_xcp, label, Machine, program, Program, PROGRAMS, System};
 use crate::xcp;
 
 /// What each program does, for About Demo.
@@ -101,6 +101,8 @@ impl Web {
             linked: (BOARDS[0], View::Board, CanView::Frames, String::new()),
         };
         fonts::install(&cc.egui_ctx, None);
+        // With its DBC file.
+        web.load_program(&PROGRAMS[0]);
         let (search, hash) = location();
         web.follow(&cc.egui_ctx, Link::parse(&search, &hash));
         web.hash = hash;
@@ -133,8 +135,7 @@ impl Web {
     }
 
     /// Purpose: Put another board behind the page.
-    /// Rationale: A program of the page goes on as the file of the same name for that board, or the
-    /// first program takes its place if it is not for that board. A file
+    /// Rationale: A program of the page goes on as the file of the same name for that board. A file
     /// of the user's own is started there as it is: nobody knows which board it is for.
     /// Requirements: None
     /// Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
@@ -234,18 +235,9 @@ impl Web {
         }
     }
 
-    /// Purpose: Start a program of the page on the board that is shown.
-    /// Rationale: A link or a change of the board can ask for a program that this board does not
-    /// have. Then the first program runs, and a notice says why.
-    /// Requirements: None
-    /// Plans: 34@plans/20270101_182630_examples-sorted-by-board.md
+    /// Starts a program of the page on the board that is shown.
     fn load_program(&mut self, p: &Program) {
-        let kit = self.machine.lock().unwrap().kit;
-        let Some(files) = p.files(kit) else {
-            self.load_program(&PROGRAMS[0]);
-            self.notice = Some(format!("{} is not for the {}", p.name, kit.id));
-            return;
-        };
+        let files = p.files(self.machine.lock().unwrap().kit);
         self.start(p.name, files.elf.to_vec(), xcp::module_of_program(files));
         if let Some(dbc) = files.dbc {
             self.load_dbc(&format!("{}.dbc", p.name), dbc);
@@ -322,16 +314,7 @@ impl Web {
                 ui.toggle_value(&mut self.show_io, "IO")
                     .on_hover_text("All LEDs, buttons, parts and connector pins of the board, with the state of each pad");
                 ui.separator();
-                let mut chosen = None;
-                let kit = self.machine.lock().unwrap().kit;
-                egui::ComboBox::from_id_salt("program").width(190.0).selected_text(label(&name)).show_ui(ui, |ui| {
-                    for p in PROGRAMS.iter().filter(|p| p.files(kit).is_some()) {
-                        if ui.selectable_label(name == p.name, label(p.name)).on_hover_text(p.about).clicked() {
-                            chosen = Some(p);
-                        }
-                    }
-                });
-                if let Some(p) = chosen {
+                if let Some(p) = program_list(ui, &name) {
                     self.notice = None;
                     self.load_program(p);
                     self.leave_xcp();
@@ -586,6 +569,39 @@ fn signals(ui: &mut egui::Ui, m: &Machine) {
             }
         });
     });
+}
+
+/// Purpose: The list of programs, with a line for each operating system that opens to its programs.
+/// Rationale: A click on such a line must not close the list, so only a choice or a click beside it does.
+/// Requirements: None
+/// Plans: 43@plans/20270101_190325_demo-list-by-rtos.md
+fn program_list(ui: &mut egui::Ui, name: &str) -> Option<&'static Program> {
+    let current = program(name).map(|p| p.system);
+    let list = egui::ComboBox::from_id_salt("program")
+        .width(250.0)
+        .height(400.0)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .selected_text(label(name));
+    let chosen = list.show_ui(ui, |ui| {
+        let mut chosen = None;
+        for system in System::ALL {
+            let line = egui::CollapsingHeader::new(system.title()).default_open(current == Some(system));
+            let line = line.show(ui, |ui| {
+                for p in system.programs() {
+                    let text = label(p.name).replacen(p.name, p.short(), 1);
+                    if ui.selectable_label(name == p.name, text).on_hover_text(p.about).clicked() {
+                        chosen = Some(p);
+                    }
+                }
+            });
+            line.header_response.on_hover_text(system.about());
+        }
+        if chosen.is_some() {
+            ui.close();
+        }
+        chosen
+    });
+    chosen.inner.flatten()
 }
 
 /// Light or Dark, whichever is not on, at the right end of the toolbar.

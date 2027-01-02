@@ -106,7 +106,7 @@ pub fn module_of(name: &str, elf: &[u8]) -> (Module, Vec<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sim::{BOARDS, PROGRAMS};
+    use crate::sim::{BOARDS, PROGRAMS, System};
     use aurix_kit::{Kit, TC334, TC375};
     use xcp_client::session::ConnectOpts;
 
@@ -114,7 +114,7 @@ mod tests {
         let p = PROGRAMS.iter().find(|p| p.name == program).unwrap();
         let mut m = Machine::new();
         m.kit = kit;
-        let files = p.files(kit).unwrap();
+        let files = p.files(kit);
         m.load(p.name, files.elf.to_vec());
         for _ in 0..50 {
             m.step();
@@ -188,6 +188,23 @@ mod tests {
             set(&s, "X2_38_enabled", "0");
             run(&m, &mut s, 100);
             assert!(m.lock().unwrap().header[5] < 0.05);
+        }
+    }
+
+    #[test]
+    fn each_system_stops_blinking_over_xcp() {
+        for p in PROGRAMS.iter().filter(|p| p.system != System::Bare) {
+            for kit in BOARDS {
+                let (m, mut s) = connect(kit, p.name);
+                assert!(m.lock().unwrap().lights[0] > 0.95, "{}", p.name);
+                let index = calibration(&s, "ledEnabled").0;
+                let _ = s.tx.send(Command::Write { index, text: "0".into() });
+                run(&m, &mut s, 600);
+                for _ in 0..11 {
+                    assert!(m.lock().unwrap().lights[0] < 0.05, "{}", p.name);
+                    run(&m, &mut s, 100);
+                }
+            }
         }
     }
 
