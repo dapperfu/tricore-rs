@@ -130,8 +130,8 @@ Each has a DBC file for its CAN frames and an A2L file for XCP. Those marked **w
 | [`Blink6`](examples/shared/basics/Blink6) | none | Six LEDs at connector X2 count in binary | potentiometer | switch, frequency and duty cycle of each LED | web |
 | [`Buttons_Pot_CAN`](examples/shared/applications/Buttons_Pot_CAN) | none | The potentiometer dims LED1, the button switches LED2 | button, potentiometer and LEDs | highest brightness | web |
 | [`LED_Blink_XCP`](examples/shared/applications/LED_Blink_XCP) | none | LEDs blink, and a sine, a square and a sawtooth wave run | waves, LEDs, button, potentiometer | each rate and each wave | web |
-| [`heartbeat`](examples/shared/can/heartbeat) | none | LED1 toggles with each frame, and a command switches LED2, with CAN interrupts | status; takes commands | period of the status | |
-| [`heartbeat_fd`](examples/shared/can/heartbeat_fd) | none | The same on CAN FD, with 500 kbit/s and 2 Mbit/s | status; takes commands | period of the status | |
+| [`heartbeat`](examples/shared/can/heartbeat) | none | LED1 toggles every 250 ms, and a command switches LED2, with CAN interrupts | status; takes commands | period of the status | |
+| [`heartbeat_fd`](examples/shared/can/heartbeat_fd) | none | The same on CAN FD, with 500 kbit/s and 2 Mbit/s, but LED1 toggles with each frame | status; takes commands | period of the status | |
 | [`SimpleXCPBlink`](examples/rtos/SimpleXCPBlink/README.md) | FreeRTOS, ChibiOS, Trampoline | LED1 blinks with 1 Hz | only XCP | blinking on or off | web |
 | [`SwitchPwmXCP`](examples/rtos/SwitchPwmXCP/README.md) | FreeRTOS, ChibiOS, Trampoline | The button switches LED1, and the GTM dims six LEDs at X2 | potentiometer, button and LED1 in two bytes | LED1 allowed, switch and brightness of each LED | web |
 
