@@ -1,7 +1,7 @@
 # About this demo
 
 This page is an AURIX Lite Kit, with the TC375 or the TC334. The programs are real firmware for the board's processor, and
-the simulator runs them here in your browser. Nothing is sent anywhere.
+the simulator runs them here in your browser.
 
 Choose the board in the first list at the top, and a program in the other. That one has a line for each
 operating system, which opens to its programs. Each program is built from
