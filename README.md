@@ -118,7 +118,80 @@ Breakpoints, watchpoints, single steps, registers and memory work in the tests o
 
 ## Examples
 
-[examples](examples/README.md) builds iLLD 1.23.0 for eight devices, its base framework and BlinkyLed, with GCC 11.3.0 for TriCore. It has [seventeen examples for both AURIX Lite Kits](examples/shared/README.md), [three for the TC334 Lite Kit](examples/KIT_A2G_TC334_LITE/README.md) and [one for the TC375 Lite Kit](examples/KIT_A2G_TC375_LITE/README.md). In the folder of each, `make` and CMake write an ELF file for each of its boards. Each CAN example has a DBC file, and the build takes identifiers and signal positions from it. Each XCP example has an A2L file, and the build adds the addresses. `make -C examples check` fails when an example with a bus has no description file. [SimpleXCPBlink](examples/rtos/SimpleXCPBlink/README.md) is one small program with three operating systems, FreeRTOS, ChibiOS and Trampoline, with [ports](ports/README.md) of this project. There is no LIN or FlexRay example yet, so there is no LDF or FIBEX file.
+All examples run on the AURIX TC375 and the TC334 Lite Kit, unless a table says otherwise. They are built with GCC 11.3.0 for TriCore and the drivers of iLLD 1.23.0. Each has an automatic test on tricore-sim, and none has run on a real board yet.
+
+### With CAN and XCP
+
+Each has a DBC file for its CAN frames and an A2L file for XCP. Those marked **web** are in the [web page](#web-page).
+
+| Example | System | What it does | On CAN | Over XCP | |
+|---|---|---|---|---|---|
+| [`Full_Board_Demo`](examples/shared/applications/Full_Board_Demo) | none | Both LEDs, button, potentiometer, serial port, temperature, EEPROM and all CPUs. **Start here** | inputs, health, board address; takes commands | brightness of LED1, wave, store in the EEPROM | web |
+| [`Blink6`](examples/shared/basics/Blink6) | none | Six LEDs at connector X2 count in binary | potentiometer | switch, frequency and duty cycle of each LED | web |
+| [`Buttons_Pot_CAN`](examples/shared/applications/Buttons_Pot_CAN) | none | The potentiometer dims LED1, the button switches LED2 | button, potentiometer and LEDs | highest brightness | web |
+| [`LED_Blink_XCP`](examples/shared/applications/LED_Blink_XCP) | none | LEDs blink, and a sine, a square and a sawtooth wave run | waves, LEDs, button, potentiometer | each rate and each wave | web |
+| [`heartbeat`](examples/shared/can/heartbeat) | none | LED1 toggles with each frame, and a command switches LED2, with CAN interrupts | status; takes commands | period of the status | |
+| [`heartbeat_fd`](examples/shared/can/heartbeat_fd) | none | The same on CAN FD, with 500 kbit/s and 2 Mbit/s | status; takes commands | period of the status | |
+| [`SimpleXCPBlink`](examples/rtos/SimpleXCPBlink/README.md) | FreeRTOS, ChibiOS, Trampoline | LED1 blinks with 1 Hz | only XCP | blinking on or off | web |
+| [`SwitchPwmXCP`](examples/rtos/SwitchPwmXCP/README.md) | FreeRTOS, ChibiOS, Trampoline | The button switches LED1, and the GTM dims six LEDs at X2 | potentiometer, button and LED1 in two bytes | LED1 allowed, switch and brightness of each LED | web |
+
+### One topic each
+
+Small programs without CAN and XCP, which also test the simulator. They are not in the web page.
+
+| Example | Board | What it does |
+|---|---|---|
+| [`Hello_World`](examples/shared/basics/Hello_World) | both | LED1 blinks, and LED2 is on while the button is pressed |
+| [`ADC_Pot`](examples/shared/analog/ADC_Pot) | both | The LEDs show the position of the potentiometer |
+| [`Die_Temperature`](examples/shared/analog/Die_Temperature) | both | Temperature of the chip on the serial port |
+| [`GTM_PWM_Pot`](examples/shared/timers/GTM_PWM_Pot) | both | The potentiometer dims LED1 |
+| [`GTM_PWM_Measure`](examples/shared/timers/GTM_PWM_Measure) | both | The GTM measures its own PWM signal |
+| [`GPT12_Timer_Interrupt`](examples/shared/timers/GPT12_Timer_Interrupt) | both | LED1 from a timer that reloads itself |
+| [`UART_Shell`](examples/shared/communication/UART_Shell) | both | Commands on the serial port |
+| [`SPI_Loopback`](examples/shared/communication/SPI_Loopback) | both | One QSPI module is the master of another |
+| [`DMA_CRC`](examples/shared/system/DMA_CRC) | both | DMA copies a block, and the FCE checks it |
+| [`SMU_Alarm`](examples/shared/safety/SMU_Alarm) | both | The button raises a safety alarm |
+| [`Watchdog_Reset`](examples/shared/safety/Watchdog_Reset) | both | The program hangs, and the watchdog resets the chip |
+| [`Multicore_Blink`](examples/KIT_A2G_TC375_LITE/basics/Multicore_Blink) | TC375 | Three CPUs, each with its own timer |
+| [`Task_Scheduler`](examples/KIT_A2G_TC334_LITE/basics/Task_Scheduler) | TC334 | A table of periodic jobs, and the load of the CPU |
+| [`Stack_Monitor`](examples/KIT_A2G_TC334_LITE/system/Stack_Monitor) | TC334 | The most that was ever used of the stacks |
+| [`Flash_Settings`](examples/KIT_A2G_TC334_LITE/system/Flash_Settings) | TC334 | A setting in the data flash that survives a reset |
+
+The base framework of iLLD for eight devices and its BlinkyLed for the TC39x are built too.
+
+### Build and test
+
+```sh
+git submodule update --init examples/illd_release_tc3x
+make -C examples Blink6 TRICORE_GCC=/path/to/bin/tricore-elf-
+make -C examples test-Blink6 TRICORE_GCC=/path/to/bin/tricore-elf- TRICORE_SIM=$PWD/target/release/tricore-sim
+```
+
+Each folder also has a `Makefile` and a `CMakeLists.txt` of its own. Those with an operating system need [three more submodules and goil](examples/rtos/SimpleXCPBlink/README.md#build). The build takes CAN identifiers and signal positions from the DBC file, and writes the addresses into the A2L file. [The README of the examples](examples/README.md) has all goals. There is no LIN or FlexRay example yet.
+
+## Operating systems
+
+`SimpleXCPBlink` and `SwitchPwmXCP` exist three times, with the same application code. Only the file that says when it runs differs, so you can compare the systems side by side. All three are preemptive with fixed priorities, and here have a tick of 1 ms.
+
+| | FreeRTOS | ChibiOS | Trampoline |
+|---|---|---|---|
+| Kind | the kernel V11, a small and widely used RTOS | ChibiOS/RT 8, a compact RTOS with many services | OSEK/VDX, the standard of car control units |
+| Configured in | `FreeRTOSConfig.h` and calls in C | `chconf.h` and calls in C | an OIL file, from which goil makes C files before the build |
+| Tasks are made | while the program runs, `xTaskCreateStatic` | while the program runs, `chThdCreateStatic` | before the build. None can be added later |
+| `main` | makes the tasks, and ends when the scheduler starts | becomes a thread itself | starts the system, and ends there |
+| A periodic task | never ends: a loop with `vTaskDelayUntil` | never ends: a loop with `chThdSleepUntilWindowed` | runs once and ends. An alarm activates it each time |
+| One task wakes another with | a task notification | an event flag | an OSEK event, which only an extended task can wait for |
+| Two tasks share CAN with | a mutex. Its owner inherits the priority of a task that waits | a mutex, the same way | a resource. Its owner gets the highest priority of its users at once, so no task ever waits for it |
+| A switch on TriCore is | a system call (trap) | a function call | a system call (trap), as is every service |
+| License | MIT | GPL 3, or commercial | GPL 2 |
+
+**Which one?**
+
+- **FreeRTOS** if you want the best known one, or a license that lets you keep your source closed.
+- **ChibiOS** if switches must be cheap. It needs no trap for them.
+- **Trampoline** if you want to see how an OSEK system works: all tasks and resources are known before the build, and a resource cannot deadlock.
+
+The [ports](ports/README.md) for the TC3xx are part of this project. They run on CPU0 alone, interrupts do not nest, and they ran only on tricore-sim. An ELF file that contains ChibiOS or Trampoline is under its GPL when you pass it on.
 
 ## Board window
 
@@ -133,10 +206,19 @@ cd aurix-tc334-sil && cargo run --release
 
 [The web page](https://dapperfu.github.io/tricore-rs/sil/) is the whole simulator in one HTML file: the TC375 and the TC334 Lite Kit, tricore-rs as WebAssembly, ten of the [examples](examples/README.md) and a CAN bus of its own. It makes no network connection, so a saved copy of `docs/sil/index.html` also works from disk. [The start page](https://dapperfu.github.io/tricore-rs/) has a link to each program.
 
-- **Board**: the first list at the top. Each program is there for both boards, except `Multicore_Blink`, which is only for the TC375.
-- **Programs**: `Hello_World`, `Blink6`, `Multicore_Blink`, `ADC_Pot`, `GTM_PWM_Pot`, `Buttons_Pot_CAN`, `LED_Blink_XCP`, `SMU_Alarm`, `Watchdog_Reset` and `Full_Board_Demo`. **About Demo** in the page says what to try with each. None is an example of Infineon, but all contain drivers of iLLD. **Load file…** runs your own ELF, with its DBC and A2L files.
+- **Board**: the first list at the top. Each program is there for both boards.
+- **Programs**: the second list. It has a line for each operating system, which opens to its programs:
+
+  | Line | Programs |
+  |---|---|
+  | No RTOS | `Full_Board_Demo`, `Blink6`, `Buttons_Pot_CAN`, `LED_Blink_XCP` |
+  | FreeRTOS | `SimpleXCPBlink`, `SwitchPwmXCP` |
+  | ChibiOS | `SimpleXCPBlink`, `SwitchPwmXCP` |
+  | Trampoline | `SimpleXCPBlink`, `SwitchPwmXCP` |
+
+  **About Demo** in the page says what to try with each. None is an example of Infineon, but all contain drivers of iLLD. **Load file…** runs your own ELF, with its DBC and A2L files.
 - **Controls**: POT, BUTTON1 and RESET, a CAN bus to watch and send on, an XCP client, and a list of all IO.
-- **Links**: [`sil/?view=Both&can=signals#Full_Board_Demo`](https://dapperfu.github.io/tricore-rs/sil/?view=Both&can=signals#Full_Board_Demo) opens a program, a view (`Board`, `XCP` or `Both`) and a tab of the CAN panel (`frames` or `signals`). `board=TC334` selects that board.
+- **Links**: [`sil/?view=Both&can=signals#Full_Board_Demo`](https://dapperfu.github.io/tricore-rs/sil/?view=Both&can=signals#Full_Board_Demo) opens a program, a view (`Board`, `XCP` or `Both`) and a tab of the CAN panel (`frames` or `signals`). `board=TC334` selects that board. The name of a program with an operating system ends with it: `#SwitchPwmXCP_FreeRTOS`.
 - Programs that wait for interrupts, such as these, run at about real time. One whose CPUs poll without a pause is much slower.
 - There is no serial port, GDB server or recording. The board window has the last two.
 
