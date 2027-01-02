@@ -1,0 +1,27 @@
+#!/bin/bash
+# Compiles with Clang, and links with the GNU linker and the C library of GCC.
+# For CC= of the Makefile in examples.
+#
+#   GCC   folder of a TriCore GCC
+#   LLVM  folder of an LLVM with the TriCore backend and its runtime library
+#
+# Requirements: None
+# Plans: None
+set -e
+: "${GCC:?is the folder of a TriCore GCC}" "${LLVM:?is the folder of an LLVM with the TriCore backend}"
+clang=("$LLVM/bin/clang" --target=tricore-unknown-none-eabi -mcpu=tc375)
+[ "$1" = --version ] && exec "${clang[@]}" --version
+compile=
+args=()
+for a; do
+  case $a in
+    -mtc162|-fstrict-volatile-bitfields) continue;;  # options of GCC only
+    -c) compile=1;;
+  esac
+  args+=("$a")
+done
+if [ "$compile" ]; then
+  # iLLD has a cast in inline assembly that Clang rejects for every target.
+  exec "${clang[@]}" -Wno-invalid-gnu-asm-cast -isystem "$GCC/tricore-elf/include" "${args[@]}"
+fi
+exec "$GCC/bin/tricore-elf-gcc" "$@" "$("${clang[@]}" -print-file-name=libclang_rt.builtins.a)"
