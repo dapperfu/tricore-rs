@@ -42,7 +42,7 @@ impl System {
             Self::Bare => "A loop and interrupts on each CPU, with the drivers of iLLD alone",
             Self::FreeRtos => "Tasks with priorities, each with a loop that waits",
             Self::ChibiOs => "Threads with priorities. The smallest step from one to another",
-            Self::Trampoline => "OSEK/VDX: tasks and alarms from a configuration file. A task runs to its end",
+            Self::Trampoline => "OSEK/VDX: tasks, alarms and resources come from a configuration file",
         }
     }
 
@@ -146,7 +146,7 @@ macro_rules! program {
 /// Plans: 42@plans/20270101_180222_tc334-lite-kit-sil.md
 /// Plans: 40@plans/20270101_183709_blink6-header-leds-xcp.md
 /// Plans: 42@plans/20270101_190325_demo-list-by-rtos.md
-pub const PROGRAMS: [Program; 7] = [
+pub const PROGRAMS: [Program; 10] = [
     program!(
         Bare,
         "Full_Board_Demo",
@@ -173,14 +173,29 @@ pub const PROGRAMS: [Program; 7] = [
         "LED1 blinks from a task with a loop. DBC, XCP: one calibration switches it off"
     ),
     program!(
+        FreeRtos,
+        "SwitchPwmXCP_FreeRTOS",
+        "BUTTON1 switches LED1, six LEDs at X2 have a brightness each, a CAN frame has the inputs. DBC, XCP: 13 calibrations"
+    ),
+    program!(
         ChibiOs,
         "SimpleXCPBlink_ChibiOS",
         "LED1 blinks from a thread with a loop. DBC, XCP: one calibration switches it off"
     ),
     program!(
+        ChibiOs,
+        "SwitchPwmXCP_ChibiOS",
+        "BUTTON1 switches LED1, six LEDs at X2 have a brightness each, a CAN frame has the inputs. DBC, XCP: 13 calibrations"
+    ),
+    program!(
         Trampoline,
         "SimpleXCPBlink_Trampoline",
         "LED1 blinks from a task that an alarm activates. DBC, XCP: one calibration switches it off"
+    ),
+    program!(
+        Trampoline,
+        "SwitchPwmXCP_Trampoline",
+        "BUTTON1 switches LED1, six LEDs at X2 have a brightness each, a CAN frame has the inputs. DBC, XCP: 13 calibrations"
     ),
 ];
 
@@ -465,6 +480,25 @@ mod tests {
             for mut m in each(&format!("SimpleXCPBlink_{}", system.title())) {
                 run(&mut m, 250);
                 assert_eq!(changes(&mut m, 2000), [4, 0], "{}", m.name);
+            }
+        }
+    }
+
+    #[test]
+    fn each_system_dims_six_leds_and_follows_the_button() {
+        for system in &System::ALL[1..] {
+            for mut m in each(&format!("SwitchPwmXCP_{}", system.title())) {
+                run(&mut m, 100);
+                for (lit, duty) in m.header.iter().zip([1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125]) {
+                    assert!((lit - duty).abs() < 0.01, "{}: {:?}", m.name, m.header);
+                }
+                for on in [true, false] {
+                    m.set_switch(0, true);
+                    run(&mut m, 50);
+                    m.set_switch(0, false);
+                    run(&mut m, 50);
+                    assert_eq!(m.lights[0] > 0.5, on, "{}", m.name);
+                }
             }
         }
     }

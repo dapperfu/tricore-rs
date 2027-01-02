@@ -58,7 +58,7 @@ TRICORE_GCC ?= tricore-elf-
 KITS := TC375 TC334
 # Those of the page have XCP and a DBC file. NAME_SYSTEM is from examples/rtos.
 WEB_PROGRAMS := Full_Board_Demo Blink6 Buttons_Pot_CAN LED_Blink_XCP \
-                $(addprefix SimpleXCPBlink_,FreeRTOS ChibiOS Trampoline)
+                $(foreach e,SimpleXCPBlink SwitchPwmXCP,$(addprefix $(e)_,FreeRTOS ChibiOS Trampoline))
 SIL_PROGRAMS := Hello_World Blink6 Buttons_Pot_CAN LED_Blink_XCP
 
 # The goals in examples/ have the name of the kit at the end, except those of the TC375. The files

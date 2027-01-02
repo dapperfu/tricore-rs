@@ -106,7 +106,7 @@ pub fn module_of(name: &str, elf: &[u8]) -> (Module, Vec<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sim::{BOARDS, PROGRAMS, System};
+    use crate::sim::{BOARDS, PROGRAMS};
     use aurix_kit::{Kit, TC334, TC375};
     use xcp_client::session::ConnectOpts;
 
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn each_system_stops_blinking_over_xcp() {
-        for p in PROGRAMS.iter().filter(|p| p.system != System::Bare) {
+        for p in PROGRAMS.iter().filter(|p| p.short() == "SimpleXCPBlink") {
             for kit in BOARDS {
                 let (m, mut s) = connect(kit, p.name);
                 assert!(m.lock().unwrap().lights[0] > 0.95, "{}", p.name);
@@ -203,6 +203,25 @@ mod tests {
                 for _ in 0..11 {
                     assert!(m.lock().unwrap().lights[0] < 0.05, "{}", p.name);
                     run(&m, &mut s, 100);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_button_needs_its_flag_in_each_system() {
+        for p in PROGRAMS.iter().filter(|p| p.short() == "SwitchPwmXCP") {
+            for kit in BOARDS {
+                let (m, mut s) = connect(kit, p.name);
+                for (flag, lit) in [("0", false), ("1", true)] {
+                    let index = calibration(&s, "led1Enabled").0;
+                    let _ = s.tx.send(Command::Write { index, text: flag.into() });
+                    run(&m, &mut s, 100);
+                    m.lock().unwrap().set_switch(0, true);
+                    run(&m, &mut s, 50);
+                    m.lock().unwrap().set_switch(0, false);
+                    run(&m, &mut s, 50);
+                    assert_eq!(m.lock().unwrap().lights[0] > 0.5, lit, "{}", p.name);
                 }
             }
         }

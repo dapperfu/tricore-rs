@@ -1,0 +1,50 @@
+VERSION "1"
+
+NS_ :
+	BA_
+	BA_DEF_
+	BA_DEF_DEF_
+	CM_
+	VAL_
+
+BS_:
+
+BU_: KIT TESTER
+
+BO_ 289 Inputs: 2 KIT
+ SG_ Potentiometer : 0|12@1+ (1,0) [0|4095] "" TESTER
+ SG_ Button1 : 12|1@1+ (1,0) [0|1] "" TESTER
+ SG_ Led1 : 13|1@1+ (1,0) [0|1] "" TESTER
+ SG_ Led1Enabled : 14|1@1+ (1,0) [0|1] "" TESTER
+
+BO_ 2016 XcpCommand: 8 TESTER
+ SG_ CommandData0 : 0|32@1+ (1,0) [0|4294967295] "" KIT
+ SG_ CommandData1 : 32|32@1+ (1,0) [0|4294967295] "" KIT
+
+BO_ 2017 XcpResponse: 8 KIT
+ SG_ ResponseData0 : 0|32@1+ (1,0) [0|4294967295] "" TESTER
+ SG_ ResponseData1 : 32|32@1+ (1,0) [0|4294967295] "" TESTER
+
+CM_ BU_ KIT "The board, CAN node 0 at P20.8 and P20.7.";
+CM_ BU_ TESTER "Whatever is on the other side: a SIL test, an XCP master or a CAN tool.";
+CM_ "SwitchPwmXCP on an AURIX Lite Kit. Classic CAN, 500 kbit/s.";
+CM_ BO_ 289 "The potentiometer, the button and LED1, packed into two bytes. Bit 15 is free.";
+CM_ SG_ 289 Potentiometer "Result of the converter: 4095 is 3.3 V.";
+CM_ SG_ 289 Button1 "Level of the pin, not filtered.";
+CM_ SG_ 289 Led1Enabled "The XCP parameter led1Enabled.";
+CM_ BO_ 2016 "XCP command. The meaning of the bytes is in the XCP standard.";
+CM_ BO_ 2017 "XCP response or measurement, often shorter than 8 bytes. The A2L file describes the values.";
+
+BA_DEF_ "BusType" STRING ;
+BA_DEF_ "Baudrate" INT 0 1000000;
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "BusType" "CAN";
+BA_DEF_DEF_ "Baudrate" 500000;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "BusType" "CAN";
+BA_ "Baudrate" 500000;
+BA_ "GenMsgCycleTime" BO_ 289 10;
+
+VAL_ 289 Button1 0 "Released" 1 "Pressed" ;
+VAL_ 289 Led1 0 "Off" 1 "On" ;
+VAL_ 289 Led1Enabled 0 "Disabled" 1 "Enabled" ;
