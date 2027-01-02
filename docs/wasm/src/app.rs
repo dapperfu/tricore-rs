@@ -573,35 +573,37 @@ fn signals(ui: &mut egui::Ui, m: &Machine) {
 
 /// Purpose: The list of programs, with a line for each operating system that opens to its programs.
 /// Rationale: A click on such a line must not close the list, so only a choice or a click beside it does.
+/// An egui::ComboBox keeps the height that it opens with, so this is a button with a popup that grows.
 /// Requirements: None
 /// Plans: 43@plans/20270101_190325_demo-list-by-rtos.md
 fn program_list(ui: &mut egui::Ui, name: &str) -> Option<&'static Program> {
     let current = program(name).map(|p| p.system);
-    let list = egui::ComboBox::from_id_salt("program")
-        .width(250.0)
-        .height(400.0)
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .selected_text(label(name));
-    let chosen = list.show_ui(ui, |ui| {
+    let text = (label(name), egui::Atom::grow(), "⏷");
+    let button = ui.add(egui::Button::new(text).min_size(egui::vec2(250.0, 0.0)));
+    let height = (ui.ctx().content_rect().bottom() - button.rect.bottom() - 30.0).max(100.0);
+    let list = egui::Popup::menu(&button).width(250.0).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
+    let chosen = list.show(|ui| {
         let mut chosen = None;
-        for system in System::ALL {
-            let line = egui::CollapsingHeader::new(system.title()).default_open(current == Some(system));
-            let line = line.show(ui, |ui| {
-                for p in system.programs() {
-                    let text = label(p.name).replacen(p.name, p.short(), 1);
-                    if ui.selectable_label(name == p.name, text).on_hover_text(p.about).clicked() {
-                        chosen = Some(p);
+        egui::ScrollArea::vertical().max_height(height).min_scrolled_height(height).show(ui, |ui| {
+            for system in System::ALL {
+                let line = egui::CollapsingHeader::new(system.title()).default_open(current == Some(system));
+                let line = line.show(ui, |ui| {
+                    for p in system.programs() {
+                        let text = label(p.name).replacen(p.name, p.short(), 1);
+                        if ui.selectable_label(name == p.name, text).on_hover_text(p.about).clicked() {
+                            chosen = Some(p);
+                        }
                     }
-                }
-            });
-            line.header_response.on_hover_text(system.about());
-        }
+                });
+                line.header_response.on_hover_text(system.about());
+            }
+        });
         if chosen.is_some() {
             ui.close();
         }
         chosen
     });
-    chosen.inner.flatten()
+    chosen.and_then(|c| c.inner)
 }
 
 /// Light or Dark, whichever is not on, at the right end of the toolbar.
