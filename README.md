@@ -249,6 +249,34 @@ cargo build --release -p sim-mcu --example benchmark
 QEMU=/path/to/qemu-system-tricore benchmarks/run.py
 ```
 
+### GCC and LLVM
+
+How much time of the TC375 Lite Kit `tricore-sim run --pace fast` covers in 10 s on the development PC, for the same programs from two compilers at `-O2`:
+
+| Program | GCC 13.4.1 | LLVM 24 | LLVM against GCC |
+|---|---|---|---|
+| `LED_Blink_XCP` | 132 s | 132 s | 0.0 % |
+| `Full_Board_Demo` | 124 s | 126 s | +1.0 % |
+| `SwitchPwmXCP_FreeRTOS` | 114 s | 111 s | −3.0 % |
+| `Hello_World` | 4,659 s (1.3 h) | 4,786 s (1.3 h) | +2.7 % |
+| `Multicore_Blink` | 32,885 s (9.1 h) | 33,577 s (9.3 h) | +2.1 % |
+| `heartbeat` | 1.46 s | 1.47 s | +1.1 % |
+
+- The compiler hardly matters for the speed of the simulation. The same program differs by 1 to 5 % from run to run, about as much as the compilers do. Only `SwitchPwmXCP_FreeRTOS` was slower with LLVM in all runs. The cause is not known.
+- The code of LLVM runs 5 to 11 % fewer instructions in the first three programs, but instructions are a small part of the work. At the rate of `heartbeat`, 175 million instructions per second, they take about 2 to 4 % of the 10 s. The rest is the timers, CAN, ADC and the other models.
+- The CPUs of `heartbeat` never wait, so they run one instruction in each clock with any compiler. It is the only one slower than real time.
+- This is the speed of the simulator, not of the chip.
+
+Each value is the best of three runs, in turns, on one core of an Intel Core Ultra 7 355. Other programs were running on the PC. LLVM is a development version with a TriCore backend, and its programs link its own runtime library.
+
+Build the examples once with each compiler, copy the `_TC375.elf` files to a folder for each, and measure. This takes about 7 minutes and writes `benchmarks/compilers.json`:
+
+```sh
+make -C examples examples TRICORE_GCC=$GCC/bin/tricore-elf-
+GCC=$GCC LLVM=/path/to/llvm make -C examples examples TRICORE_GCC=$GCC/bin/tricore-elf- CC=$PWD/benchmarks/clang-cc
+benchmarks/compilers.py --gcc DIR --llvm DIR
+```
+
 ## Structure
 
 | Crates | Content |
